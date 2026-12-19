@@ -7483,7 +7483,55 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
     pointer-events: none;
   }
 </style>
-
+<!-- ==================== POKEMON TD DX ICON PATCH ==================== -->
+<script>
+(function(){
+  const P = {
+    '.':'#0b1026', b:'#17224d', g:'#facc15', d:'#ca8a04',
+    k:'#05070f', R:'#ef4444', r:'#b91c1c', p:'#fca5a5',
+    W:'#ffffff', w:'#cbd5e1', c:'#38bdf8'
+  };
+  const ART = [
+    '.gggggggggggggggg.',
+    'gbbbbbbbbbbbbbbbbg',
+    'gbgbbbbbbbbbbbbbbg',
+    'gbbbbbkkkkkkbbbbbg',
+    'gbbbkkppRRRRkkbbbg',
+    'gbbbkpRRRRRRrkbbbg',
+    'gbbkpRRRRRRRRrkbbg',
+    'gbbkRRRkkkkrrrkbbg',
+    'gbbkkkkkWWkkkkkbbg',
+    'gbbkkkkkcckkkkkbbg',
+    'gbbkWWWkkkkwwwkbbg',
+    'gbbkWWWWWWWWwwkbbg',
+    'gbbbkWWWWWWwwkbbbg',
+    'gbbbkkWWWWwwkkbbbg',
+    'gbbbbbkkkkkkbbbbbg',
+    'gbbbbbbbbbbbbbbgbg',
+    'gbbbbbbbbbbbbbbbbg',
+    '.dddddddddddddddd.'
+  ];
+  const cv = document.createElement('canvas');
+  cv.width = 180; cv.height = 180;
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ART.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      ctx.fillStyle = P[row[x]] || '#0b1026';
+      ctx.fillRect(x * 10, y * 10, 10, 10);
+    }
+  });
+  const url = cv.toDataURL('image/png');
+  const setLink = (rel) => {
+    let el = document.querySelector(`link[rel="${rel}"]`);
+    if (!el) { el = document.createElement('link'); el.rel = rel; document.head.appendChild(el); }
+    el.type = 'image/png';
+    el.href = url;
+  };
+  setLink('icon');
+  setLink('apple-touch-icon');
+})();
+</script>
 </body>
 </html>
 
