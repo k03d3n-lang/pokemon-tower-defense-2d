@@ -9980,6 +9980,949 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   document.title = '포켓몬 타워 디펜스 DX v2.4.3';
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.5 PATCH (CHAMPIONS ITEM UI + QOL + PATCH NOTES) ==================== -->
+<style>
+  /* Champions DX Style Sub-tabs & Item Rows */
+  .v25-subtabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .v25-stab {
+    flex: 1; min-width: 62px; background: #0d1428; border: 2px solid #2b3a63;
+    padding: 5px 4px; font-size: 10px; color: #94a3b8; text-align: center;
+  }
+  .v25-stab.active { background: #223057; border-color: #facc15; color: #facc15; }
+  .v25-excl {
+    background: #92400e; color: #fef08a; border: 1px solid #facc15;
+    font-size: 8px; padding: 0 3px; margin-right: 3px;
+  }
+  .v25-eq-ico {
+    position: absolute; bottom: 13px; left: 1px; width: 15px; height: 15px;
+    background: rgba(6, 9, 19, 0.92); border: 1px solid #38bdf8; padding: 1px; pointer-events: none;
+  }
+  .v25-preset-row { display: flex; gap: 3px; align-items: center; }
+  .v25-pity {
+    background: #090e1d; border: 1.5px solid #f472b6; padding: 5px 7px; font-size: 9px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .v25-pity-bar { width: 100%; height: 6px; background: #1e293b; border: 1px solid #475569; overflow: hidden; }
+  .v25-pity-fill { height: 100%; background: linear-gradient(90deg, #ec4899, #facc15); }
+
+  /* Minimal 1-Row Battle QoL Strip */
+  .v25-qol {
+    flex-shrink: 0; background: #090f20; border-bottom: 1.5px solid #263459;
+    padding: 2px 5px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .v25-qbtn {
+    background: #141e38; border: 1.5px solid #475569; color: #cbd5e1;
+    padding: 2px 6px; font-size: 8.5px; line-height: 1.25;
+  }
+  .v25-qbtn.on { background: #163354; border-color: #38bdf8; color: #e0f2fe; }
+  .v25-qbtn.pause { background: #92400e; border-color: #facc15; color: #fef08a; }
+  #v25PreviewBar {
+    position: absolute; bottom: 5px; left: 5px; right: 5px; z-index: 26;
+    background: rgba(8, 13, 28, 0.95); border: 2px solid #4ade80; padding: 4px 7px;
+    display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 9px;
+  }
+  #v25PreviewBar.bad { border-color: #ef4444; }
+  #v25MiniDps {
+    position: absolute; top: 5px; right: 5px; z-index: 22; width: 122px;
+    background: rgba(6, 9, 19, 0.88); border: 1.5px solid #38bdf8; padding: 4px 5px;
+    font-size: 8px; display: flex; flex-direction: column; gap: 2px; pointer-events: none;
+  }
+  .v25-dps-row { display: flex; align-items: center; gap: 3px; }
+  .v25-dps-tr { flex: 1; height: 4px; background: #1e293b; overflow: hidden; }
+  .v25-dps-fl { height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
+
+  /* Settings Toggle Row & Patch Notes */
+  .v25-opt-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #090e1d; border: 1.5px solid #2b3a63; padding: 5px 7px; font-size: 9.5px;
+  }
+  .v25-pn-sec {
+    background: #090e1d; border: 1.5px solid #3b4f82; padding: 7px 8px;
+    font-size: 10px; line-height: 1.55; color: #cbd5e1;
+  }
+  .v25-pn-sec strong { color: #facc15; }
+</style>
+<script>
+(function(){
+  if (window._tdV25Loaded) return;
+  window._tdV25Loaded = true;
+
+  // ============================================================
+  // 0. 패치노트 레지스트리 (새 패치마다 버전 키만 올리면 자동 팝업)
+  // ============================================================
+  const PATCH_VER = 'v2.5';
+  const PATCH_NOTES = window.TD_PATCH_NOTES = [
+    {
+      ver: 'v2.5',
+      title: '도구 시스템 · 5강 각성 통합 · 편의성 대개편',
+      items: [
+        '<strong>펄기아 블랙홀 크기 축소:</strong> 블랙홀 반경을 68px → 40px로 줄여 시인성과 밸런스를 정리했습니다.',
+        '<strong>지닌물건(도구) & 챔피언스 UI 도입:</strong> [뽑기/상자] 상단의 <strong>도구 상점·도구 가방</strong>과 파티 장착 창에서 공식 도트 도구를 구매·장착할 수 있습니다. (범용 도구는 +6~12% 소폭 보정)',
+        '<strong>5강(Lv.5) 각성 통합:</strong> 전용 각성 도구(메가스톤·원시구슬·문장)를 장착하면 일반 포켓몬도 5강에서 메가/원시/폼체인지 각성이 발동하며, 일반 5강도 소폭 강화됩니다.',
+        '<strong>1탭 범위 프리뷰 → 더블클릭 설치:</strong> 빈 칸을 1번 누르면 사거리·지원 연결선이 고정되고, 같은 칸을 한 번 더 누르면 설치됩니다.',
+        '<strong>전투 편의성 & 이펙트 제거 설정:</strong> 일시정지(정지 중 조작 가능), 타워 이동(20%G), 전체 범위, 농장 일괄강화, 파티 프리셋 3슬롯, UR 50천장 및 <strong>[설정] → 이펙트(전체/간소화/끄기) · 텍스트 · 흔들림</strong> 토글이 추가되었습니다.'
+      ]
+    }
+  ];
+
+  // ============================================================
+  // 1. 공식 도구 아이콘 로더 (1순위 PokeAPI → 2순위 PokemonDB → 3순위 픽셀 폴백)
+  // ============================================================
+  function tdItemIco(key, cls='ico-lg'){
+    const it = TD_ITEMS[key];
+    const fb = PX.gem || PX.gold;
+    if (!it || !it.slug) return `<img class="${cls}" src="${fb}" alt="">`;
+    const u1 = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${it.slug}.png`;
+    const u2 = `https://img.pokemondb.net/sprites/items/${it.slug2 || it.slug}.png`;
+    return `<img class="${cls}" src="${u1}" onerror="if(!this.dataset.f2){this.dataset.f2=1;this.src='${u2}';}else{this.onerror=null;this.src='${fb}';}" alt="">`;
+  }
+  window.tdItemIco = tdItemIco;
+
+  // ============================================================
+  // 2. 도구 DB (범용 13종: 저상승 6~12% / 5강 각성 전용 18종)
+  // ============================================================
+  const TD_ITEMS = window.TD_ITEMS = {
+    // [전투 도구 — 소폭 보정]
+    choice_band:    { cat:'battle', name:'구애머리띠',   price:1600, slug:'choice-band',    dmg:0.10, spd:-0.03, desc:'공격력 +10% · 공격속도 -3%' },
+    choice_scarf:   { cat:'battle', name:'구애스카프',   price:1600, slug:'choice-scarf',   spd:0.10, dmg:-0.03, desc:'공격속도 +10% · 공격력 -3%' },
+    life_orb:       { cat:'battle', name:'생명의구슬',   price:2100, slug:'life-orb',       dmg:0.12, costM:0.07, desc:'모든 피해 +12% · 배치/강화비 +7%' },
+    scope_lens:     { cat:'battle', name:'초점렌즈',     price:1500, slug:'scope-lens',     crit:0.09, critM:1.60, desc:'치명타 +9% (치명타 1.6배)' },
+    expert_belt:    { cat:'battle', name:'달인의띠',     price:1500, slug:'expert-belt',    supDmg:0.10, desc:'약점 상성 공격 시 피해 +10%' },
+    metronome:      { cat:'battle', name:'메트로놈',     price:1700, slug:'metronome',      metro:0.02, desc:'같은 적 연속 타격 시 +2% 누적 (최대 +12%)' },
+    // [유틸 · 경제 도구]
+    wide_lens:      { cat:'util',   name:'광각렌즈',     price:1200, slug:'wide-lens',      rng:0.08, desc:'공격·지원 사거리 +8%' },
+    amulet_coin:    { cat:'util',   name:'부적금화',     price:1800, slug:'amulet-coin',    farm:0.08, killG:0.10, desc:'농장 수익 +8% / 처치 골드 +10%' },
+    leftovers:      { cat:'util',   name:'먹다남은음식', price:1400, slug:'leftovers',      wallHp:0.10, wallRegen:0.018, desc:'장벽·소환수 HP +10% · 장벽 초당 1.8% 재생' },
+    rocky_helmet:   { cat:'util',   name:'울퉁불퉁멧',   price:1400, slug:'rocky-helmet',   thorns:0.15, desc:'장벽 반사 피해 +15%' },
+    kings_rock:     { cat:'util',   name:'왕의징표석',   price:2000, slug:'kings-rock',     flinch:0.06, desc:'공격 명중 시 6% 확률 0.3초 경직 (보스 0.1초)' },
+    safety_goggles: { cat:'util',   name:'방진고글',     price:1500, slug:'safety-goggles', stunRes:0.45, desc:'보스 스턴·맹독 안개 지속시간 45% 경감' },
+    heavy_boots:    { cat:'util',   name:'두꺼운부츠',   price:1300, slug:'heavy-duty-boots', moveFree:true, spd:0.04, desc:'공속 +4% · 타워 재배치 비용 50% 할인' },
+    // [5강 각성 전용 도구 — Lv.5 도달 시 메가/원시/폼체인지 각성]
+    charizardite_x: { cat:'stone', name:'리자몽나이트X',   price:2800, slug:'charizardite-x',   for:['charizard','m_char_x'], desc:'5강 → [불꽃/드래곤] 메가리자몽X 각성' },
+    charizardite_y: { cat:'stone', name:'리자몽나이트Y',   price:2800, slug:'charizardite-y',   for:['charizard','m_char_y'], desc:'5강 → 메가리자몽Y (오버히트+솔라빔) 각성' },
+    blastoisinite:  { cat:'stone', name:'거북왕나이트',    price:2800, slug:'blastoisinite',    for:['blastoise','m_blast'],  desc:'5강 → 메가거북왕 (메가캐논) 각성' },
+    venusaurite:    { cat:'stone', name:'이상해꽃나이트',  price:2800, slug:'venusaurite',      for:['venusaur'],             desc:'5강 → 메가이상해꽃 (맹독오물+솔라빔) 각성' },
+    gengarite:      { cat:'stone', name:'팬텀나이트',      price:2800, slug:'gengarite',        for:['gengar','m_gengar'],    desc:'5강 → 메가팬텀 (6연쇄 섀도볼) 각성' },
+    swampertite:    { cat:'stone', name:'대짱이나이트',    price:2800, slug:'swampertite',      for:['swampert','m_swamp'],   desc:'5강 → 메가대짱이 (지진+폭포오르기) 각성' },
+    garchompite:    { cat:'stone', name:'한카리아스나이트',price:3000, slug:'garchompite',      for:['garchomp','m_garch'],   desc:'5강 → 메가한카리아스 각성' },
+    lucarionite:    { cat:'stone', name:'루카리오나이트',  price:2800, slug:'lucarionite',      for:['lucario','m_luca'],     desc:'5강 → 메가루카리오 각성' },
+    gardevoirite:   { cat:'stone', name:'가디안나이트',    price:2800, slug:'gardevoirite',     for:['gardevoir','m_gard'],   desc:'5강 → 메가가디안 각성' },
+    metagrossite:   { cat:'stone', name:'메타그로스나이트',price:3000, slug:'metagrossite',     for:['metagross','m_metagross'], desc:'5강 → 메가메타그로스 각성' },
+    blazikenite:    { cat:'stone', name:'번치코나이트',    price:2800, slug:'blazikenite',      for:['m_blaziken'],           desc:'5강 → 메가번치코 각성' },
+    salamencite:    { cat:'stone', name:'보만다나이트',    price:3000, slug:'salamencite',      for:['m_salamence'],          desc:'5강 → 메가보만다 각성' },
+    diancite:       { cat:'stone', name:'디안시나이트',    price:2800, slug:'diancite',         for:['m_diancie'],            desc:'5강 → 메가디안시 각성' },
+    mewtwonite_y:   { cat:'stone', name:'뮤츠나이트Y',     price:3600, slug:'mewtwonite-y',     for:['mewtwo'],               desc:'5강 → 메가뮤츠Y 각성' },
+    blue_orb:       { cat:'stone', name:'쪽빛구슬',        price:3600, slug:'blue-orb',         for:['p_kyogre'],             desc:'5강 → 원시가이오가 각성' },
+    red_orb:        { cat:'stone', name:'주홍구슬',        price:3600, slug:'red-orb',          for:['p_groudon'],            desc:'5강 → 원시그란돈 각성' },
+    meteorite:      { cat:'stone', name:'운석 조각',       price:3600, slug:'comet-shard',      for:['rayquaza','m_ray'],     desc:'5강 → 메가레쿠쟈 각성' },
+    hero_crest:     { cat:'stone', name:'전설의 문장',     price:3600, slug:'star-piece',       for:['f_zacian','zamazenta','f_zygarde','f_palafin','f_necrozma','terapagos_t'], desc:'5강 → 검왕·방패왕·퍼펙트·히어로·울트라·테라스탈 각성' }
+  };
+
+  const STONE_SPECS = {
+    charizardite_x: TOWERS.m_char_x?.mega,
+    charizardite_y: TOWERS.m_char_y?.mega,
+    blastoisinite:  TOWERS.m_blast?.mega,
+    gengarite:      TOWERS.m_gengar?.mega,
+    swampertite:    TOWERS.m_swamp?.mega,
+    garchompite:    TOWERS.m_garch?.mega,
+    lucarionite:    TOWERS.m_luca?.mega,
+    gardevoirite:   TOWERS.m_gard?.mega,
+    metagrossite:   TOWERS.m_metagross?.mega,
+    blazikenite:    TOWERS.m_blaziken?.mega,
+    salamencite:    TOWERS.m_salamence?.mega,
+    diancite:       TOWERS.m_diancie?.mega,
+    blue_orb:       TOWERS.p_kyogre?.mega,
+    red_orb:        TOWERS.p_groudon?.mega,
+    meteorite:      TOWERS.m_ray?.mega,
+    venusaurite: {
+      name:'메가이상해꽃', apiId:10033, pmd:'0003/0001', types:['풀','독'],
+      atks:[A('맹독오물','독','splash',78,0.96,108,HGAW,0,{splashR:48}), A('솔라빔','풀','line',142,1.95,146,HGAW,0)]
+    },
+    mewtwonite_y: {
+      name:'메가뮤츠Y', apiId:10044, pmd:'0150/0002', types:['에스퍼'],
+      atks:[A('사이코브레이크','에스퍼','splash',152,1.02,140,HGAW,0,{splashR:56}), A('파동탄','격투','line',138,1.45,160,HGAW,0)]
+    }
+  };
+
+  function getEqItem(key){
+    const ik = save.equip && save.equip[key];
+    return ik ? TD_ITEMS[ik] : null;
+  }
+  function getTowerStoneSpec(key){
+    const it = getEqItem(key);
+    if (!it || it.cat !== 'stone' || !(it.for && it.for.includes(key))) return null;
+    if (STONE_SPECS[it.key || save.equip[key]]) return STONE_SPECS[save.equip[key]];
+    return TOWERS[key]?.mega || null;
+  }
+
+  // ============================================================
+  // 3. 세이브 확장 (도구 가방/장착 · 편의성 옵션 · 프리셋 3슬롯 · 천장 · 패치노트)
+  // ============================================================
+  const DEF_OPTS = { vfxMode:'full', hideFloats:false, noShake:false, dblPlace:true, miniDps:false };
+  let shopMode = 'gacha'; // 'gacha' | 'itemshop' | 'itembag'
+  let itemSubCat = 'battle'; // 'battle' | 'util' | 'stone'
+
+  function ensureV25Save(){
+    if (!save.inv) save.inv = {};
+    if (!save.equip) save.equip = {};
+    if (!save.opts) save.opts = Object.assign({}, DEF_OPTS);
+    else save.opts = Object.assign({}, DEF_OPTS, save.opts);
+    if (typeof save.pityUr !== 'number') save.pityUr = 0;
+    if (!Array.isArray(save.presets) || save.presets.length < 3) {
+      save.presets = [
+        { deck:[...save.deck], equip:Object.assign({}, save.equip) },
+        null, null
+      ];
+      save.curPreset = 0;
+    }
+    if (!save.v25Init) {
+      save.v25Init = true;
+      // 기존 각성 타워 보유 시 전용 각성 도구 자동 지급·장착 (기존 진행 보호)
+      Object.entries(TD_ITEMS).forEach(([ik, it]) => {
+        if (it.cat !== 'stone') return;
+        const ownedMatch = (it.for || []).find(tk => save.owned[tk] && TOWERS[tk]?.mega);
+        if (ownedMatch) {
+          if (!save.equip[ownedMatch]) save.equip[ownedMatch] = ik;
+          else save.inv[ik] = (save.inv[ik] || 0) + 1;
+        }
+      });
+      save.inv.wide_lens = (save.inv.wide_lens || 0) + 1;
+      persist();
+    }
+  }
+
+  const _prevLoadV25 = window.loadSave;
+  window.loadSave = function(){ _prevLoadV25(); ensureV25Save(); };
+  const _prevResetV25 = window.executeAccountReset;
+  if (_prevResetV25) {
+    window.executeAccountReset = function(){
+      _prevResetV25();
+      save.inv = { wide_lens:1 }; save.equip = {}; save.opts = Object.assign({}, DEF_OPTS);
+      save.pityUr = 0; save.presets = [{ deck:[...save.deck], equip:{} }, null, null]; save.curPreset = 0;
+      save.v25Init = true; save.seenPatch = PATCH_VER;
+      persist(); renderLobby();
+    };
+  }
+
+  // UR 50회 천장(피티) 적용
+  const _prevRollV25 = window.rollTowers;
+  window.rollTowers = function(count, minR='R', urBonus=false){
+    ensureV25Save();
+    const res = _prevRollV25(count, minR, urBonus);
+    const allUr = Object.values(TOWERS).filter(t => t.rar === 'UR');
+    for (let i = 0; i < res.length; i++) {
+      save.pityUr++;
+      if (res[i].c.rar === 'UR') {
+        save.pityUr = 0;
+      } else if (save.pityUr >= 50 || (save.pityUr >= 40 && Math.random() < (save.pityUr - 39) * 0.02)) {
+        const pick = allUr[Math.floor(Math.random() * allUr.length)];
+        save.pityUr = 0;
+        let note = '★천장 UR! 조각+1';
+        if (!save.owned[pick.key]) { save.owned[pick.key] = { lv:1, cnt:0 }; note = '★천장 UR NEW!'; }
+        else save.owned[pick.key].cnt++;
+        res[i] = { c:pick, note, sh:Math.random() < 0.08 };
+        if (res[i].sh) { save.shiny[pick.key] = true; save.shinyOn[pick.key] = true; }
+      }
+    }
+    persist();
+    return res;
+  };
+
+  // ============================================================
+  // 4. 5강 통합 각성 · 도구 스탯/전투 보정 · 펄기아 블랙홀 반경 축소(68→40)
+  // ============================================================
+  const _origGetAtksV25 = window.getTowerAtks;
+  window.getTowerAtks = function(t){
+    if (t && t.awakened && t.megaSpec?.atks) return t.megaSpec.atks;
+    return _origGetAtksV25(t);
+  };
+  const _origRngMultV25 = window.getTowerRangeMult;
+  window.getTowerRangeMult = function(t){
+    let m = _origRngMultV25(t);
+    const it = t && getEqItem(t.key);
+    if (it?.rng) m *= (1 + it.rng);
+    return m;
+  };
+  const _origUpCostV25 = window.getUpgradeCost;
+  window.getUpgradeCost = function(t){
+    let c = _origUpCostV25(t);
+    const it = t && getEqItem(t.key);
+    if (it?.costM) c = Math.round(c * (1 + it.costM));
+    return c;
+  };
+
+  const _prevBuffsV25 = window.getTowerBuffs;
+  window.getTowerBuffs = function(t){
+    const b = _prevBuffsV25(t);
+    if (!t) return b;
+    const it = getEqItem(t.key);
+    if (it) {
+      if (it.dmg) b.dmgB += it.dmg;
+      if (it.spd) b.spdB += it.spd;
+    }
+    // 보편적 5강(Lv.5) 보너스: 일반 5강 +10%/+6%, 전용 도구 각성 5강 +18%/+10%
+    if (t.lv >= 5) {
+      b.dmgB += t.awakened ? 0.18 : 0.10;
+      b.spdB += t.awakened ? 0.10 : 0.06;
+    }
+    return b;
+  };
+
+  // 5강 통합 업그레이드 (전용 도구 장착 시 각성 5강, 미장착 시 일반 5강)
+  window.upgradePlacedTower = function(){
+    const t = G && G.selPlaced; if (!t || t.lv >= 5) return;
+    const cost = getUpgradeCost(t);
+    if (G.cash < cost) return showToast('골드가 부족합니다!', 'warn');
+    G.cash -= cost; t.spent += cost; t.lv++;
+    if (save.stats) { save.stats.upgrades = (save.stats.upgrades||0)+1; if (t.lv >= 5) save.stats.maxLv = (save.stats.maxLv||0)+1; }
+
+    if (t.lv === 5) {
+      const ms = getTowerStoneSpec(t.key);
+      if (ms) {
+        t.awakened = true; t.megaSpec = ms; t.cds = ms.atks.map(() => 0);
+        SFX.mega(); if (!save.opts.noShake) G.shake = 7;
+        spawnParts(t.x, t.y, '#f472b6', 18, 90);
+        showBanner(`5강 도구 각성! ${ms.name}!`);
+      } else {
+        SFX.up(); spawnParts(t.x, t.y, '#facc15', 14, 75);
+        showBanner(`5강 마스터! ${t.def.name} 최종 강화!`);
+      }
+    } else {
+      SFX.up(); spawnParts(t.x, t.y, '#facc15', 10, 65);
+    }
+    if (G.isTut && G.tutStep === 2) { G.tutStep = 3; renderTutBar(); }
+    persist(); renderInspector();
+  };
+
+  // 도구 전투 효과 (달인의띠 · 메트로놈 · 초점렌즈 · 왕의징표석 · 부적금화)
+  const _prevHitV25 = window.hitEnemy;
+  window.hitEnemy = function(e, baseDmg, atk, srcTower=null){
+    if (!e || e.dead) return;
+    let dmg = baseDmg;
+    const it = srcTower ? getEqItem(srcTower.key) : null;
+    if (it) {
+      if (it.supDmg && atk && typeMult(atk.type, e.types) > 1.05) dmg *= (1 + it.supDmg);
+      if (it.metro && srcTower) {
+        if (srcTower._mTgt === e.uid) srcTower._mCnt = Math.min(6, (srcTower._mCnt || 0) + 1);
+        else { srcTower._mTgt = e.uid; srcTower._mCnt = 0; }
+        dmg *= (1 + srcTower._mCnt * it.metro);
+      }
+      if (it.crit && Math.random() < it.crit) {
+        dmg *= (it.critM || 1.60);
+        if (!save.opts.hideFloats && Math.random() < 0.45) G.floats.push({ x:e.x, y:e.y-18, txt:'급소!', col:'#fde047', life:0.5 });
+      }
+      if (it.flinch && Math.random() < it.flinch && !(e.eStunImm > 0)) {
+        const d = e.isBoss ? 0.10 : 0.30;
+        e.eStunT = Math.max(e.eStunT || 0, d);
+        e.eStunImm = e.isBoss ? 4.5 : 1.8;
+      }
+      if (it.killG) e._v25CoinBonus = it.killG;
+    }
+    const wasAlive = !e.dead;
+    _prevHitV25(e, Math.round(dmg), atk, srcTower);
+    if (wasAlive && e.dead && e._v25CoinBonus && G) {
+      G.cash += Math.max(1, Math.round(e.gold * e._v25CoinBonus));
+    }
+  };
+
+  // 업데이트 훅: 일시정지 + 펄기아 블랙홀 크기 축소(68→40) + 방진고글/먹밥/울퉁불퉁멧/부적금화
+  const _prevUpdV25 = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+
+    // 펄기아 블랙홀 반경 축소 (68px → 40px)
+    if (G.v24Zones) {
+      for (let i = 0; i < G.v24Zones.length; i++) {
+        if (G.v24Zones[i].kind === 'blackhole' && G.v24Zones[i].r > 40) G.v24Zones[i].r = 40;
+      }
+    }
+    G.placed.forEach(t => {
+      const it = getEqItem(t.key);
+      if (it?.stunRes) {
+        if (t.stunT > 0) t.stunT = Math.max(0, t.stunT - dt * it.stunRes);
+        if (t.poisonDebuffT > 0) t.poisonDebuffT = Math.max(0, t.poisonDebuffT - dt * it.stunRes);
+      }
+    });
+    (G.walls || []).forEach(w => {
+      if (w.dead || !w.src) return;
+      const it = getEqItem(w.src.key);
+      if (!w._v25Eq && it) {
+        w._v25Eq = true;
+        if (it.wallHp) { w.maxHp = Math.round(w.maxHp * (1 + it.wallHp)); w.hp = w.maxHp; }
+        if (it.thorns) w.thorns = Math.round(w.thorns * (1 + it.thorns));
+      }
+      if (it?.wallRegen) w.hp = Math.min(w.maxHp, w.hp + w.maxHp * it.wallRegen * dt);
+    });
+
+    _prevUpdV25(dt);
+
+    if (G.v24Zones) {
+      for (let i = 0; i < G.v24Zones.length; i++) {
+        if (G.v24Zones[i].kind === 'blackhole' && G.v24Zones[i].r > 40) G.v24Zones[i].r = 40;
+      }
+    }
+    if (G._paidWave && G._v25FarmPaid !== G._paidWave) {
+      G._v25FarmPaid = G._paidWave;
+      G.placed.forEach(t => {
+        const it = getEqItem(t.key);
+        if (t.def.farm > 0 && it?.farm) {
+          const b = Math.round(t.def.farm * getTowerStatMult(t) * it.farm);
+          G.cash += b; t.totalFarm = (t.totalFarm || 0) + b;
+        }
+      });
+    }
+  };
+
+  // ============================================================
+  // 5. 1탭 범위 프리뷰 → 더블클릭 설치 + 재배치 + 일시정지 + 이펙트 제거 렌더
+  // ============================================================
+  function ensureV25BattleUI(){
+    const anchor = document.getElementById('nextWaveBar') || document.querySelector('#screen-battle .b-top');
+    if (anchor && !document.getElementById('v25QolBar')) {
+      const bar = document.createElement('div');
+      bar.id = 'v25QolBar'; bar.className = 'v25-qol';
+      bar.innerHTML = `
+        <div style="display:flex;gap:3px;">
+          <button class="v25-qbtn" id="v25PauseBtn" onclick="v25TogglePause()">일시정지</button>
+          <button class="v25-qbtn" id="v25RngBtn" onclick="v25ToggleAllRange()">전체범위</button>
+          <button class="v25-qbtn" onclick="v25UpgradeFarms()">농장↑</button>
+        </div>
+        <button class="v25-qbtn" onclick="openBackupModal()">설정</button>`;
+      anchor.insertAdjacentElement('afterend', bar);
+    }
+    const arena = document.getElementById('arenaWrap');
+    if (arena && !document.getElementById('v25PreviewBar')) {
+      const pv = document.createElement('div');
+      pv.id = 'v25PreviewBar'; pv.className = 'hidden';
+      arena.appendChild(pv);
+    }
+    if (arena && !document.getElementById('v25MiniDps')) {
+      const md = document.createElement('div');
+      md.id = 'v25MiniDps'; md.className = 'hidden';
+      arena.appendChild(md);
+    }
+  }
+
+  window.v25TogglePause = function(){
+    if (!G || G.ended) return;
+    G.paused = !G.paused; SFX.click();
+    const b = document.getElementById('v25PauseBtn');
+    if (b) { b.textContent = G.paused ? '재개▶' : '일시정지'; b.classList.toggle('pause', G.paused); }
+    showBanner(G.paused ? '일시정지 (배치·강화·이동 가능)' : '전투 재개!');
+  };
+  window.v25ToggleAllRange = function(){
+    if (!G) return;
+    G.showAllRanges = !G.showAllRanges; SFX.click();
+    const b = document.getElementById('v25RngBtn');
+    if (b) b.classList.toggle('on', G.showAllRanges);
+  };
+  window.v25UpgradeFarms = function(){
+    if (!G || G.ended) return;
+    const farms = G.placed.filter(t => t.def.farm > 0 && t.lv < 5).sort((a,b) => getUpgradeCost(a) - getUpgradeCost(b));
+    let cnt = 0; const prev = G.selPlaced;
+    for (const f of farms) if (G.cash >= getUpgradeCost(f)) { G.selPlaced = f; upgradePlacedTower(); cnt++; }
+    G.selPlaced = prev; renderInspector();
+    showToast(cnt > 0 ? `농장 ${cnt}기 일괄 강화 완료!` : '강화할 농장이나 골드가 부족합니다.', cnt ? '' : 'warn');
+  };
+
+  function getMoveCost(t){
+    const it = getEqItem(t.key);
+    return Math.round(t.def.cost * (it?.moveFree ? 0.10 : 0.20));
+  }
+  function updatePreviewBar(){
+    const bar = document.getElementById('v25PreviewBar');
+    if (!bar || !G) return;
+    const pv = G._pvTile;
+    if (!pv || (G.selHand < 0 && !G._movingTower)) { bar.classList.add('hidden'); return; }
+    const isMv = !!G._movingTower;
+    const def = isMv ? G._movingTower.def : TOWERS[save.deck[G.selHand]];
+    const cost = isMv ? getMoveCost(G._movingTower) : def.cost;
+    const ok = canPlaceAt(def.size, pv.c, pv.r) && G.cash >= cost;
+    bar.classList.remove('hidden'); bar.classList.toggle('bad', !ok);
+    bar.innerHTML = `
+      <span style="color:${ok?'#86efac':'#fecaca'};"><strong>${def.name}</strong> ${ok ? '— 같은 칸 더블클릭으로 ' + (isMv?'이동':'설치') : (G.cash < cost ? '골드 부족' : '배치 불가')}</span>
+      <div style="display:flex;gap:3px;flex-shrink:0;">
+        <button class="px-btn green" style="padding:2px 6px;font-size:9px;" ${ok?'':'disabled'} onclick="v25ConfirmPreview()">${isMv?`이동(${cost}G)`:'설치'}</button>
+        <button class="px-btn red" style="padding:2px 5px;font-size:9px;" onclick="v25CancelPreview()">취소</button>
+      </div>`;
+  }
+  window.v25CancelPreview = function(){
+    if (!G) return;
+    G._pvTile = null; G.hoverTile = null; G._movingTower = null; G.selHand = -1;
+    SFX.click(); renderTowerBar(); updatePreviewBar();
+  };
+  window.v25ConfirmPreview = function(){
+    if (!G || !G._pvTile) return;
+    const { c, r } = G._pvTile;
+    if (G._movingTower) {
+      const t = G._movingTower, cost = getMoveCost(t);
+      if (G.cash < cost) return showToast('이동 골드가 부족합니다!', 'warn');
+      if (!canPlaceAt(t.size, c, r)) return showToast('빈 땅으로만 이동할 수 있습니다!', 'warn');
+      for (let y=t.r; y<t.r+t.size; y++) for (let x=t.c; x<t.c+t.size; x++) G.cells[y][x] = 0;
+      for (let y=r; y<r+t.size; y++) for (let x=c; x<c+t.size; x++) G.cells[y][x] = 2;
+      G.cash -= cost; t.c = c; t.r = r; t.x = (c + t.size/2)*TILE; t.y = (r + t.size/2)*TILE;
+      G._movingTower = null; G._pvTile = null; G.hoverTile = null; G.selPlaced = t;
+      SFX.place(); spawnParts(t.x, t.y, '#38bdf8', 10, 65);
+      updatePreviewBar(); renderInspector(); showToast(`${t.def.name} 이동 완료 (-${cost}G)`);
+      return;
+    }
+    if (G.selHand >= 0) {
+      const key = save.deck[G.selHand];
+      G._pvTile = null; G.hoverTile = null;
+      placeTower(key, c, r);
+      updatePreviewBar();
+    }
+  };
+  window.v25StartMove = function(){
+    if (!G || !G.selPlaced) return;
+    const t = G.selPlaced, cost = getMoveCost(t);
+    if (G.cash < cost) return showToast(`이동 비용(${cost}G)이 부족합니다!`, 'warn');
+    G._movingTower = t; G.selHand = -1; G._pvTile = null;
+    SFX.click(); showBanner(`${t.def.name} 이동할 빈 칸을 더블클릭하세요! (${cost}G)`);
+    renderInspector();
+  };
+
+  // Capture-phase: 더블클릭 배치 ON일 때 1탭 프리뷰 고정 → 같은 칸 재탭 설치
+  tdCv.addEventListener('pointermove', e => {
+    if (!G || G.ended) return;
+    if (G._pvTile) { e.stopImmediatePropagation(); return; }
+    if (G._movingTower) {
+      const p = clientToTile(e.clientX, e.clientY); if (!p) return;
+      const sz = G._movingTower.size;
+      G.hoverTile = { c:Math.max(0,Math.min(GRID-sz,p.c-Math.floor(sz/2))), r:Math.max(0,Math.min(GRID-sz,p.r-Math.floor(sz/2))) };
+    }
+  }, true);
+  tdCv.addEventListener('pointerdown', e => {
+    if (!G || G.ended) return;
+    const needTwoStep = G._movingTower || (G.selHand >= 0 && save.opts.dblPlace);
+    if (!needTwoStep) return;
+    const p = clientToTile(e.clientX, e.clientY); if (!p) return;
+    e.stopImmediatePropagation();
+    const sz = G._movingTower ? G._movingTower.size : TOWERS[save.deck[G.selHand]].size;
+    const c = Math.max(0, Math.min(GRID - sz, p.c - Math.floor(sz / 2)));
+    const r = Math.max(0, Math.min(GRID - sz, p.r - Math.floor(sz / 2)));
+    if (G._pvTile && G._pvTile.c === c && G._pvTile.r === r) v25ConfirmPreview();
+    else { G._pvTile = { c, r }; G.hoverTile = { c, r }; SFX.click(); updatePreviewBar(); }
+  }, true);
+
+  const _prevSelHandV25 = window.selectHandTower;
+  window.selectHandTower = function(i){
+    if (G) { G._movingTower = null; G._pvTile = null; G.hoverTile = null; }
+    _prevSelHandV25(i); updatePreviewBar();
+  };
+
+  const _prevStartV25 = window.startGame;
+  window.startGame = function(isTut=false){
+    _prevStartV25(isTut);
+    if (!G) return;
+    G.paused = false; G.showAllRanges = false; G._pvTile = null; G._movingTower = null;
+    ensureV25BattleUI();
+    const pb = document.getElementById('v25PauseBtn'); if (pb) { pb.textContent = '일시정지'; pb.classList.remove('pause'); }
+    const rb = document.getElementById('v25RngBtn'); if (rb) rb.classList.remove('on');
+    const md = document.getElementById('v25MiniDps'); if (md) md.classList.toggle('hidden', !save.opts.miniDps);
+    updatePreviewBar();
+  };
+
+  // 렌더링 훅: 이펙트 제거/간소화 · 흔들림 제거 · 텍스트 숨김 · 5강 메가 도트 · 프리뷰 고스트
+  const _prevDrawV25 = window.drawTD;
+  window.drawTD = function(now){
+    if (!G || !tdCtx) { _prevDrawV25(now); return; }
+    const opts = save.opts || DEF_OPTS;
+    if (opts.noShake) G.shake = 0;
+
+    // 펄기아 블랙홀 크기 보정
+    if (G.v24Zones) G.v24Zones.forEach(z => { if (z.kind === 'blackhole' && z.r > 40) z.r = 40; });
+
+    // 일반 포켓몬이 전용 도구로 5강 각성한 경우 임시 메가 바인딩
+    const restDef = [];
+    G.placed.forEach(t => { if (t.awakened && t.megaSpec && !t.def.mega) { t.def.mega = t.megaSpec; restDef.push(t.def); } });
+
+    // 이펙트 모드 & 플로팅 텍스트 숨김 처리 (게임 로직엔 영향 0)
+    const snap = {};
+    const hideProp = k => { if (G[k]) { snap[k] = G[k]; G[k] = []; } };
+    if (opts.vfxMode === 'off') {
+      ['vfx','parts','v24Zones','v24Beams','v24Fx','v24Waves','v24Clouds'].forEach(hideProp);
+    } else if (opts.vfxMode === 'simple') {
+      ['parts','vfx'].forEach(hideProp);
+    }
+    if (opts.hideFloats) hideProp('floats');
+
+    try { _prevDrawV25(now); }
+    finally {
+      Object.entries(snap).forEach(([k, v]) => { G[k] = v; });
+      restDef.forEach(d => { d.mega = null; });
+    }
+
+    const g = tdCtx;
+    g.save(); g.imageSmoothingEnabled = false;
+    // 전체 사거리 오버레이
+    if (G.showAllRanges) {
+      G.placed.forEach(t => {
+        const atks = getTowerAtks(t), rm = getTowerRangeMult(t);
+        if (atks[0]) { g.strokeStyle = 'rgba(56,189,248,0.34)'; g.lineWidth = 1.2; g.beginPath(); g.arc(t.x, t.y, atks[0].rng * rm, 0, Math.PI*2); g.stroke(); }
+        if (t.def.sup) { g.strokeStyle = 'rgba(74,222,128,0.34)'; g.setLineDash([3,3]); g.beginPath(); g.arc(t.x, t.y, t.def.sup.rng * rm, 0, Math.PI*2); g.stroke(); g.setLineDash([]); }
+      });
+    }
+    // 프리뷰 고스트 & 주변 지원 연결선
+    const pv = G._pvTile || G.hoverTile;
+    if (pv && (G.selHand >= 0 || G._movingTower)) {
+      const def = G._movingTower ? G._movingTower.def : TOWERS[save.deck[G.selHand]];
+      const sz = def.size, cx = (pv.c + sz/2)*TILE, cy = (pv.r + sz/2)*TILE;
+      const cost = G._movingTower ? getMoveCost(G._movingTower) : def.cost;
+      const ok = canPlaceAt(sz, pv.c, pv.r) && G.cash >= cost;
+      if (G._movingTower) {
+        g.fillStyle = ok ? 'rgba(56,189,248,0.35)' : 'rgba(239,68,68,0.40)';
+        g.fillRect(pv.c*TILE, pv.r*TILE, sz*TILE, sz*TILE);
+        drawRangesForTower(g, cx, cy, def, getTowerRangeMult(G._movingTower), G._movingTower.awakened, ok ? '#38bdf8' : '#ef4444');
+      }
+      g.globalAlpha = 0.72;
+      drawMon(g, def.pmd, def.apiId, Math.PI/2, now*0.004, cx, cy, sz===1?22:(sz===2?32:46), isShiny(def.key));
+      g.globalAlpha = 1;
+      G.placed.forEach(a => {
+        if (a === G._movingTower || !a.def.sup) return;
+        if (Math.hypot(a.x - cx, a.y - cy) <= a.def.sup.rng * getTowerRangeMult(a)) {
+          g.strokeStyle = '#4ade80'; g.lineWidth = 1.5; g.setLineDash([4,3]);
+          g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(cx, cy); g.stroke(); g.setLineDash([]);
+        }
+      });
+    }
+    if (G.paused) {
+      g.fillStyle = 'rgba(6,9,19,0.42)'; g.fillRect(0, 0, CW, CH);
+      g.fillStyle = '#facc15'; g.font = '13px DungGeunMo,monospace'; g.textAlign = 'center';
+      g.fillText('PAUSED · 배치/강화 가능', CW/2, 24);
+    }
+    g.restore();
+  };
+
+  // 미니 딜표 실시간 갱신 (설정에서 켠 경우에만 표시)
+  const _prevHudV25 = window.updateTDHUD;
+  window.updateTDHUD = function(){
+    _prevHudV25();
+    if (!G || !save.opts.miniDps) return;
+    const box = document.getElementById('v25MiniDps');
+    if (!box) return;
+    box.classList.remove('hidden');
+    const ent = Object.entries(G.dmgByKey || {}).filter(([,v]) => v > 0).sort((a,b) => b[1]-a[1]).slice(0, 3);
+    const top = ent[0]?.[1] || 1;
+    box.innerHTML = `<div style="color:#38bdf8;">TOP 3 딜량</div>` + (ent.length ? ent.map(([k,v]) => {
+      const t = TOWERS[k]; if (!t) return '';
+      return `<div class="v25-dps-row"><span style="width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.name}</span><div class="v25-dps-tr"><div class="v25-dps-fl" style="width:${Math.max(4,Math.round(v/top*100))}%;"></div></div><span style="color:#fef08a;">${Math.round(v).toLocaleString()}</span></div>`;
+    }).join('') : '<div style="color:#64748b;">대기 중</div>');
+  };
+
+  // 전투 인스펙터: [이동] 버튼 + 5강 도구 각성 라벨 + 펄기아 반경 텍스트 교정
+  const _prevBInspV25 = window.renderInspector;
+  window.renderInspector = function(){
+    const t = G && G.selPlaced;
+    let patchedMega = false;
+    if (t && t.awakened && t.megaSpec && !t.def.mega) { t.def.mega = t.megaSpec; patchedMega = true; }
+    try { _prevBInspV25(); }
+    finally { if (patchedMega) t.def.mega = null; }
+    if (!t) return;
+    const bar = document.getElementById('inspBar'); if (!bar) return;
+    const upBtn = document.getElementById('btnUpPlaced');
+    if (upBtn && t.lv === 4) {
+      const ms = getTowerStoneSpec(t.key), c = getUpgradeCost(t);
+      upBtn.className = 'px-btn ' + (ms ? 'mega' : 'gold');
+      upBtn.textContent = (ms ? '5강각성 ' : '5강 ') + c + 'G';
+    }
+    const sellBtn = bar.querySelector('button[onclick="sellPlacedTower()"]');
+    if (sellBtn && !document.getElementById('v25MoveBtn')) {
+      const mv = document.createElement('button');
+      mv.id = 'v25MoveBtn'; mv.className = 'px-btn blue';
+      mv.style.cssText = 'padding:2px 5px;font-size:8.5px;';
+      mv.textContent = `이동(${getMoveCost(t)}G)`;
+      mv.onclick = v25StartMove;
+      sellBtn.insertAdjacentElement('beforebegin', mv);
+    }
+    if (bar.innerHTML.includes('68px')) bar.innerHTML = bar.innerHTML.replace('68px', '40px');
+  };
+
+  // ============================================================
+  // 6. 챔피언스 DX 스타일 도구 장착 · 상점 · 가방 · 프리셋 3슬롯
+  // ============================================================
+  window.buyTDItem = function(ik){
+    ensureV25Save();
+    const it = TD_ITEMS[ik]; if (!it || save.gold < it.price) return;
+    save.gold -= it.price;
+    save.inv[ik] = (save.inv[ik] || 0) + 1;
+    SFX.click(); persist(); renderLobby();
+    showToast(`${it.name} 구매 완료!`);
+  };
+  window.equipTDItem = function(tKey, ik){
+    ensureV25Save();
+    if ((save.inv[ik] || 0) <= 0) return;
+    save.inv[ik]--; if (save.inv[ik] <= 0) delete save.inv[ik];
+    if (save.equip[tKey]) save.inv[save.equip[tKey]] = (save.inv[save.equip[tKey]] || 0) + 1;
+    save.equip[tKey] = ik;
+    if (save.presets[save.curPreset]) save.presets[save.curPreset].equip = Object.assign({}, save.equip);
+    SFX.place(); persist(); closeModal(); renderLobby();
+    showToast(`${TOWERS[tKey].name}에게 [${TD_ITEMS[ik].name}] 장착!`);
+  };
+  window.unequipTDItem = function(tKey){
+    ensureV25Save();
+    const cur = save.equip[tKey]; if (!cur) return;
+    save.inv[cur] = (save.inv[cur] || 0) + 1;
+    delete save.equip[tKey];
+    if (save.presets[save.curPreset]) save.presets[save.curPreset].equip = Object.assign({}, save.equip);
+    SFX.click(); persist(); renderLobby();
+    showToast('도구를 가방에 보관했습니다.');
+  };
+
+  // 챔피언스 DX 스타일 장착 선택 모달 (전용 각성 도구 최상단 골드 강조!)
+  window.openTDEquipPicker = function(tKey){
+    ensureV25Save(); SFX.click();
+    const t = TOWERS[tKey]; if (!t) return;
+    const isMatch = ik => { const it = TD_ITEMS[ik]; return !!(it && it.cat === 'stone' && it.for && it.for.includes(tKey)); };
+    const list = Object.entries(save.inv).filter(([k, q]) => {
+      const it = TD_ITEMS[k];
+      if (q <= 0 || !it) return false;
+      if (it.cat === 'stone' && !(it.for && it.for.includes(tKey))) return false;
+      return true;
+    }).sort((a, b) => (isMatch(b[0]) ? 1 : 0) - (isMatch(a[0]) ? 1 : 0));
+
+    openModal(`${t.name} 도구 장착`, list.length ? list.map(([k, q]) => {
+      const it = TD_ITEMS[k], match = isMatch(k);
+      return `<button class="px-btn ${match?'gold':'slate'}" style="width:100%;justify-content:space-between;text-align:left;" onclick="equipTDItem('${tKey}','${k}')">
+        <span style="display:flex;align-items:center;gap:5px;">${tdItemIco(k,'ico')}<span>${match?'<span class="v25-excl">전용</span>':''}${it.name} (x${q})</span></span>
+        <span style="font-size:8.5px;color:#cbd5e1;max-width:46%;text-align:right;">${it.desc}</span>
+      </button>`;
+    }).join('') : '<div style="text-align:center;color:#94a3b8;padding:12px;">장착 가능한 도구가 없습니다.<br>[뽑기/상자 → 도구 상점]에서 구매해 보세요!</div>');
+  };
+
+  // 가방에서 파티 포켓몬 지정 장착 (챔피언스 DX 동일 UX)
+  window.openTargetForTDItem = function(ik){
+    ensureV25Save(); SFX.click();
+    const it = TD_ITEMS[ik]; if (!it) return;
+    const cands = it.cat === 'stone'
+      ? (it.for || []).filter(k => save.owned[k] && TOWERS[k])
+      : save.deck.filter(k => TOWERS[k]);
+    openModal(`${it.name} 장착 대상`, cands.length ? cands.map(k => `
+      <button class="px-btn slate" style="width:100%;justify-content:space-between;" onclick="equipTDItem('${k}','${ik}')">
+        <span style="display:flex;align-items:center;gap:6px;"><img width="26" height="26" src="${apiUrl(TOWERS[k].apiId, isShiny(k))}">${TOWERS[k].name}</span>
+        <span style="font-size:9.5px;color:#facc15;">${save.equip[k] ? TD_ITEMS[save.equip[k]].name : '비어있음'}</span>
+      </button>`).join('') : '<div style="text-align:center;color:#94a3b8;padding:12px;">장착할 수 있는 보유 포켓몬이 없습니다.</div>');
+  };
+
+  // 파티 프리셋 3슬롯 (덱 + 장착 도구 동시 저장/불러오기)
+  window.v25SavePreset = function(i){
+    ensureV25Save();
+    save.presets[i] = { deck:[...save.deck], equip:Object.assign({}, save.equip) };
+    save.curPreset = i; SFX.click(); persist(); renderLobby();
+    showToast(`프리셋 ${i+1} 저장 완료!`);
+  };
+  window.v25LoadPreset = function(i){
+    ensureV25Save();
+    const pr = save.presets[i];
+    if (!pr || !pr.deck) return v25SavePreset(i);
+    save.deck = pr.deck.filter(k => TOWERS[k] && save.owned[k]).slice(0, 6);
+    while (save.deck.length < 6) {
+      const nxt = Object.keys(save.owned).find(k => TOWERS[k] && !save.deck.includes(k));
+      if (!nxt) break; save.deck.push(nxt);
+    }
+    save.curPreset = i; SFX.click(); persist(); renderLobby();
+    showToast(`프리셋 ${i+1} 적용!`);
+  };
+
+  // 파티 상세창에 챔피언스식 도구 장착 바 삽입 + 펄기아 텍스트 교정
+  const _prevRInspV25 = window.renderTowerInspector;
+  window.renderTowerInspector = function(t){
+    let html = _prevRInspV25(t);
+    if (!t || !html) return html;
+    if (html.includes('68px')) html = html.replace('68px', '40px');
+    const ik = save.equip && save.equip[t.key], it = ik ? TD_ITEMS[ik] : null;
+    const eqBar = `<div class="px-sub" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;font-size:10px;">
+      <span style="display:flex;align-items:center;gap:4px;min-width:0;">${ik ? tdItemIco(ik,'ico') : ''} 도구: <strong style="color:#facc15;">${it ? it.name : '없음'}</strong>${it ? `<span style="font-size:8.5px;color:#94a3b8;margin-left:3px;">(${it.desc})</span>` : ''}</span>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="px-btn blue" style="padding:2px 7px;font-size:9.5px;" onclick="openTDEquipPicker('${t.key}')">장착</button>
+        ${ik ? `<button class="px-btn red" style="padding:2px 7px;font-size:9.5px;" onclick="unequipTDItem('${t.key}')">해제</button>` : ''}
+      </div>
+    </div>`;
+    return html.replace(/(<div style="display:flex;gap:4px;flex-wrap:wrap;">)/, eqBar + '$1');
+  };
+
+  const _prevDetailV25 = window.openTowerDetail;
+  window.openTowerDetail = function(k){
+    _prevDetailV25(k);
+    const mb = document.querySelector('#modalOv .modal-body');
+    if (mb && mb.innerHTML.includes('68px')) mb.innerHTML = mb.innerHTML.replace('68px', '40px');
+  };
+
+  // 로비 후킹: 뽑기/상자 탭에 챔피언스식 서브탭(소환/상자 | 도구 상점 | 도구 가방) + UR 천장 + 프리셋
+  const _prevLobbyV25 = window.renderLobby;
+  window.renderLobby = function(){
+    ensureV25Save();
+    _prevLobbyV25();
+    const hub = document.getElementById('hubBody');
+    if (!hub) return;
+
+    if (curTab === 'deck') {
+      const topPanel = hub.querySelector('.px-panel.gold');
+      if (topPanel && !topPanel.querySelector('.v25-preset-row')) {
+        const pr = document.createElement('div');
+        pr.className = 'v25-preset-row';
+        pr.innerHTML = `<span style="font-size:9px;color:#93c5fd;margin-right:2px;">프리셋</span>` + [0,1,2].map(i =>
+          `<button class="px-btn ${save.curPreset===i?'gold':'slate'}" style="padding:2px 6px;font-size:8.5px;" onclick="v25LoadPreset(${i})">P${i+1}</button>`
+        ).join('') + `<button class="px-btn green" style="padding:2px 6px;font-size:8.5px;margin-left:auto;" onclick="v25SavePreset(save.curPreset||0)">현재 저장</button>`;
+        topPanel.insertBefore(pr, topPanel.firstChild);
+      }
+      const tiles = topPanel ? topPanel.querySelectorAll('.grid-3 .c-tile') : [];
+      save.deck.forEach((k, i) => {
+        const ik = save.equip && save.equip[k];
+        if (ik && TD_ITEMS[ik] && tiles[i]) {
+          const wrap = document.createElement('span');
+          wrap.innerHTML = tdItemIco(ik, 'v25-eq-ico');
+          tiles[i].appendChild(wrap.firstElementChild);
+        }
+      });
+    } else if (curTab === 'shop') {
+      const topTabs = document.createElement('div');
+      topTabs.className = 'v25-subtabs';
+      topTabs.innerHTML = [
+        ['gacha', '소환 / 상자'],
+        ['itemshop', '도구 상점'],
+        ['itembag', `도구 가방(${Object.values(save.inv).reduce((a,b)=>a+b,0)})`]
+      ].map(([m, l]) => `<button class="v25-stab ${shopMode===m?'active':''}" onclick="v25SetShopMode('${m}')">${l}</button>`).join('');
+
+      if (shopMode === 'gacha') {
+        const pityPct = Math.min(100, Math.round((save.pityUr || 0) / 50 * 100));
+        const pityEl = document.createElement('div');
+        pityEl.className = 'v25-pity';
+        pityEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;color:#fbcfe8;">
+            <strong>UR 확정 천장 (50회)</strong><span>${save.pityUr || 0} / 50 (40회~ 확률↑)</span>
+          </div>
+          <div class="v25-pity-bar"><div class="v25-pity-fill" style="width:${pityPct}%;"></div></div>`;
+        hub.insertBefore(pityEl, hub.firstChild);
+        hub.insertBefore(topTabs, hub.firstChild);
+      } else {
+        const cats = [['battle','전투 도구'],['util','유틸 / 경제'],['stone','5강 각성석']];
+        const isShop = shopMode === 'itemshop';
+        const list = isShop
+          ? Object.entries(TD_ITEMS).filter(([, v]) => v.cat === itemSubCat)
+          : Object.entries(save.inv).filter(([k, q]) => q > 0 && TD_ITEMS[k] && TD_ITEMS[k].cat === itemSubCat);
+
+        hub.innerHTML = '';
+        hub.appendChild(topTabs);
+        const catTabs = document.createElement('div');
+        catTabs.className = 'v25-subtabs';
+        catTabs.innerHTML = cats.map(([c, l]) => `<button class="v25-stab ${itemSubCat===c?'active':''}" onclick="v25SetItemCat('${c}')">${l}</button>`).join('');
+        hub.appendChild(catTabs);
+
+        const panel = document.createElement('div');
+        panel.className = 'px-panel';
+        panel.style.cssText = 'padding:8px;display:flex;flex-direction:column;gap:5px;';
+        panel.innerHTML = list.length ? list.map(([k, val]) => {
+          const it = isShop ? val : TD_ITEMS[k];
+          const own = save.inv[k] || 0;
+          return `<div class="px-sub" style="padding:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10px;">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              ${tdItemIco(k)}
+              <div style="min-width:0;"><strong>${it.name}</strong> <span style="color:#4ade80;">(${isShop?'보유 '+own:'x'+val})</span><div style="font-size:8.5px;color:#94a3b8;">${it.desc}</div></div>
+            </div>
+            ${isShop
+              ? `<button class="px-btn gold" style="padding:3px 7px;font-size:10px;flex-shrink:0;" ${save.gold<it.price?'disabled':''} onclick="buyTDItem('${k}')">${it.price.toLocaleString()}G</button>`
+              : `<button class="px-btn green" style="padding:3px 8px;font-size:10px;flex-shrink:0;" onclick="openTargetForTDItem('${k}')">장착</button>`}
+          </div>`;
+        }).join('') : `<div style="text-align:center;color:#64748b;padding:16px;font-size:10.5px;">보관 중인 도구가 없습니다.</div>`;
+        hub.appendChild(panel);
+      }
+    }
+  };
+  window.v25SetShopMode = function(m){ shopMode = m; SFX.click(); renderLobby(); };
+  window.v25SetItemCat  = function(c){ itemSubCat = c; SFX.click(); renderLobby(); };
+
+  // ============================================================
+  // 7. 설정 모달 (이펙트 제거/간소화 · 텍스트 · 흔들림 · 더블클릭 · 미니딜표 · 패치노트)
+  // ============================================================
+  window.v25CycleVfx = function(){
+    const order = ['full', 'simple', 'off'];
+    save.opts.vfxMode = order[(order.indexOf(save.opts.vfxMode) + 1) % order.length];
+    SFX.click(); persist(); openBackupModal();
+  };
+  window.v25ToggleOpt = function(key){
+    save.opts[key] = !save.opts[key];
+    SFX.click(); persist();
+    if (key === 'miniDps') {
+      const md = document.getElementById('v25MiniDps');
+      if (md) md.classList.toggle('hidden', !save.opts.miniDps);
+    }
+    openBackupModal();
+  };
+
+  window.openPatchNotesModal = function(markSeen=false){
+    SFX.click();
+    const latest = PATCH_NOTES[0];
+    openModal(`업데이트 패치노트 (${latest.ver})`, `
+      <div style="font-size:12px;color:#38bdf8;text-align:center;"><strong>${latest.title}</strong></div>
+      <div class="v25-pn-sec">
+        ${latest.items.map(line => `<div style="margin-bottom:5px;">• ${line}</div>`).join('')}
+      </div>
+      <button class="px-btn gold" style="width:100%;padding:8px;" onclick="v25AckPatchNotes()">확인${markSeen?' (다시 보지 않기)':''}</button>
+    `);
+  };
+  window.v25AckPatchNotes = function(){
+    save.seenPatch = PATCH_VER;
+    persist(); closeModal();
+  };
+
+  const _prevOpenBackupV25 = window.openBackupModal;
+  window.openBackupModal = function(){
+    ensureV25Save();
+    _prevOpenBackupV25();
+    const mb = document.querySelector('#modalOv .modal-body');
+    if (!mb) return;
+    const o = save.opts;
+    const vfxLbl = { full:'전체', simple:'간소화', off:'끄기(제거)' }[o.vfxMode] || '전체';
+    const box = document.createElement('div');
+    box.className = 'px-sub';
+    box.style.cssText = 'padding:7px;border-color:#facc15;display:flex;flex-direction:column;gap:5px;';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#facc15;">
+        <strong>전투 · 화면 편의성 설정</strong>
+        <button class="px-btn slate" style="padding:2px 6px;font-size:8.5px;" onclick="openPatchNotesModal(false)">패치노트 (${PATCH_VER})</button>
+      </div>
+      <div class="v25-opt-row">
+        <span>공격 이펙트 표시</span>
+        <button class="px-btn ${o.vfxMode==='off'?'red':(o.vfxMode==='simple'?'gold':'green')}" style="padding:2px 8px;font-size:9px;" onclick="v25CycleVfx()">${vfxLbl}</button>
+      </div>
+      <div class="v25-opt-row">
+        <span>전투 텍스트(스턴/골드/급소)</span>
+        <button class="px-btn ${o.hideFloats?'slate':'green'}" style="padding:2px 8px;font-size:9px;" onclick="v25ToggleOpt('hideFloats')">${o.hideFloats?'숨김':'표시'}</button>
+      </div>
+      <div class="v25-opt-row">
+        <span>화면 흔들림 효과</span>
+        <button class="px-btn ${o.noShake?'slate':'green'}" style="padding:2px 8px;font-size:9px;" onclick="v25ToggleOpt('noShake')">${o.noShake?'끄기':'켜기'}</button>
+      </div>
+      <div class="v25-opt-row">
+        <span>1탭 범위 확인 → 더블클릭 배치</span>
+        <button class="px-btn ${o.dblPlace?'green':'slate'}" style="padding:2px 8px;font-size:9px;" onclick="v25ToggleOpt('dblPlace')">${o.dblPlace?'ON':'OFF'}</button>
+      </div>
+      <div class="v25-opt-row">
+        <span>전투 중 실시간 미니 딜표</span>
+        <button class="px-btn ${o.miniDps?'blue':'slate'}" style="padding:2px 8px;font-size:9px;" onclick="v25ToggleOpt('miniDps')">${o.miniDps?'표시':'숨김'}</button>
+      </div>`;
+    mb.insertBefore(box, mb.firstChild);
+  };
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  loadSave();
+  renderLobby();
+
+  // 패치 적용 후 첫 접속 시 패치노트 자동 팝업
+  if (save.seenPatch !== PATCH_VER) {
+    setTimeout(() => {
+      if (document.getElementById('modalOv')?.classList.contains('hidden')) {
+        openPatchNotesModal(true);
+      } else {
+        // 튜토리얼 등 다른 모달이 먼저 떴다면 닫힌 뒤 확인할 수 있게 표시
+        const btn = document.querySelector('#modalOv button');
+        if (btn) openPatchNotesModal(true);
+      }
+    }, 460);
+  }
+})();
+</script>
 
 </body>
 </html>
