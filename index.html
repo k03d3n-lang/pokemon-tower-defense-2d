@@ -14613,6 +14613,525 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   if (save.seenPatch !== PATCH_VER) setTimeout(() => openPatchNotesModal(true), 450);
 })();
 </script>
+  <!-- ==================== POKEMON TD DX v2.8.3 FIX + COMPACT ITEMS + LATE SSR/UR ==================== -->
+<style>
+  /* 1. 핵심 버그 수정: .c-tile img(38px)가 도구 아이콘을 덮어쓰던 우선순위 문제 해결 */
+  .c-tile img.v26-eq-mini {
+    width: 13px !important; height: 13px !important;
+    margin: 0 !important; padding: 0 !important;
+    background: #060913; border: 1px solid #38bdf8;
+    object-fit: contain; flex-shrink: 0;
+  }
+  .v282-role-pill { display: none !important; }
+
+  /* 2. 도구 상점 · 도구 가방 · 장착 팝업 초소형 3열 그리드 */
+  .v283-igrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .v283-icard {
+    background: #090e1d; border: 1px solid #2b3a63; padding: 3px 3px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
+    font-size: 7.5px; min-width: 0;
+  }
+  .v283-icard.excl { border-color: #eab308; background: #19142b; }
+  .v283-itop { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .v283-itop img { width: 13px !important; height: 13px !important; flex-shrink: 0; image-rendering: pixelated; }
+  .v283-iname {
+    font-size: 8px; font-weight: bold; color: #f1f5f9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .v283-idesc {
+    font-size: 6.8px; color: #94a3b8; line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .v283-ibot { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin-top: 1px; }
+  .v283-ibtn { padding: 1px 4px !important; font-size: 7.5px !important; border-width: 1px !important; }
+  .v27-eqbar { padding: 2px 5px !important; font-size: 8px !important; }
+  .v27-eqbar img { width: 12px !important; height: 12px !important; }
+</style>
+<script>
+(function(){
+  if (window._tdV283Loaded) return;
+  window._tdV283Loaded = true;
+
+  const PATCH_VER = 'v2.8.3';
+
+  // ============================================================
+  // 1. 전 타워 원본 stage/cat/id 복구 + 이름/버그 교정
+  // ============================================================
+  const ORIG_STAGE = {
+    meowth:'경제', blissey:'경제', gholdengo:'경제', persian:'경제',
+    whimsicott:'지원', gardevoir:'지원', cresselia:'지원',
+    abomasnow:'초반', pikachu:'초반', talonflame:'초반', mimikyu:'초반', weavile:'초반',
+    rotom:'초반', mawile:'초반', simisear:'초반', pelipper:'초반', torkoal:'초반',
+    arcanine:'초반', jolteon:'초반', umbreon:'초반', sylveon:'초반', infernape:'초반',
+    fluttermane:'초반', ogerpon:'초반', marshadow:'초반', victini:'초반', zeraora:'초반',
+    mew:'초반', falinks:'초반', ampharos_t:'초반', breloom:'초반', bastiodon_t:'초반', hariyama:'초반',
+    lapras:'중반', greninja:'중반', charizard:'중반', blastoise:'중반', venusaur:'중반',
+    gengar:'중반', swampert:'중반', scizor:'중반', aegislash:'중반', lucario:'중반',
+    noivern:'중반', excadrill:'중반', mamoswine:'중반', meowscarada:'중반', skeledirge:'중반',
+    ceruledge:'중반', tinkaton:'중반', dragapult:'중반', zapdos:'중반', garchomp:'중반',
+    milotic:'중반', flygon:'중반', cinderace:'중반', ironvaliant:'중반', f_palafin:'중반',
+    vespiquen_t:'중반', mrmime:'중반', machamp:'중반', tornadus:'중반', zoroark_h:'중반', m_diancie:'중반',
+    miraidon:'후반', dialga:'후반', snorlax:'후반', dragonite:'후반', tyranitar:'후반',
+    metagross:'후반', volcarona:'후반', urshifu:'후반', mewtwo:'후반', rayquaza:'후반',
+    arceus:'후반', p_kyogre:'후반', p_groudon:'후반', f_zacian:'후반', darkrai:'후반',
+    koraidon:'후반', palkia:'후반', giratina:'후반', calyrex:'후반', m_blaziken:'후반',
+    m_salamence:'후반', f_zygarde:'후반', roaringmoon:'후반', lugia:'후반', hooh:'후반',
+    f_necrozma:'후반', regigigas:'후반', zekrom:'후반', zamazenta:'후반', hoopa:'후반', terapagos_t:'후반'
+  };
+  Object.entries(ORIG_STAGE).forEach(([k, st]) => { if (TOWERS[k]) TOWERS[k].stage = st; });
+
+  const FIX_META = {
+    greattusk:   { id:984,  cat:'광역',     stage:'중반' },
+    screamtail:  { id:985,  cat:'지원',     stage:'지원' },
+    brutebonnet: { id:986,  cat:'스턴',     stage:'중반' },
+    sandyshocks: { id:989,  cat:'농장',     stage:'경제' },
+    walkingwake: { id:1009, cat:'광역',     stage:'후반' },
+    ironbundle:  { id:991,  cat:'단일',     stage:'초반' },
+    ironhands:   { id:992,  cat:'장벽',     stage:'중반' },
+    ironmoth:    { id:994,  cat:'스플래쉬', stage:'후반' },
+    ironthorns:  { id:995,  cat:'스플래쉬', stage:'중반' },
+    ironcrown:   { id:1023, cat:'광역',     stage:'후반' },
+    gallade:     { id:475,  cat:'단일',     stage:'중반' },
+    corviknight: { id:823,  cat:'장벽',     stage:'중반' },
+    dondozo:     { id:977,  cat:'장벽',     stage:'중반' },
+    annihilape:  { id:979,  cat:'단일',     stage:'후반' },
+    baxcalibur:  { id:998,  cat:'광역',     stage:'후반' },
+    archaludon:  { id:1018, cat:'광역',     stage:'후반' },
+    eternatus:   { id:890,  cat:'광역',     stage:'후반' },
+    electrode_h: { id:101,  cat:'연쇄',     stage:'초반', name:'붐볼(히스이)', apiId:10232 },
+    kleavor:     { id:900,  cat:'단일',     stage:'중반' },
+    ursaluna:    { id:901,  cat:'스플래쉬', stage:'중반' },
+    basculegion: { id:902,  cat:'광역',     stage:'중반' },
+    sneasler:    { id:903,  cat:'단일',     stage:'중반' },
+    overqwil:    { id:904,  cat:'연쇄',     stage:'중반' },
+    kingambit:   { id:983,  cat:'광역',     stage:'후반' },
+    chi_yu:      { id:1004, cat:'스플래쉬', stage:'후반', name:'위유이' },
+    chien_pao:   { id:1002, cat:'단일',     stage:'후반' },
+    wo_chien:    { id:1001, cat:'지원',     stage:'지원' }
+  };
+  const HGAWG = ['지상','공중','수중','고스트'];
+  Object.entries(FIX_META).forEach(([k, m]) => {
+    const t = TOWERS[k]; if (!t) return;
+    t.id = m.id; t.cat = m.cat; t.stage = m.stage;
+    if (m.name) t.name = m.name;
+    if (m.apiId) t.apiId = m.apiId;
+    (t.atks || []).forEach(a => {
+      if (a.style === 'cone' && !a.deg) a.deg = Math.round((a.half || 0.55) * 110);
+    });
+  });
+
+  // 붐볼(히스이) 기본폼(0101) 덮어쓰기 영구 차단
+  if (TOWERS.electrode_h) {
+    let _elPmd = '';
+    Object.defineProperty(TOWERS.electrode_h, 'pmd', {
+      configurable: true,
+      get(){ return _elPmd; },
+      set(v){ if (typeof v === 'string' && v.startsWith('0101/')) _elPmd = v; else if (!v) _elPmd = ''; }
+    });
+  }
+
+  // 지원 spdB 오타 교정 · 장벽 명칭 분리 · 무한다이맥스 스프라이트 교정
+  if (TOWERS.screamtail?.sup) { TOWERS.screamtail.sup.spdBuff = 0.18; delete TOWERS.screamtail.sup.spdB; }
+  if (TOWERS.wo_chien?.sup)   { TOWERS.wo_chien.sup.spdBuff = 0.22; delete TOWERS.wo_chien.sup.spdB; }
+  if (TOWERS.ironhands?.sup?.wall)   Object.assign(TOWERS.ironhands.sup.wall,   { name:'전자 방벽',     block:[...HGAWG], col:'#facc15' });
+  if (TOWERS.corviknight?.sup?.wall) Object.assign(TOWERS.corviknight.sup.wall, { name:'강철날개 방벽', block:['지상','공중'], col:'#94a3b8' });
+  if (TOWERS.dondozo?.sup?.wall)     Object.assign(TOWERS.dondozo.sup.wall,     { name:'거대 물방벽',   block:['지상','수중'], col:'#38bdf8' });
+  if (TOWERS.eternatus?.mega) TOWERS.eternatus.mega.apiId = 10190;
+  if (window.AWAKEN_INFO?.eternatus?.forms?.[0]?.spec) AWAKEN_INFO.eternatus.forms[0].spec.apiId = 10190;
+
+  // ============================================================
+  // 2. 중복 타부자고(로밍)·테라파고스(스텔라) 삭제 & 본체 타부자고 리메이크
+  // ============================================================
+  if (TOWERS.gholdengo) {
+    Object.assign(TOWERS.gholdengo, {
+      name:'타부자고', cat:'농장', stage:'경제', farm:150, cost:430,
+      atks:[
+        A('골드러시','강철','cone',46,1.15,102,HGAW,0,{deg:56}),
+        A('섀도볼','고스트','splash',52,1.55,112,HGAW,0,{splashR:38})
+      ],
+      desc:'[황금몸] 스턴·맹독 상시 면역 · 웨이브 150G 수금 + 골드러시 산탄 명중마다 +2G 채굴'
+    });
+  }
+  const DUP_MERGE = {
+    gholdengo_r: { to:'gholdengo', refundG:1500 },
+    terapagos_d: { to:'terapagos_t', refundG:2500 }
+  };
+  Object.keys(DUP_MERGE).forEach(k => { delete TOWERS[k]; });
+
+  // ============================================================
+  // 3. 후반 주력 SSR 3종 · UR 3종 추가 (기존 동급 스펙 기준선 준수 · 중복 0)
+  // ============================================================
+  // [SSR 후반 — 망나뇽(580G)·마기라스(590G)·메타그로스(600G)·우라오스(620G) 동급]
+  regT('hydreigon', 635, '삼삼드래', 'SSR', '광역', '후반', 2, 600, ['악','드래곤'], {
+    atks:[
+      A('악의파동','악','cone',68,1.05,114,HGAW,0,{deg:56}),
+      A('용성군','드래곤','splash',102,1.65,130,HGAW,0,{splashR:46})
+    ],
+    desc:'중거리 부채꼴 악의파동 + 장거리 용성군 스플래쉬를 겸비한 후반 광역 딜러'
+  });
+  regT('haxorus', 612, '액스라이즈', 'SSR', '단일', '후반', 2, 590, ['드래곤'], {
+    atks:[
+      A('역린','드래곤','single',124,0.88,86,HGA,1),
+      A('드래곤클로','드래곤','cone',72,1.15,78,HG,1,{deg:54})
+    ],
+    desc:'근중거리 고화력 역린 연타로 보스와 방패 적을 빠르게 깎는 후반 단일 딜러'
+  });
+  regT('heatran', 485, '히드런', 'SSR', '스플래쉬', '후반', 2, 610, ['불꽃','강철'], {
+    atks:[
+      A('마그마스톰','불꽃','splash',94,1.48,122,HGAW,0,{splashR:46,burn:1}),
+      A('러스터캐논','강철','line',88,1.55,134,HGAW,0)
+    ],
+    desc:'화상 광역 마그마스톰과 직선 관통 러스터캐논을 쓰는 후반 고정 포대'
+  });
+
+  // [UR 후반 — 뮤츠(860G)·루기아(910G)·펄기아(940G)·레쿠쟈(980G) 동급]
+  regT('reshiram', 643, '레시라무', 'UR', '광역', '후반', 3, 950, ['드래곤','불꽃'], {
+    atks:[
+      A('푸른불꽃','불꽃','line',136,1.48,150,HGAW,0,{burn:1}),
+      A('크로스플레임','불꽃','splash',104,1.65,128,HGAW,0,{splashR:48,burn:1})
+    ],
+    desc:'3x3 진실의 신! 초장거리 푸른불꽃 관통 빔 + 크로스플레임 화상 폭격'
+  });
+  regT('kyurem', 646, '큐레무', 'UR', '광역', '후반', 3, 940, ['드래곤','얼음'], {
+    atks:[
+      A('얼다세계','얼음','full',118,1.68,120,HGAW,0,{slow:0.32,slowT:2.6}),
+      A('용의파동','드래곤','line',124,1.42,146,HGAW,0)
+    ],
+    desc:'3x3 빙결룡! 전방위 얼다세계 32% 둔화 + 장거리 용의파동 관통 빔'
+  });
+  regT('xerneas', 716, '제르네아스', 'UR', '지원', '후반', 3, 910, ['페어리'], {
+    sup:{ rng:132, dmgBuff:0.22, spdBuff:0.14, cureCd:4.5 },
+    atks:[
+      A('문포스','페어리','single',108,1.12,140,HGAW,0),
+      A('매지컬샤인','페어리','cone',96,1.72,118,HGAW,0,{deg:64})
+    ],
+    desc:'3x3 생명의 신! 아군 공+22% · 공속+14% · 기절 치유 오라 + 문포스 지원 사격'
+  });
+
+  // 고유 특성 등록 (누락된 v2.8.2 + 신규 6종)
+  if (window.V24_TRAITS) {
+    const T_ADD = [
+      ['electrode_h','유폭',        'd', 850000,  'elecPop',   '4연쇄 감전 적 처치 시 주변 42px 전기 폭발'],
+      ['kleavor',    '예리함',      'd', 900000,  'kleavor2',  '방패·실드 적 피해 +35% · 치명타 +15%'],
+      ['ursaluna',   '근성',        'd', 950000,  'ursaGuts',  '스턴·독 피격 시 5초 공격력 +30% · 둔화 적 +20%'],
+      ['basculegion','성묘',        'd', 900000,  'bascSoul',  '고스트·수중 적 피해 +25%'],
+      ['sneasler',   '독수',        'd', 2300000, 'sneasPois', '공격 적중 시 3초 방깎 +14%'],
+      ['overqwil',   '독가시',      'd', 2200000, 'qwilSlow',  '침천하 적중 시 2.5초 22% 둔화 + 독 도트'],
+      ['kingambit',  '총대장',      'd', 2500000, 'kingStack', '웨이브 진행 비례 공격력 누적 (최대 +35%)'],
+      ['chi_yu',     '재앙의구슬',  'd', 2500000, 'chiyuAura', '주변 130px 적 방깎 +14% · 화상 적 +20%'],
+      ['chien_pao',  '재앙의검',    'd', 5400000, 'paoBreak',  '철벽·실드 감쇄 무시 · 빙결/둔화 적 +25%'],
+      ['wo_chien',   '재앙의목간',  'w', 160,     'woWeaken',  '오라 내 적 받는 피해 +12%'],
+      ['hydreigon',  '부유',        'd', 2500000, 'hydraBoss', '스턴 지속 -40% · 용성군 보스 대상 +18%'],
+      ['haxorus',    '틀깨기',      'd', 2400000, 'moldBrk',   '적 철벽·실드 피해감소 무시 · 치명타 +15%'],
+      ['heatran',    '타오르는불꽃','d', 2500000, 'heatFire',  '맹독 공속저하 면역 · 화상 적 피해 +20%'],
+      ['reshiram',   '터보블레이즈','d', 5600000, 'reshiBrk',  '철벽·실드 감쇄 무시 · 화상 적 피해 +18%'],
+      ['kyurem',     '프레셔',      'd', 5600000, 'kyuSlow',   '둔화·빙결 적에게 피해 +20%'],
+      ['xerneas',    '페어리오라',  'w', 160,     'xernFairy', '범위 내 아군 페어리 피해 +18% · 치유 시 공속 +14%']
+    ];
+    T_ADD.forEach(([k, name, mType, goal, eff, desc]) => {
+      V24_TRAITS[k] = { key:k, name, mType, goal, eff, desc };
+    });
+  }
+
+  // ============================================================
+  // 4. 세이브 마이그레이션 + 덱 제외 시 지닌물건 자동 해제
+  // ============================================================
+  function migrateV283(){
+    if (!save || !save.owned) return;
+    let changed = false;
+    Object.entries(DUP_MERGE).forEach(([oldK, { to, refundG }]) => {
+      if (save.owned[oldK]) {
+        changed = true;
+        const o = save.owned[oldK];
+        if (!save.owned[to]) save.owned[to] = { lv:o.lv || 1, cnt:o.cnt || 0 };
+        else {
+          save.owned[to].lv = Math.max(save.owned[to].lv || 1, o.lv || 1);
+          save.owned[to].cnt = (save.owned[to].cnt || 0) + (o.cnt || 0) + 1;
+        }
+        if (save.equip?.[oldK]) {
+          save.inv = save.inv || {};
+          save.inv[save.equip[oldK]] = (save.inv[save.equip[oldK]] || 0) + 1;
+          delete save.equip[oldK];
+        }
+        delete save.owned[oldK];
+        save.gold = (save.gold || 0) + refundG;
+        save.deck = [...new Set((save.deck || []).map(k => k === oldK ? to : k))].filter(k => TOWERS[k] && save.owned[k]);
+      }
+    });
+    if (changed) persist();
+  }
+
+  function autoUnequipOutOfDeck(prevDeck){
+    if (!save || !save.equip) return;
+    const cur = new Set(save.deck || []);
+    const freed = [];
+    (prevDeck || []).forEach(k => {
+      if (!cur.has(k) && save.equip[k]) {
+        const ik = save.equip[k];
+        save.inv = save.inv || {};
+        save.inv[ik] = (save.inv[ik] || 0) + 1;
+        delete save.equip[k];
+        freed.push(`${TOWERS[k]?.name || k}(${window.TD_ITEMS?.[ik]?.name || ik})`);
+      }
+    });
+    if (freed.length) {
+      persist();
+      showToast(`파티 제외로 도구 자동 해제: ${freed.join(', ')}`);
+    }
+  }
+
+  const _origDeckClick = window.onDeckSlotClick;
+  window.onDeckSlotClick = function(slotIdx){
+    const before = [...(save.deck || [])];
+    _origDeckClick(slotIdx);
+    autoUnequipOutOfDeck(before);
+  };
+  if (typeof window.v25LoadPreset === 'function') {
+    const _origLoadPreset = window.v25LoadPreset;
+    window.v25LoadPreset = function(i){
+      const before = [...(save.deck || [])];
+      _origLoadPreset(i);
+      autoUnequipOutOfDeck(before);
+    };
+  }
+
+  const _v282Load = window.loadSave;
+  window.loadSave = function(){ _v282Load(); migrateV283(); };
+
+  // ============================================================
+  // 5. 전투 효과 연결 (타부자고 황금몸/채굴 · v2.8.2 · 신규 6종 특성)
+  // ============================================================
+  const _v24Imm = window.isStunImmune;
+  window.isStunImmune = function(t){
+    if (t && t.key === 'gholdengo') return true;
+    return _v24Imm ? _v24Imm(t) : false;
+  };
+
+  const _v28Buffs = window.getTowerBuffs;
+  window.getTowerBuffs = function(t){
+    const b = _v28Buffs(t);
+    if (!t || !G) return b;
+    const trOn = window.hasTrait && hasTrait(t.key);
+    if (t.key === 'kingambit' && trOn) b.dmgB += Math.min(0.35, ((G.wave || 1) - 1) * 0.025);
+    if ((t.def.types || []).includes('페어리')) {
+      if (G.placed.some(a => a.key === 'xerneas' && a.stunT <= 0 && window.hasTrait && hasTrait('xerneas') && Math.hypot(a.x-t.x, a.y-t.y) <= 132 * getTowerRangeMult(a))) {
+        b.dmgB += 0.18;
+      }
+    }
+    return b;
+  };
+
+  const _v28Hit = window.hitEnemy;
+  window.hitEnemy = function(e, baseDmg, atk, srcTower=null){
+    if (!e || e.dead) return;
+    let dmg = baseDmg;
+    const key = srcTower?.key, trOn = key && window.hasTrait && hasTrait(key);
+
+    if (key === 'gholdengo' && atk?.name === '골드러시' && G) G.cash += 2;
+    if (key === 'kleavor' && trOn) {
+      if (e.shield > 0 || e.def?.role === 'taunt') dmg *= 1.35;
+      if (Math.random() < 0.15) dmg *= 1.45;
+    }
+    if (key === 'ursaluna' && trOn && e.slowT > 0) dmg *= 1.20;
+    if (key === 'basculegion' && trOn && (e.traits?.includes('고스트') || e.traits?.includes('수중'))) dmg *= 1.25;
+    if (key === 'sneasler' && trOn) { e.vulnT = Math.max(e.vulnT||0, 3.0); e.vulnAmt = Math.max(e.vulnAmt||0, 0.14); }
+    if (key === 'overqwil' && trOn) { e.slowT = Math.max(e.slowT||0, 2.5); e.slowAmt = Math.max(e.slowAmt||0, 0.22); }
+    if (key === 'chi_yu' && trOn && e.burnT > 0) dmg *= 1.20;
+    if (key === 'chien_pao' && trOn) {
+      if (e.ironDefT > 0) dmg /= 0.62;
+      if (e.slowT > 0 || e.eStunT > 0) dmg *= 1.25;
+    }
+    if (key === 'hydreigon' && trOn && e.isBoss && atk?.name === '용성군') dmg *= 1.18;
+    if (key === 'haxorus' && trOn) {
+      if (e.ironDefT > 0) dmg /= 0.62;
+      if (e.shield > 0 && e.key === 'boss_eternamax') dmg /= 0.85;
+      if (Math.random() < 0.15) dmg *= 1.45;
+    }
+    if (key === 'heatran' && trOn && e.burnT > 0) dmg *= 1.20;
+    if (key === 'reshiram' && trOn) {
+      if (e.ironDefT > 0) dmg /= 0.62;
+      if (e.shield > 0 && e.key === 'boss_eternamax') dmg /= 0.85;
+      if (e.burnT > 0) dmg *= 1.18;
+    }
+    if (key === 'kyurem' && trOn && (e.slowT > 0 || e.eStunT > 0)) dmg *= 1.20;
+
+    const wasAlive = !e.dead;
+    _v28Hit(e, Math.round(dmg), atk, srcTower);
+
+    if (wasAlive && e.dead && key === 'electrode_h' && trOn && !atk?._noPop) {
+      G.vfx.push({ kind:'full', type:'전기', x:e.x, y:e.y, r:42, life:0.30, max:0.30, seed:Math.random()*6 });
+      G.enemies.forEach(o => { if (!o.dead && Math.hypot(o.x-e.x, o.y-e.y) <= 42) hitEnemy(o, Math.round(baseDmg*0.5), { type:'전기', hit:HGAW, melee:false, _noPop:true }, srcTower); });
+    }
+  };
+
+  const _v282Update = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+    G.placed.forEach(t => {
+      if (t.key === 'heatran' && window.hasTrait && hasTrait('heatran')) t.poisonDebuffT = 0;
+      if (t.stunT > 0) {
+        if (t.key === 'hydreigon' && window.hasTrait && hasTrait('hydreigon')) t.stunT = Math.max(0, t.stunT - dt * 0.40);
+        if (t.key === 'ursaluna' && window.hasTrait && hasTrait('ursaluna')) { t.v24AtkT = 5.0; t.v24AtkAmt = 0.30; }
+        return;
+      }
+      if (t.key === 'chi_yu' && window.hasTrait && hasTrait('chi_yu')) {
+        G.enemies.forEach(e => { if (!e.dead && Math.hypot(e.x-t.x, e.y-t.y) <= 130) { e.vulnT = Math.max(e.vulnT||0, 0.4); e.vulnAmt = Math.max(e.vulnAmt||0, 0.14); } });
+      }
+      if (t.key === 'wo_chien' && window.hasTrait && hasTrait('wo_chien')) {
+        G.enemies.forEach(e => { if (!e.dead && Math.hypot(e.x-t.x, e.y-t.y) <= 140) { e.vulnT = Math.max(e.vulnT||0, 0.4); e.vulnAmt = Math.max(e.vulnAmt||0, 0.12); } });
+      }
+    });
+    _v282Update(dt);
+  };
+
+  // ============================================================
+  // 6. 도구 상점 · 가방 · 장착 모달 초소형 3열 컴팩트화
+  // ============================================================
+  window.openTDEquipPicker = function(tKey){
+    SFX.click();
+    const t = TOWERS[tKey]; if (!t) return;
+    const isMatch = ik => { const it = TD_ITEMS[ik]; return !!(it && it.cat === 'stone' && it.for && it.for.includes(tKey)); };
+    const list = Object.entries(save.inv || {}).filter(([k, q]) => {
+      const it = TD_ITEMS[k];
+      if (q <= 0 || !it) return false;
+      if (it.cat === 'stone' && !(it.for && it.for.includes(tKey))) return false;
+      return true;
+    }).sort((a, b) => (isMatch(b[0]) ? 1 : 0) - (isMatch(a[0]) ? 1 : 0));
+
+    openModal(`${t.name} 도구 장착`, list.length ? `<div class="v283-igrid">${list.map(([k, q]) => {
+      const it = TD_ITEMS[k], match = isMatch(k);
+      return `<div class="v283-icard ${match?'excl':''}" style="cursor:pointer;" onclick="equipTDItem('${tKey}','${k}')">
+        <div class="v283-itop">${tdItemIco(k,'ico')}<span class="v283-iname">${match?'[전용]':''}${it.name}</span></div>
+        <div class="v283-idesc">${it.desc}</div>
+        <div class="v283-ibot"><span style="color:#4ade80;">x${q}</span><span style="color:#facc15;">장착</span></div>
+      </div>`;
+    }).join('')}</div>` : '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:10px;">장착할 도구가 없습니다.</div>');
+  };
+
+  window.openTargetForTDItem = function(ik){
+    SFX.click();
+    const it = TD_ITEMS[ik]; if (!it) return;
+    const cands = it.cat === 'stone'
+      ? (it.for || []).filter(k => save.owned[k] && TOWERS[k])
+      : save.deck.filter(k => TOWERS[k]);
+    openModal(`${it.name} 장착`, cands.length ? `<div class="v283-igrid">${cands.map(k => `
+      <div class="v283-icard" style="cursor:pointer;align-items:center;text-align:center;" onclick="equipTDItem('${k}','${ik}')">
+        <img src="${apiUrl(TOWERS[k].apiId, isShiny(k))}" style="width:24px;height:24px;">
+        <span class="v283-iname" style="width:100%;">${TOWERS[k].name}</span>
+        <div style="font-size:6.8px;color:#facc15;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${save.equip?.[k] ? TD_ITEMS[save.equip[k]]?.name : '비어있음'}</div>
+      </div>`).join('')}</div>` : '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:10px;">장착 가능한 보유 포켓몬이 없습니다.</div>');
+  };
+
+  const _v282Lobby = window.renderLobby;
+  window.renderLobby = function(){
+    migrateV283();
+    _v282Lobby();
+    if (curTab !== 'shop') return;
+    const hub = document.getElementById('hubBody');
+    const grid = hub?.querySelector('.v282-shop-grid, .v27-shop-grid');
+    if (!grid) return;
+    const cards = [...grid.children];
+    grid.className = 'v283-igrid';
+    cards.forEach(c => {
+      const btn = c.querySelector('button');
+      const m = (btn?.getAttribute('onclick') || '').match(/'([^']+)'/);
+      const k = m ? m[1] : null, it = k && TD_ITEMS?.[k];
+      if (!it) return;
+      const isShop = (btn?.getAttribute('onclick') || '').startsWith('buyTDItem');
+      const own = save.inv?.[k] || 0;
+      c.className = 'v283-icard' + (it.cat === 'stone' ? ' excl' : '');
+      c.innerHTML = `
+        <div class="v283-itop">${tdItemIco(k,'ico')}<span class="v283-iname">${it.name}</span></div>
+        <div class="v283-idesc">${it.desc}</div>
+        <div class="v283-ibot">
+          <span style="color:#4ade80;">${isShop ? own : 'x'+own}</span>
+          ${isShop
+            ? `<button class="px-btn gold v283-ibtn" ${save.gold < it.price ? 'disabled' : ''} onclick="buyTDItem('${k}')">${it.price.toLocaleString()}G</button>`
+            : `<button class="px-btn green v283-ibtn" onclick="openTargetForTDItem('${k}')">장착</button>`}
+        </div>`;
+    });
+  };
+
+  // ============================================================
+  // 7. 업데이트 로그(패치노트) 완전 복구 (전 버전 열람 + 설정 버튼 버전 동기화)
+  // ============================================================
+  const V283_NOTE = {
+    ver: PATCH_VER,
+    title: '도구 UI 축소 · 패치노트 복구 · 붐볼/역할 교정 · 후반 6종',
+    items: [
+      '<strong>도구 UI 크기 축소:</strong> 포켓몬 카드 안 도구 아이콘이 38px로 커지던 CSS 버그를 수정(13px)하고, 도구 상점·가방·장착 창을 3열 미니 카드로 압축했습니다.',
+      '<strong>업데이트 로그 복구:</strong> 패치 후 최초 접속 시 자동 팝업되며, [설정 → 패치노트]에서 v2.5 ~ v2.8.3 전 버전 기록을 열람할 수 있습니다.',
+      '<strong>이름·역할·붐볼(히스이) 수정:</strong> 모든 타워의 역할/구간(cat/stage)을 복구하고, 위유이·붐볼(히스이) 명칭 및 스프라이트 버그를 교정했습니다.',
+      '<strong>덱 제외 도구 자동 해제 & 타부자고 리메이크:</strong> 파티 교체 시 빠진 포켓몬의 도구가 자동 해제되며, 중복 타부자고(로밍) 삭제 후 본체를 리메이크했습니다.',
+      '<strong>후반 주력 SSR 3종 · UR 3종 추가:</strong> 기존 동급 스펙 기준선에 맞춘 삼삼드래·액스라이즈·히드런(SSR), 레시라무·큐레무·제르네아스(UR)가 추가되었습니다.'
+    ]
+  };
+  if (Array.isArray(window.TD_PATCH_NOTES)) {
+    window.TD_PATCH_NOTES = [V283_NOTE, ...window.TD_PATCH_NOTES.filter(n => n && n.ver !== PATCH_VER)];
+  } else {
+    window.TD_PATCH_NOTES = [V283_NOTE];
+  }
+
+  let v283PnIdx = 0;
+  let v283AutoShown = false;
+  window.openPatchNotesModal = function(markSeen=false){
+    if (markSeen && (save.seenPatch === PATCH_VER || v283AutoShown)) return;
+    if (markSeen) v283AutoShown = true;
+    SFX.click();
+    const list = window.TD_PATCH_NOTES || [V283_NOTE];
+    const cur = list[v283PnIdx] || list[0];
+    openModal(`업데이트 로그 (${cur.ver})`, `
+      <div class="v282-pn-tabs">
+        ${list.map((n, i) => `<button class="v282-pn-tab ${i===v283PnIdx?'on':''}" onclick="v283SetNote(${i})">${n.ver}</button>`).join('')}
+      </div>
+      <div class="v25-pn-sec">
+        <div style="color:#fef08a;margin-bottom:4px;"><strong>[${cur.ver}] ${cur.title}</strong></div>
+        ${cur.items.map(line => `<div style="margin-bottom:4px;">• ${line}</div>`).join('')}
+      </div>
+      <button class="px-btn gold" style="width:100%;padding:7px;" onclick="v283AckPatch()">확인${markSeen?' (다시 보지 않기)':''}</button>
+    `);
+  };
+  window.v283SetNote = function(i){ v283PnIdx = i; openPatchNotesModal(false); };
+  window.v283AckPatch = function(){ save.seenPatch = PATCH_VER; persist(); closeModal(); };
+
+  // 설정 모달 안의 'v2.6 보기' 텍스트를 현재 버전(v2.8.3 보기)으로 동기화
+  const _v26OpenBackup = window.openBackupModal;
+  window.openBackupModal = function(tab){
+    _v26OpenBackup(tab);
+    const mb = document.querySelector('#modalOv .modal-body');
+    if (mb && mb.innerHTML.includes('v2.6 보기')) {
+      mb.innerHTML = mb.innerHTML.replace('v2.6 보기', PATCH_VER + ' 보기');
+    }
+  };
+
+  // PMDCollab 스프라이트 매칭 (히스이 붐볼 서브폼 + 후반 6종)
+  const PMD_283 = { hydreigon:'0635', haxorus:'0612', heatran:'0485', reshiram:'0643', kyurem:'0646', xerneas:'0716' };
+  fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(tr => {
+      if (!tr) return;
+      const el = tr['0101'];
+      if (TOWERS.electrode_h && el?.subgroups) {
+        for (const [subK, subV] of Object.entries(el.subgroups)) {
+          if (subV && /hisui/i.test(subV.name || '') && subV.sprite_credit?.primary) {
+            TOWERS.electrode_h.pmd = `0101/${subK}`;
+            break;
+          }
+        }
+      }
+      Object.entries(PMD_283).forEach(([k, dex]) => {
+        if (TOWERS[k] && tr[dex]?.sprite_credit?.primary) TOWERS[k].pmd = dex;
+      });
+    }).catch(() => {});
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  loadSave();
+  renderLobby();
+  if (save.seenPatch !== PATCH_VER) {
+    setTimeout(() => openPatchNotesModal(true), 460);
+  }
+})();
+</script>
 </body>
 </html>
 
