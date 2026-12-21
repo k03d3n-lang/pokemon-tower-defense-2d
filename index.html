@@ -9340,6 +9340,646 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   renderLobby();
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.4.3 DOT VFX PATCH ==================== -->
+<script>
+(function(){
+  if (window._tdV243DotVfx) return;
+  window._tdV243DotVfx = true;
+
+  // 1. 공식 PokeAPI 포켓몬 도트 스프라이트 로더 (자동 폴백 · 무보간)
+  const ITEM_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+  const DOT_IMGS = {};
+  const SLUGS = [
+    'flame-orb','iron-ball','comet-shard','dusk-stone','lustrous-orb','adamant-orb',
+    'sacred-ash','light-ball','star-piece','blue-orb','red-orb','toxic-orb','hard-stone','soft-sand'
+  ];
+  SLUGS.forEach(s => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => { DOT_IMGS[s] = im; };
+    im.src = ITEM_BASE + s + '.png';
+  });
+
+  function drawItemDot(g, slug, x, y, sz, rot=0, alpha=1){
+    const im = DOT_IMGS[slug];
+    if (!im) return false;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.imageSmoothingEnabled = false;
+    g.translate(Math.round(x), Math.round(y));
+    if (rot) g.rotate(rot);
+    g.drawImage(im, Math.round(-sz/2), Math.round(-sz/2), Math.round(sz), Math.round(sz));
+    g.restore();
+    return true;
+  }
+
+  // 2. 다중 프레임 16비트 픽셀 아트 스프라이트 베이커 (명암 + 외곽선)
+  function mkPx(rows, pal){
+    const h = rows.length, w = rows[0].length;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      const r = rows[y];
+      for (let x = 0; x < w; x++) {
+        const col = pal[r[x]];
+        if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+      }
+    }
+    return cv;
+  }
+
+  // [먹구름 2프레임: 평상시 / 번개 차징]
+  const P_CLD = { o:'#0b1020', d:'#334155', m:'#475569', l:'#94a3b8', h:'#cbd5e1', y:'#facc15', w:'#fef9c3' };
+  const SP_CLOUD = [
+    mkPx([
+      '.....oooooo.....',
+      '...oohhhhhhoo...',
+      '..ohlllmmlllho..',
+      '.ohllmmmmmmllho.',
+      'oolmmmmmmmmmmloo',
+      'odmmmmmmmmmmmmdo',
+      'odddmmdyyddmmddo',
+      '.oodddddddddddo.',
+      '...oooooooooo...'
+    ], P_CLD),
+    mkPx([
+      '.....oooooo.....',
+      '...oolllllloo...',
+      '..olmmmmmmmmlo..',
+      '.olmmddddddmmlo.',
+      'oodmddddddddmdoo',
+      'odddyywwwwyydddo',
+      'oddywwwwwwwwyddo',
+      '.ooyyyyyyyyyyoo.',
+      '...oooywwyooo...'
+    ], P_CLD)
+  ];
+
+  // [역류 해일 파도 2프레임]
+  const P_TID = { o:'#082f49', d:'#0284c7', m:'#38bdf8', l:'#7dd3fc', w:'#f0f9ff' };
+  const SP_TIDE = [
+    mkPx([
+      '......oooo......',
+      '....oowwwwo.....',
+      '...owwllllwo....',
+      '..owlmmmmmwo....',
+      '.owlmmddmmwo....',
+      'owlmdd..dmwwo...',
+      'owmmd....dmwwo..',
+      'owmmd....dmwwo..',
+      'owlmdd..dmwwo...',
+      '.owlmmddmmwo....',
+      '..owlmmmmmwo....',
+      '...owwllllwo....',
+      '....oowwwwo.....',
+      '......oooo......'
+    ], P_TID),
+    mkPx([
+      '.....ooooo......',
+      '...oowwwwwwo....',
+      '..owwlllllwo....',
+      '.owlmmmmmmwo....',
+      'owlmmdddmmwo....',
+      'owmdd...dmwwo...',
+      'owmd.....dmwwo..',
+      'owmd.....dmwwo..',
+      'owmdd...dmwwo...',
+      'owlmmdddmmwo....',
+      '.owlmmmmmmwo....',
+      '..owwlllllwo....',
+      '...oowwwwwwo....',
+      '.....ooooo......'
+    ], P_TID)
+  ];
+
+  // [회오리 3프레임]
+  const P_TOR = { o:'#0c4a6e', d:'#0284c7', m:'#38bdf8', l:'#bae6fd', w:'#ffffff' };
+  const SP_TORNADO = [
+    mkPx([
+      '.oooooooooooo.',
+      'owwllllllllwwo',
+      '.oommmmmmmmoo.',
+      '..owwllllwwo..',
+      '...oommmmoo...',
+      '...odmmmmmdo..',
+      '....owllwwo...',
+      '....oommoo....',
+      '.....owwo.....',
+      '.....oddo.....',
+      '......oo......'
+    ], P_TOR),
+    mkPx([
+      '..oooooooooo..',
+      '.owwllllllwwo.',
+      '..oommmmmmoo..',
+      '.owwllllllwwo.',
+      '..oommmmmmoo..',
+      '....owllwwo...',
+      '...odmmmmmdo..',
+      '.....owwo.....',
+      '....oommoo....',
+      '.....oddo.....',
+      '......oo......'
+    ], P_TOR),
+    mkPx([
+      '.oooooooooooo.',
+      'oommllllllmmwo',
+      '..owwllllwwo..',
+      '...oommmmoo...',
+      '..owwllllwwo..',
+      '....odmmmdo...',
+      '.....owwo.....',
+      '....oddddo....',
+      '.....owwo.....',
+      '......oo......',
+      '......oo......'
+    ], P_TOR)
+  ];
+
+  // [암석 / 용암 송곳니]
+  const SP_SPIKE_ROCK = mkPx([
+    '.....oo.....',
+    '....ohdo....',
+    '....ohdo....',
+    '...ohlmdo...',
+    '...ohlmdo...',
+    '..oohlmdoo..',
+    '..ohlmmddo..',
+    '.oohlmmddoo.',
+    '.ohlmmmdddo.',
+    'oohlmmmdddoo',
+    'ohlmmmmddddo',
+    'oooooooooooo'
+  ], { o:'#1c1917', d:'#78350f', m:'#b45309', l:'#eab308', h:'#fef08a' });
+
+  const SP_SPIKE_LAVA = mkPx([
+    '.....oo.....',
+    '....owyo....',
+    '....oyro....',
+    '...oyrrdo...',
+    '...oryddo...',
+    '..ooryddoo..',
+    '..oyrrdddo..',
+    '.ooyrrdddoo.',
+    '.oryrrddddo.',
+    'ooryddddddoo',
+    'oddddddddddo',
+    'oooooooooooo'
+  ], { o:'#180808', d:'#450a0a', r:'#dc2626', y:'#f97316', w:'#fef08a' });
+
+  // [기라티나 반전 차원문 + 그림자 발톱]
+  const P_PRT = { o:'#090314', d:'#3b0764', m:'#7e22ce', l:'#c084fc', w:'#f5d0fe' };
+  const SP_PORTAL = [
+    mkPx([
+      '....oooooooo....',
+      '..oommllllmmoo..',
+      '.omlddddddddlmo.',
+      'omldoooooooooldo',
+      'omdooooooooooomo',
+      'omldoooooooooldo',
+      '.omlddddddddlmo.',
+      '..oommllllmmoo..',
+      '....oooooooo....'
+    ], P_PRT),
+    mkPx([
+      '....oooooooo....',
+      '..oollwwwwlloo..',
+      '.olmdmmmmmmmdlo.',
+      'olmdoooooooooldo',
+      'omdooooooooooomo',
+      'olmdoooooooooldo',
+      '.olmdmmmmmmmdlo.',
+      '..oollwwwwlloo..',
+      '....oooooooo....'
+    ], P_PRT)
+  ];
+  const SP_CLAW = mkPx([
+    '..o..oo..o..',
+    '.owoowwoowo.',
+    '.oloolloolo.',
+    '..omlmmlmo..',
+    '..omddddmo..',
+    '...oddddo...',
+    '...oddddo...',
+    '....oooo....'
+  ], P_PRT);
+
+  // [물수리검 / 양날검 부메랑]
+  const SP_SHURI = [
+    mkPx([
+      '.....oo.....',
+      '....owlo....',
+      '....olmo....',
+      '....omdo....',
+      '.oooomdoooo.',
+      'owlmmwwmmlwo',
+      'olmmmwwmmmlo',
+      '.oooomdoooo.',
+      '....omdo....',
+      '....olmo....',
+      '....owlo....',
+      '.....oo.....'
+    ], { o:'#082f49', d:'#0284c7', m:'#38bdf8', l:'#bae6fd', w:'#ffffff' }),
+    mkPx([
+      '.oo......oo.',
+      'owlo....olwo',
+      '.olmo..omlo.',
+      '..omdoomdo..',
+      '...omwwmo...',
+      '...owwwwO...',
+      '...omwwmo...',
+      '..omdoomdo..',
+      '.olmo..omlo.',
+      'owlo....olwo',
+      '.oo......oo.',
+      '............'
+    ], { o:'#082f49', O:'#082f49', d:'#0284c7', m:'#38bdf8', l:'#bae6fd', w:'#ffffff' })
+  ];
+  const SP_BLADE = [
+    mkPx([
+      '....oooo....',
+      '..oowllwoo..',
+      '.owlmmmmwlo.',
+      'owlm....mlwo',
+      'olm..ww..mlo',
+      'olm.wwww.mlo',
+      'olm..ww..mlo',
+      'owlm....mlwo',
+      '.owlmmmmwlo.',
+      '..oowllwoo..',
+      '....oooo....'
+    ], { o:'#4c0519', m:'#ec4899', l:'#f9a8d4', w:'#ffffff' }),
+    mkPx([
+      '....oooo....',
+      '..oomllmmo..',
+      '.omlwwwwlmo.',
+      'omlw....wlmo',
+      'oml..ll..lmo',
+      'oml.lwwl.lmo',
+      'oml..ll..lmo',
+      'omlw....wlmo',
+      '.omlwwwwlmo.',
+      '..oomllmmo..',
+      '....oooo....'
+    ], { o:'#4c0519', m:'#f43f5e', l:'#fbcfe8', w:'#ffffff' })
+  ];
+
+  // [유도 영혼 불꽃 2프레임]
+  const SP_WISP = [
+    mkPx([
+      '....oo....',
+      '...ollo...',
+      '..olmmlo..',
+      '.olmwmmlo.',
+      '.omwwwwmo.',
+      '.omlwwlmo.',
+      '..oommoo..',
+      '....oo....'
+    ], { o:'#1e1b4b', m:'#7c3aed', l:'#c084fc', w:'#ffffff' }),
+    mkPx([
+      '...oo.....',
+      '....olo...',
+      '..olmmlo..',
+      '.olmwmmlo.',
+      '.omwwwwmo.',
+      '.omlwwlmo.',
+      '..oommoo..',
+      '...oo.....'
+    ], { o:'#1e1b4b', m:'#7c3aed', l:'#e879f9', w:'#ffffff' })
+  ];
+
+  // [픽셀 시계 각인 (디아루가)]
+  const SP_CLOCK = mkPx([
+    '..oooooo..',
+    '.olwwwwlo.',
+    'olwwoowwlo',
+    'olwwowwwlo',
+    'olwwoowwlo',
+    'olwwwwowlo',
+    '.olwwwwlo.',
+    '..oooooo..'
+  ], { o:'#0c4a6e', l:'#38bdf8', w:'#e0f2fe' });
+
+  // 3. 180x180 2배 픽셀 버퍼 (모든 빔·블랙홀 소용돌이·장판·전류선을 16비트 픽셀 그리드로 래스터화)
+  const PW = 180, PH = 180;
+  const pxCv = document.createElement('canvas');
+  pxCv.width = PW; pxCv.height = PH;
+  const px = pxCv.getContext('2d');
+
+  function pDot(x, y, col, s=1){
+    px.fillStyle = col;
+    px.fillRect(Math.round(x), Math.round(y), s, s);
+  }
+  function pLine(x0, y0, x1, y1, col, s=1){
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy, guard = 0;
+    px.fillStyle = col;
+    const off = Math.floor(s / 2);
+    while (guard++ < 420) {
+      px.fillRect(x0 - off, y0 - off, s, s);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx)  { err += dx; y0 += sy; }
+    }
+  }
+  function pBeam(x0, y0, x1, y1, colOut, colMid, colCore, w=4){
+    pLine(x0, y0, x1, y1, colOut, Math.max(3, Math.round(w)));
+    pLine(x0, y0, x1, y1, colMid, Math.max(2, Math.round(w * 0.6)));
+    pLine(x0, y0, x1, y1, colCore, 1);
+  }
+  function pBolt(x0, y0, x1, y1, c1, c2, segs=5){
+    let lx = x0, ly = y0;
+    for (let i = 1; i <= segs; i++) {
+      const f = i / segs;
+      const nx = i === segs ? x1 : x0 + (x1 - x0) * f + (Math.random() - 0.5) * 9;
+      const ny = i === segs ? y1 : y0 + (y1 - y0) * f + (Math.random() - 0.5) * 9;
+      pLine(lx, ly, nx, ny, c1, 2);
+      pLine(lx, ly, nx, ny, c2, 1);
+      lx = nx; ly = ny;
+    }
+  }
+  function pRing(cx, cy, r, col, step=1, dither=false, phase=0){
+    const n = Math.max(12, Math.round(r * 5));
+    px.fillStyle = col;
+    for (let i = 0; i < n; i += step) {
+      if (dither && ((i + phase) % 2 === 0)) continue;
+      const a = (i / n) * Math.PI * 2;
+      px.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), 1, 1);
+    }
+  }
+  function pDitherDisc(cx, cy, r, col, mod=3, phase=0){
+    const rr = Math.round(r), r2 = r * r;
+    const x0 = Math.round(cx), y0 = Math.round(cy);
+    px.fillStyle = col;
+    for (let dy = -rr; dy <= rr; dy += 2) {
+      for (let dx = -rr; dx <= rr; dx += 2) {
+        if (dx*dx + dy*dy > r2) continue;
+        if (((dx + dy + phase) & 3) < mod) px.fillRect(x0 + dx, y0 + dy, 1, 1);
+      }
+    }
+  }
+  function pSpark(cx, cy, r, col){
+    const x = Math.round(cx), y = Math.round(cy), l = Math.max(2, Math.round(r));
+    px.fillStyle = col;
+    px.fillRect(x - l, y, l*2 + 1, 1);
+    px.fillRect(x, y - l, 1, l*2 + 1);
+    px.fillStyle = '#ffffff';
+    px.fillRect(x, y, 1, 1);
+  }
+
+  // 4. v2.4.3 도트 전용 렌더러 (v2.4의 도형풍 렌더만 우회하고 도트로 교체)
+  function renderDotVfx(g, now){
+    const fr = Math.floor(now / 110);
+    px.clearRect(0, 0, PW, PH);
+
+    // [A] 180x180 픽셀 버퍼 레이어 (장판 · 블랙홀 소용돌이 · 전류선 · 레이저 · 빔 · 격자)
+    (G.v24Zones || []).forEach(z => {
+      const a = Math.min(1, z.life / Math.max(0.1, z.max));
+      if (a <= 0.05) return;
+      const zx = z.x / 2, zy = z.y / 2, zr = z.r / 2;
+
+      if (z.kind === 'blackhole') {
+        // 진짜 픽셀 소용돌이 블랙홀 (보라/남색 도트 나선 + 어두운 중심 + 별빛 픽셀)
+        pDitherDisc(zx, zy, zr, 'rgba(30,10,58,0.85)', 3, fr % 4);
+        pDitherDisc(zx, zy, zr * 0.45, '#090314', 4, 0);
+        for (let arm = 0; arm < 4; arm++) {
+          const baseA = now * 0.0055 + arm * (Math.PI / 2);
+          for (let s = 3; s <= zr; s += 1.5) {
+            const sa = baseA + s * 0.14;
+            const col = s < zr * 0.35 ? '#f5d0fe' : (s < zr * 0.7 ? '#c084fc' : '#6d28d9');
+            pDot(zx + Math.cos(sa) * s, zy + Math.sin(sa) * s, col, s < zr * 0.5 ? 2 : 1);
+          }
+        }
+        pRing(zx, zy, zr, '#a855f7', 1, true, fr);
+        pRing(zx, zy, 5, '#fdf4ff', 1, false, 0);
+      } else if (z.kind === 'lava_line') {
+        pBeam(z.x1/2, z.y1/2, z.x2/2, z.y2/2, '#7f1d1d', '#ef4444', '#facc15', 5);
+        for (let i = 0; i < 6; i++) {
+          const f = ((i * 0.19 + now * 0.0006) % 1);
+          pDot(z.x1/2 + (z.x2-z.x1)/2*f, z.y1/2 + (z.y2-z.y1)/2*f - ((fr+i)%3), '#fef08a', 1);
+        }
+      } else if (z.kind === 'sanctuary') {
+        pDitherDisc(zx, zy, zr, 'rgba(250,204,21,0.45)', 2, fr % 4);
+        pRing(zx, zy, zr, '#facc15', 1, true, fr);
+        pRing(zx, zy, zr * 0.65, '#f97316', 1, true, fr + 1);
+        for (let i = 0; i < 6; i++) {
+          const ea = now * 0.003 + i * 1.05;
+          pDot(zx + Math.cos(ea)*zr*0.75, zy + Math.sin(ea)*zr*0.75 - ((fr+i)%4), '#fef9c3', 1);
+        }
+      } else if (z.kind === 'nightmare') {
+        pDitherDisc(zx, zy, zr, 'rgba(24,6,42,0.85)', 3, fr % 4);
+        pRing(zx, zy, zr, '#9333ea', 1, true, fr);
+        pRing(zx, zy, zr * 0.55, '#e11d48', 1, true, fr + 1);
+      } else {
+        const col = z.col || '#f97316';
+        pDitherDisc(zx, zy, zr, col, 2, fr % 4);
+        pRing(zx, zy, zr, col, 1, true, fr);
+        for (let i = 0; i < 5; i++) {
+          const ba = i * 1.25 + fr * 0.2;
+          pDot(zx + Math.cos(ba)*zr*0.55, zy + Math.sin(ba)*zr*0.55 - ((fr+i)%3), '#fef08a', 1);
+        }
+      }
+    });
+
+    // 미라이돈 픽셀 전류선
+    G.placed.forEach(t => {
+      if (t.stunT > 0) return;
+      if (t.key === 'miraidon' && t._tethers) {
+        t._tethers.forEach(a => {
+          pBolt(t.x/2, t.y/2, a.x/2, a.y/2, '#0284c7', '#fef08a', 5);
+        });
+      }
+    });
+
+    // 뮤츠 픽셀 집속 레이저 + 이중 나선 픽셀
+    (G.v24Beams || []).forEach(b => {
+      if (!b.tgt || b.tgt.dead) return;
+      const x1 = b.src.x/2, y1 = b.src.y/2, x2 = b.tgt.x/2, y2 = b.tgt.y/2;
+      pBeam(x1, y1, x2, y2, '#831843', '#ec4899', '#ffffff', 3 + b.ramp * 2);
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      for (let s = 0; s <= 14; s++) {
+        const p = s / 14, wv = Math.sin(p * 12 - now * 0.024) * (2.5 + b.ramp);
+        pDot(x1 + dx*p + nx*wv, y1 + dy*p + ny*wv, '#fbcfe8', 1);
+      }
+      pSpark(x2, y2, 4 + b.ramp * 1.5, '#f472b6');
+    });
+
+    // 유도탄 & 핑퐁 화염볼 픽셀 잔상 꼬리
+    (G.v24Homing || []).forEach(h => {
+      for (let i = 0; i < h.trail.length; i++) {
+        pDot(h.trail[i].x/2, h.trail[i].y/2, i > 3 ? '#e879f9' : '#6d28d9', i > 4 ? 2 : 1);
+      }
+    });
+    (G.v24Bounce || []).forEach(b => {
+      for (let i = 0; i < b.trail.length; i++) {
+        pDot(b.trail[i].x/2, b.trail[i].y/2, i > 3 ? '#facc15' : '#ef4444', i > 2 ? 2 : 1);
+      }
+    });
+
+    // 시그니처 단발 픽셀 FX (빛기둥 · 용돌진 · 잔상참격 · 격자/Z/X/V · 메테오 충격파)
+    (G.v24Fx || []).forEach(f => {
+      const a = Math.max(0, f.life / f.max);
+      if (a <= 0.05) return;
+      if (f.kind === 'pillar') {
+        const x = Math.round(f.x/2), y = Math.round(f.y/2), hw = Math.max(1, Math.round(5 * a));
+        px.fillStyle = f.col; px.fillRect(x - hw, 0, hw*2 + 1, y + 3);
+        px.fillStyle = '#ffffff'; px.fillRect(x - Math.max(0, Math.floor(hw/2)), 0, Math.max(1, hw), y + 3);
+        pRing(x, y + 1, Math.round(12 * (1 - a*0.35)), f.col, 1, false, 0);
+        pSpark(x, y, 6 * a, '#fef08a');
+      } else if (f.kind === 'dash_beam') {
+        pBeam(f.x1/2, f.y1/2, f.x2/2, f.y2/2, '#14532d', f.col, '#ffffff', 6 * a);
+      } else if (f.kind === 'zigzag') {
+        for (let i = 1; i < f.pts.length; i++) {
+          const p0 = f.pts[i-1], p1 = f.pts[i];
+          pBeam(p0.x/2, p0.y/2, p1.x/2, p1.y/2, '#713f12', f.col, '#ffffff', 3 * a);
+          pSpark(p1.x/2, p1.y/2, 4 * a, f.col);
+        }
+      } else if (f.kind === 'grid') {
+        f.lines.forEach(ln => {
+          pBeam(ln.x1/2, ln.y1/2, ln.x2/2, ln.y2/2, '#1e1b4b', f.col, '#ffffff', 5 * a);
+        });
+      } else if (f.kind === 'meteor') {
+        const drop = (1 - a) * 22, mx = f.x/2 + 14*a, my = f.y/2 - 22 + drop;
+        pBeam(mx + 10, my - 12, mx, my, '#7c2d12', '#f97316', '#fef08a', 4 * a);
+        if (a < 0.65) {
+          pRing(f.x/2, f.y/2, Math.round((f.r/2) * (1 - a*0.8)), '#facc15', 1, true, fr);
+          pSpark(f.x/2, f.y/2, 6 * a, '#f97316');
+        }
+      }
+    });
+
+    // 180x180 픽셀 버퍼 → 360x360 캔버스에 2배 무보간 출력!
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(pxCv, 0, 0, CW, CH);
+
+    // [B] 공식 도트 & 다중 프레임 픽셀 아트 스프라이트 오버레이
+    // 1) 장판 중심 공식 도트 문양
+    (G.v24Zones || []).forEach(z => {
+      const a = Math.min(1, z.life / Math.max(0.1, z.max));
+      if (z.kind === 'blackhole') drawItemDot(g, 'lustrous-orb', z.x, z.y, 18, now * 0.004, a * 0.85);
+      else if (z.kind === 'sanctuary') drawItemDot(g, 'sacred-ash', z.x, z.y, 20, 0, a * 0.9);
+      else if (z.kind === 'poison') drawItemDot(g, 'toxic-orb', z.x, z.y, 16, now * 0.002, a * 0.75);
+      else if (z.kind === 'mud' || z.kind === 'sand') drawItemDot(g, 'soft-sand', z.x, z.y, 16, 0, a * 0.7);
+      else if (z.kind === 'lava') drawItemDot(g, 'red-orb', z.x, z.y, 16, 0, a * 0.75);
+    });
+
+    // 2) 궤도 위성 (공식 flame-orb / iron-ball 도트) & 미라이돈 전류 노드
+    G.placed.forEach(t => {
+      if (t.stunT > 0) return;
+      if (t.key === 'miraidon' && t._tethers && t._tethers.length) {
+        drawItemDot(g, 'light-ball', t.x, t.y - 12, 14, 0, 0.9);
+      }
+      if (t.key === 'volcarona' || t.key === 'metagross' || t.key === 'm_metagross') {
+        const cnt = t.key === 'metagross' ? 2 : 3, rad = t.key === 'volcarona' ? 46 : 42;
+        const slug = t.key === 'volcarona' ? 'flame-orb' : 'iron-ball';
+        for (let i = 0; i < cnt; i++) {
+          const a = (t._orbA||0) + i * Math.PI * 2 / cnt;
+          const ox = t.x + Math.cos(a) * rad, oy = t.y + Math.sin(a) * rad;
+          if (!drawItemDot(g, slug, ox, oy, 18, a)) {
+            g.drawImage(SP_WISP[fr % 2], Math.round(ox - 8), Math.round(oy - 8), 16, 16);
+          }
+        }
+      }
+    });
+
+    // 3) 디아루가 시한표식 (공식 adamant-orb + 픽셀 시계)
+    G.enemies.forEach(e => {
+      if (!e.dead && e.timeMarkT > 0) {
+        if (!drawItemDot(g, 'adamant-orb', e.x, e.y - 18, 16, 0, 0.95)) {
+          g.drawImage(SP_CLOCK, Math.round(e.x - 8), Math.round(e.y - 26), 16, 16);
+        }
+      }
+    });
+
+    // 4) 역류 해일 & 이동형 회오리 (다중 프레임 픽셀 시트 + 공식 blue-orb)
+    (G.v24Waves || []).forEach(w => {
+      g.save();
+      g.translate(Math.round(w.x), Math.round(w.y));
+      if (w.kind === 'tide') {
+        g.rotate(w.ang || 0);
+        const sp = SP_TIDE[fr % SP_TIDE.length], sz = Math.round(w.r * 1.45);
+        g.drawImage(sp, Math.round(-sz/2), Math.round(-sz/2), sz, sz);
+        drawItemDot(g, 'blue-orb', -2, 0, 14, 0, 0.75);
+      } else {
+        const sp = SP_TORNADO[fr % SP_TORNADO.length];
+        g.drawImage(sp, -14, -22, 28, 34);
+      }
+      g.restore();
+    });
+
+    // 5) 유도 영혼탄 · 핑퐁 화염볼 · 부메랑 · 관통 영혼구 · 추적 먹구름
+    (G.v24Homing || []).forEach(h => {
+      const sp = SP_WISP[fr % SP_WISP.length];
+      g.drawImage(sp, Math.round(h.x - 8), Math.round(h.y - 8), 16, 16);
+    });
+    (G.v24Bounce || []).forEach(b => {
+      if (!drawItemDot(g, 'flame-orb', b.x, b.y, 20, now * 0.015)) {
+        g.drawImage(SP_WISP[fr % 2], Math.round(b.x - 8), Math.round(b.y - 8), 16, 16);
+      }
+    });
+    (G.v24Booms || []).forEach(b => {
+      const isShuri = b.src && b.src.key === 'greninja';
+      const arr = isShuri ? SP_SHURI : SP_BLADE;
+      const sp = arr[Math.floor(now / 70) % arr.length];
+      g.drawImage(sp, Math.round(b.x - 11), Math.round(b.y - 11), 22, 22);
+    });
+    (G.v24Orbs || []).forEach(o => {
+      drawItemDot(g, 'dusk-stone', o.x, o.y, 26, now * 0.006, 0.95);
+    });
+    (G.v24Clouds || []).forEach(c => {
+      const sp = SP_CLOUD[c.flash > 0 ? 1 : 0];
+      g.drawImage(sp, Math.round(c.x - 16), Math.round(c.y - 30), 32, 18);
+    });
+
+    // 6) 송곳니 분출 · 반전 차원문+발톱 · 메테오(공식 comet-shard) · 아르세우스 별빛
+    (G.v24Fx || []).forEach(f => {
+      const a = Math.max(0, f.life / f.max);
+      if (f.kind === 'spike') {
+        const sp = (f.col === '#ef4444') ? SP_SPIKE_LAVA : SP_SPIKE_ROCK;
+        const h = Math.round(28 * Math.min(1, (1 - a) * 3.5 + 0.35));
+        g.save(); g.globalAlpha = Math.min(1, a * 1.4);
+        g.drawImage(sp, Math.round(f.x - 12), Math.round(f.y + 8 - h), 24, h);
+        g.restore();
+      } else if (f.kind === 'portal') {
+        g.save(); g.globalAlpha = a;
+        g.drawImage(SP_PORTAL[fr % 2], Math.round(f.x - 16), Math.round(f.y - 4), 32, 18);
+        const ch = Math.round(22 * a);
+        g.drawImage(SP_CLAW, Math.round(f.x - 10), Math.round(f.y - ch), 20, ch);
+        g.restore();
+      } else if (f.kind === 'meteor') {
+        const drop = (1 - a) * 44, mx = f.x + 28 * a, my = f.y - 44 + drop;
+        drawItemDot(g, 'comet-shard', mx, my, 22, now * 0.01, a);
+      } else if (f.kind === 'pillar') {
+        drawItemDot(g, 'star-piece', f.x, f.y, 18, now * 0.01, a);
+      }
+    });
+
+    g.restore();
+  }
+
+  // v2.4 drawTD의 도형풍 렌더만 안전하게 스킵하고 v2.4.3 도트 렌더 실행
+  const _prevDrawTD = window.drawTD;
+  window.drawTD = function(now){
+    const svZones = G ? G.v24Zones : null;
+    try {
+      if (G) G.v24Zones = null;
+      _prevDrawTD(now);
+    } finally {
+      if (G) G.v24Zones = svZones;
+    }
+    if (!G || !tdCtx || !G.v24Zones) return;
+    renderDotVfx(tdCtx, now);
+  };
+
+  document.title = '포켓몬 타워 디펜스 DX v2.4.3';
+})();
+</script>
 
 </body>
 </html>
