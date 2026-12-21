@@ -14112,7 +14112,507 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   if (save.seenPatch !== PATCH_VER) setTimeout(() => openPatchNotesModal(true), 450);
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.8.3 CLEANUP & NEW TOWERS PATCH ==================== -->
+<style>
+  /* v2.8.2에서 잘못 덧씌운 중복 역할 뱃지 제거 → 원본 cat-badge 및 cat/stage 정상 노출 */
+  .v282-role-pill { display: none !important; }
+</style>
+<script>
+(function(){
+  if (window._tdV283Loaded) return;
+  window._tdV283Loaded = true;
 
+  const PATCH_VER = 'v2.8.3';
+
+  // ============================================================
+  // 1. 기존 타워 원본 stage 복구 + v2.8/v2.8.2 스키마(id·cat·stage·sup·wall) 완전 교정
+  // ============================================================
+  const ORIG_STAGE = {
+    meowth:'경제', blissey:'경제', gholdengo:'경제', persian:'경제',
+    whimsicott:'지원', gardevoir:'지원', cresselia:'지원',
+    abomasnow:'초반', pikachu:'초반', talonflame:'초반', mimikyu:'초반', weavile:'초반',
+    rotom:'초반', mawile:'초반', simisear:'초반', pelipper:'초반', torkoal:'초반',
+    arcanine:'초반', jolteon:'초반', umbreon:'초반', sylveon:'초반', infernape:'초반',
+    fluttermane:'초반', ogerpon:'초반', marshadow:'초반', victini:'초반', zeraora:'초반',
+    mew:'초반', falinks:'초반', ampharos_t:'초반', breloom:'초반', bastiodon_t:'초반', hariyama:'초반',
+    lapras:'중반', greninja:'중반', charizard:'중반', blastoise:'중반', venusaur:'중반',
+    gengar:'중반', swampert:'중반', scizor:'중반', aegislash:'중반', lucario:'중반',
+    noivern:'중반', excadrill:'중반', mamoswine:'중반', meowscarada:'중반', skeledirge:'중반',
+    ceruledge:'중반', tinkaton:'중반', dragapult:'중반', zapdos:'중반', garchomp:'중반',
+    milotic:'중반', flygon:'중반', cinderace:'중반', ironvaliant:'중반', f_palafin:'중반',
+    vespiquen_t:'중반', mrmime:'중반', machamp:'중반', tornadus:'중반', zoroark_h:'중반', m_diancie:'중반',
+    miraidon:'후반', dialga:'후반', snorlax:'후반', dragonite:'후반', tyranitar:'후반',
+    metagross:'후반', volcarona:'후반', urshifu:'후반', mewtwo:'후반', rayquaza:'후반',
+    arceus:'후반', p_kyogre:'후반', p_groudon:'후반', f_zacian:'후반', darkrai:'후반',
+    koraidon:'후반', palkia:'후반', giratina:'후반', calyrex:'후반', m_blaziken:'후반',
+    m_salamence:'후반', f_zygarde:'후반', roaringmoon:'후반', lugia:'후반', hooh:'후반',
+    f_necrozma:'후반', regigigas:'후반', zekrom:'후반', zamazenta:'후반', hoopa:'후반', terapagos_t:'후반'
+  };
+  Object.entries(ORIG_STAGE).forEach(([k, st]) => {
+    if (TOWERS[k]) TOWERS[k].stage = st;
+  });
+
+  // v2.8 / v2.8.2 추가 타워 id · cat · stage · 이름 · sup · wall 정상화
+  const FIX_META = {
+    greattusk:   { id:984,  cat:'광역',     stage:'중반' },
+    screamtail:  { id:985,  cat:'지원',     stage:'지원' },
+    brutebonnet: { id:986,  cat:'스턴',     stage:'중반' },
+    sandyshocks: { id:989,  cat:'농장',     stage:'경제' },
+    walkingwake: { id:1009, cat:'광역',     stage:'후반' },
+    ironbundle:  { id:991,  cat:'단일',     stage:'초반' },
+    ironhands:   { id:992,  cat:'장벽',     stage:'중반' },
+    ironmoth:    { id:994,  cat:'스플래쉬', stage:'후반' },
+    ironthorns:  { id:995,  cat:'스플래쉬', stage:'중반' },
+    ironcrown:   { id:1023, cat:'광역',     stage:'후반' },
+    gallade:     { id:475,  cat:'단일',     stage:'중반' },
+    corviknight: { id:823,  cat:'장벽',     stage:'중반' },
+    dondozo:     { id:977,  cat:'장벽',     stage:'중반' },
+    annihilape:  { id:979,  cat:'단일',     stage:'후반' },
+    baxcalibur:  { id:998,  cat:'광역',     stage:'후반' },
+    archaludon:  { id:1018, cat:'광역',     stage:'후반' },
+    eternatus:   { id:890,  cat:'광역',     stage:'후반' },
+    electrode_h: { id:101,  cat:'연쇄',     stage:'초반', name:'붐볼(히스이)', apiId:10232 },
+    kleavor:     { id:900,  cat:'단일',     stage:'중반' },
+    ursaluna:    { id:901,  cat:'스플래쉬', stage:'중반' },
+    basculegion: { id:902,  cat:'광역',     stage:'중반' },
+    sneasler:    { id:903,  cat:'단일',     stage:'중반' },
+    overqwil:    { id:904,  cat:'연쇄',     stage:'중반' },
+    kingambit:   { id:983,  cat:'광역',     stage:'후반' },
+    chi_yu:      { id:1004, cat:'스플래쉬', stage:'후반', name:'위유이' },
+    chien_pao:   { id:1002, cat:'단일',     stage:'후반' },
+    wo_chien:    { id:1001, cat:'지원',     stage:'지원' }
+  };
+  const HGAWG = ['지상','공중','수중','고스트'];
+  Object.entries(FIX_META).forEach(([k, m]) => {
+    const t = TOWERS[k]; if (!t) return;
+    t.id = m.id; t.cat = m.cat; t.stage = m.stage;
+    if (m.name) t.name = m.name;
+    if (m.apiId) t.apiId = m.apiId;
+    // cone 공격 half -> deg 정규화
+    (t.atks || []).forEach(a => {
+      if (a.style === 'cone' && !a.deg) a.deg = Math.round((a.half || 0.55) * 110);
+    });
+  });
+
+  // 지원 spdB 오타 → spdBuff 교정 & 장벽 명칭/차단 분리
+  if (TOWERS.screamtail?.sup) { TOWERS.screamtail.sup.spdBuff = 0.18; delete TOWERS.screamtail.sup.spdB; }
+  if (TOWERS.wo_chien?.sup)   { TOWERS.wo_chien.sup.spdBuff = 0.22; delete TOWERS.wo_chien.sup.spdB; }
+  if (TOWERS.ironhands?.sup?.wall)   Object.assign(TOWERS.ironhands.sup.wall,   { name:'전자 방벽',     block:[...HGAWG], col:'#facc15' });
+  if (TOWERS.corviknight?.sup?.wall) Object.assign(TOWERS.corviknight.sup.wall, { name:'강철날개 방벽', block:['지상','공중'], col:'#94a3b8' });
+  if (TOWERS.dondozo?.sup?.wall)     Object.assign(TOWERS.dondozo.sup.wall,     { name:'거대 물방벽',   block:['지상','수중'], col:'#38bdf8' });
+  if (TOWERS.eternatus?.mega)        TOWERS.eternatus.mega.apiId = 10190;
+  if (window.AWAKEN_INFO?.eternatus?.forms?.[0]?.spec) AWAKEN_INFO.eternatus.forms[0].spec.apiId = 10190;
+
+  // ============================================================
+  // 2. 타부자고(로밍) · 중복 테라파고스(스텔라) 삭제 & 본체 타부자고 리메이크
+  // ============================================================
+  if (TOWERS.gholdengo) {
+    Object.assign(TOWERS.gholdengo, {
+      name:'타부자고', cat:'농장', stage:'경제', farm:150, cost:430,
+      atks:[
+        A('골드러시','강철','cone',46,1.15,102,HGAW,0,{deg:56}),
+        A('섀도볼','고스트','splash',52,1.55,112,HGAW,0,{splashR:38})
+      ],
+      desc:'[리메이크 · 황금몸] 스턴·맹독 상시 면역! 웨이브 150G 수금 + 골드러시 산탄 명중마다 +2G 채굴'
+    });
+  }
+  const DUP_MERGE = {
+    gholdengo_r: { to:'gholdengo', refundG:1500 },
+    terapagos_d: { to:'terapagos_t', refundG:2500 }
+  };
+  Object.keys(DUP_MERGE).forEach(k => { delete TOWERS[k]; });
+
+  // ============================================================
+  // 3. 기존 도감에 없는 4/8방향 PMD 신규 타워 6종 추가 (중복 0 · 전용 기믹)
+  // ============================================================
+  regT('decidueye', 724, '모크나이퍼', 'SR', '단일', '초반', 2, 310, ['풀','고스트'], {
+    atks:[
+      A('그림자꿰매기','고스트','single',68,1.02,156,HGAW,0,{slow:0.70,slowT:1.8}),
+      A('리프블레이드','풀','single',54,0.78,132,HGAW,0)
+    ],
+    desc:'초장거리(156) 공중·고스트 1.45배 저격 + 그림자꿰매기 1.8초 강력 속박(이속 -70%)'
+  });
+  regT('chandelure', 609, '샹델라', 'SR', '스플래쉬', '중반', 2, 390, ['고스트','불꽃'], {
+    atks:[
+      A('오버히트','불꽃','splash',78,1.28,118,HGAW,0,{splashR:44,burn:1}),
+      A('병상첨병','고스트','single',64,0.88,124,HGAW,0)
+    ],
+    desc:'화상 적 타격 시 1.4배 폭파 & 주변 48px로 화상을 연쇄 전이시키는 도트 광역 딜러'
+  });
+  regT('gliscor', 472, '글라이온', 'SR', '스턴', '중반', 2, 360, ['땅','비행'], {
+    atks:[
+      A('땅고르기','땅','full',56,1.52,96,HGA,0,{stun:0.70,slow:0.25,slowT:2.0}),
+      A('맹독송곳니','독','single',52,0.92,108,HGAW,0)
+    ],
+    desc:'땅고르기로 공중 적을 3.5초간 추락+경직시키고, 맹독으로 최대 HP 비례 지속 피해'
+  });
+  regT('keldeo', 647, '케르디오', 'SSR', '단일', '초반', 1, 255, ['물','격투'], {
+    atks:[
+      A('신비의칼','격투','line',66,0.95,126,HGAW,0),
+      A('아쿠아제트','물','single',44,0.52,96,HGAW,0)
+    ],
+    desc:'1x1 SSR 초방·관통! 신비의칼이 적 철벽·실드 감쇄를 무시하고 일직선 관통 타격'
+  });
+  regT('reshiram', 643, '레시라무', 'UR', '광역', '후반', 3, 950, ['드래곤','불꽃'], {
+    atks:[
+      A('푸른불꽃','불꽃','line',162,1.45,152,HGAW,0,{burn:1}),
+      A('크로스플레임','불꽃','splash',126,1.18,134,HGAW,0,{splashR:50,burn:1})
+    ],
+    desc:'3x3 진실의 신! 터보블레이즈(철벽·실드 감쇄 무시) + 푸른불꽃 경로에 3.5초 화염 지대 생성'
+  });
+  regT('yveltal', 717, '이벨타르', 'UR', '광역', '후반', 3, 940, ['악','비행'], {
+    atks:[
+      A('데스윙','비행','cone',142,1.28,136,HGAW,0,{deg:68}),
+      A('악의파동','악','splash',128,1.42,144,HGAW,0,{splashR:48})
+    ],
+    desc:'3x3 파괴의 신! HP 30% 이하 적 1.45배 처형 + 웨이브당 1회 처치 시 기지 HP +1 흡수'
+  });
+
+  // ============================================================
+  // 4. 최근 추가 타워(v2.8·v2.8.2) & 신규 6종 V24_TRAITS(특성) + V24_MECHS(개성 설명) 완비
+  // ============================================================
+  if (window.V24_TRAITS) {
+    const T_ALL = [
+      ['electrode_h','유폭',         'd', 850000,  'elecPop',     '4연쇄 감전 적 처치 시 주변 46px 전기 폭발'],
+      ['kleavor',    '예리함',       'd', 900000,  'kleavor2',    '석부 2연타 + 방패·실드 적 1.55배 파쇄'],
+      ['ursaluna',   '근성',         'd', 950000,  'ursaGuts',    '스턴·독 피격 시 5초 공격력 +35% · 둔화 적 1.3배'],
+      ['basculegion','성묘',         'd', 900000,  'bascSoul',    '웨이브 처치 수 비례 피해 증가 (최대 +35%)'],
+      ['sneasler',   '독수',         'd', 2300000, 'sneasPoison', '공격마다 방깎(+16%) & 치명타 +22% (1.5배)'],
+      ['overqwil',   '독가시',       'd', 2200000, 'qwilSpread',  '침천하 명중 적 3초 맹독 도트 + 이속 -25%'],
+      ['kingambit',  '총대장',       'd', 2500000, 'kingStack',   '웨이브 진행 비례 공격력 영구 누적 (최대 +45%)'],
+      ['chi_yu',     '재앙의구슬',   'd', 2600000, 'chiyuAura',   '주변 140px 적 상시 방깎 +18% & 화상 적 1.3배'],
+      ['chien_pao',  '재앙의검',     'd', 5400000, 'paoBreak',    '철벽·실드 감쇄 무시 + 빙결/둔화 적 1.45배'],
+      ['wo_chien',   '재앙의목간',   'w', 160,     'woWeaken',    '오라 내 적 받는 피해 +15% · 보스 스킬 쿨 +25% 지연'],
+      ['decidueye',  '원격저격',     'd', 900000,  'longReach',   '속박·둔화 적 피해 +30% · 사거리 +12%'],
+      ['chandelure', '타오르는불꽃', 'd', 950000,  'chanBurn',    '화상 연쇄 폭발 반경 +14px · 화상 피해 +30%'],
+      ['gliscor',    '포이즌힐',     'c', 450,     'glisToxic',   '스턴 지속 -50% · 맹독 도트 피해 2배'],
+      ['keldeo',     '정의의마음',   'd', 2200000, 'keldeoJust',  '보스 대상 신비의칼 1.35배 + 처치 시 2초 공속 +25%'],
+      ['reshiram',   '터보블레이즈', 'd', 5800000, 'reshiBlaze',  '화염 지대 피해 +35% · 쾌청 시 보스 1.3배'],
+      ['yveltal',    '다크오라',     'd', 5800000, 'yvelAura',    '주변 아군 악/고스트 피해 +20% · 처형 기준 HP 40%로 확대']
+    ];
+    T_ALL.forEach(([k, name, mType, goal, eff, desc]) => {
+      V24_TRAITS[k] = { key:k, name, mType, goal, eff, desc };
+    });
+  }
+
+  // 특수 공격 개성 설명 (상세창·전투 인스펙터에 자동 표기)
+  const NEW_MECHS = {
+    gholdengo:   { title:'황금몸 · 코인 채굴', desc:'스턴·맹독에 상시 면역이며, 골드러시 산탄이 적에게 맞을 때마다 +2G(특성 시 +5G)를 채굴합니다.' },
+    greattusk:   { title:'실드 파쇄 돌진',     desc:'보스 실드·방패 적에게 1.5배(특성 1.85배) 피해를 주며 경로 적을 밀어냅니다.' },
+    screamtail:  { title:'고대 공명 지원',     desc:'아군 공속 +18% · 기절 치유 · 적 28% 둔화를 동시에 수행하는 만능 서포터입니다.' },
+    brutebonnet: { title:'포자 스턴 구역',     desc:'버섯포자 착탄 지점에 3.2초간 주기적으로 적을 기절시키는 포자 구역을 생성합니다.' },
+    sandyshocks: { title:'자력 공격 농장',     desc:'웨이브 수금과 함께 4연쇄 전자포로 전열을 지원합니다.' },
+    walkingwake: { title:'쾌청 하이드로스팀',  desc:'하이드로스팀이 비는 물론 쾌청에서도 오히려 +45% 증폭됩니다.' },
+    ironbundle:  { title:'3타 빙결 저격',      desc:'수중 적 1.55배 특효이며, 3타 누적마다 적을 빙결시킵니다.' },
+    ironhands:   { title:'전자 방벽 · 넉백',   desc:'전특성 저지 전자 방벽을 전개하고 근접 넉백·감전으로 전선을 지킵니다.' },
+    ironmoth:    { title:'불꽃춤 · 방깎 장판', desc:'불꽃춤마다 공격력이 누적(+40%)되고, 애시드봄이 방깎(+22%) 맹독 장판을 깝니다.' },
+    ironthorns:  { title:'5갈래 대공 산탄',    desc:'공중 적 1.6배 특효 및 착탄 뒤 5갈래 전격 암석 파편을 발사합니다.' },
+    ironcrown:   { title:'다중 타키온커터',    desc:'관통 레이저를 2연사(일렉트릭필드 시 3연사)로 발사합니다.' },
+    gallade:     { title:'왕복 사이코커터',    desc:'철벽을 무시하는 성스러운칼과 왕복 회전하는 사이코커터를 날립니다.' },
+    corviknight: { title:'강철날개 방벽',      desc:'지상·공중을 막는 강철 방벽을 깔고 공중 적을 1.5배 요격합니다.' },
+    dondozo:     { title:'거대 물방벽 · 해일', desc:'초고내구 물방벽과 경로를 거슬러 오르는 소형 역류 파도를 발사합니다.' },
+    annihilape:  { title:'웨이브 분노 누적',   desc:'웨이브가 지날수록 분노의주먹 피해가 최대 +60%까지 영구 상승합니다.' },
+    baxcalibur:  { title:'동결 파쇄 거검',     desc:'둔화·빙결된 적에게 1.45배 피해를 주는 직선 관통 돌격을 날립니다.' },
+    archaludon:  { title:'비 즉발 일렉트로빔', desc:'비 날씨에서 일렉트로빔 쿨타임이 35% 즉시 단축됩니다.' },
+    eternatus:   { title:'전장 관통 다이맥스포',desc:'맵 끝까지 뚫는 보스 특효(1.45배) 초거대 빔과 맹독 장판을 전개합니다.' },
+    electrode_h: { title:'고속 감속 연쇄',     desc:'4연쇄 덩굴스파크로 다수 적을 감속·감전시키며 처치 시 전기 폭발을 일으킵니다.' },
+    kleavor:     { title:'석부 2연타 파쇄',    desc:'0.12초 간격으로 석부를 2연타하며 방패·실드 적을 분쇄합니다.' },
+    ursaluna:    { title:'진흙 지진 늪',       desc:'착탄 지점에 3초간 적을 30% 둔화시키는 진흙 늪 장판을 남깁니다.' },
+    basculegion: { title:'원한 파동 (처치증폭)',desc:'고스트·수중 적에게 1.35배 특효이며 웨이브 처치가 쌓일수록 강해집니다.' },
+    sneasler:    { title:'맹독 발톱 연격',     desc:'초고속 연타로 적 방어력을 16% 깎고 급소를 노립니다.' },
+    overqwil:    { title:'5연쇄 침천하',       desc:'5연쇄 독침으로 광범위 맹독 도트와 25% 이속 감소를 전이합니다.' },
+    kingambit:   { title:'총대장 웨이브 스택', desc:'웨이브가 진행될수록 총대장 참격 피해가 최대 +45%까지 누적됩니다.' },
+    chi_yu:      { title:'재앙의구슬 오라',    desc:'주변 140px 적의 방어력을 상시 15~18% 낮추고 화상 적을 폭파합니다.' },
+    chien_pao:   { title:'재앙의검 방어관통',  desc:'철벽·실드 감쇄를 무시하고 빙결/둔화 적을 1.45배 절단합니다.' },
+    wo_chien:    { title:'재앙의목간 약화오라',desc:'아군 공속+22% · 기절치유와 함께 범위 내 적 감속(-35%) 및 방깎(+12~15%)을 겁니다.' },
+    decidueye:   { title:'그림자꿰매기 속박',  desc:'공중·고스트 1.45배 저격 및 명중 적을 1.8초간 70% 속박합니다.' },
+    chandelure:  { title:'화상 연쇄 폭파',     desc:'화상 적 타격 시 1.4배 폭파하며 주변 48px 적에게 화상을 전이합니다.' },
+    gliscor:     { title:'추락 지진 · 맹독',   desc:'공중 적을 3.5초간 지상으로 추락+경직시키고 맹독으로 최대 HP 비례 도트를 입힙니다.' },
+    keldeo:      { title:'방어관통 신비의칼',  desc:'1x1 소형으로 적 철벽·실드 피해감소를 완전 무시하는 직선 관통 빔을 쏩니다.' },
+    reshiram:    { title:'터보블레이즈 · 화염띠',desc:'철벽·실드 감쇄를 무시하며 푸른불꽃 경로에 3.5초 화염 지대를 남깁니다.' },
+    yveltal:     { title:'데스윙 처형 · 생명흡수',desc:'HP 30%(특성 40%) 이하 적 1.45배 처형 + 웨이브당 1회 처치 시 기지 HP +1 회복!' }
+  };
+
+  // ============================================================
+  // 5. 세이브 마이그레이션 & 덱 제외 시 지닌물건 자동 해제
+  // ============================================================
+  function migrateV283(){
+    if (!save || !save.owned) return;
+    let changed = false;
+    Object.entries(DUP_MERGE).forEach(([oldK, { to, refundG }]) => {
+      if (save.owned[oldK]) {
+        changed = true;
+        const o = save.owned[oldK];
+        if (!save.owned[to]) save.owned[to] = { lv:o.lv || 1, cnt:o.cnt || 0 };
+        else {
+          save.owned[to].lv = Math.max(save.owned[to].lv || 1, o.lv || 1);
+          save.owned[to].cnt = (save.owned[to].cnt || 0) + (o.cnt || 0) + 1;
+        }
+        if (save.equip?.[oldK]) {
+          save.inv = save.inv || {};
+          save.inv[save.equip[oldK]] = (save.inv[save.equip[oldK]] || 0) + 1;
+          delete save.equip[oldK];
+        }
+        delete save.owned[oldK];
+        save.gold = (save.gold || 0) + refundG;
+        save.deck = [...new Set((save.deck || []).map(k => k === oldK ? to : k))].filter(k => TOWERS[k] && save.owned[k]);
+      }
+    });
+    if (changed) persist();
+  }
+
+  function autoUnequipOutOfDeck(prevDeck){
+    if (!save || !save.equip) return;
+    const cur = new Set(save.deck || []);
+    const freed = [];
+    (prevDeck || []).forEach(k => {
+      if (!cur.has(k) && save.equip[k]) {
+        const ik = save.equip[k];
+        save.inv = save.inv || {};
+        save.inv[ik] = (save.inv[ik] || 0) + 1;
+        delete save.equip[k];
+        freed.push(`${TOWERS[k]?.name || k}(${window.TD_ITEMS?.[ik]?.name || ik})`);
+      }
+    });
+    if (freed.length) {
+      persist();
+      showToast(`파티 제외로 도구 자동 해제: ${freed.join(', ')}`);
+    }
+  }
+
+  // 실제 덱 교체가 일어나는 onDeckSlotClick & 프리셋 불러오기 후킹
+  const _origDeckClick = window.onDeckSlotClick;
+  window.onDeckSlotClick = function(slotIdx){
+    const before = [...(save.deck || [])];
+    _origDeckClick(slotIdx);
+    autoUnequipOutOfDeck(before);
+  };
+  if (typeof window.v25LoadPreset === 'function') {
+    const _origLoadPreset = window.v25LoadPreset;
+    window.v25LoadPreset = function(i){
+      const before = [...(save.deck || [])];
+      _origLoadPreset(i);
+      autoUnequipOutOfDeck(before);
+    };
+  }
+
+  const _v282Load = window.loadSave;
+  window.loadSave = function(){ _v282Load(); migrateV283(); };
+
+  // ============================================================
+  // 6. v2.8.2 & 신규 6종 + 타부자고 실전 기믹 전투 엔진 연결
+  // ============================================================
+  const _v24Imm = window.isStunImmune;
+  window.isStunImmune = function(t){
+    if (t && t.key === 'gholdengo') return true; // 타부자고 황금몸 상시 면역
+    return _v24Imm ? _v24Imm(t) : false;
+  };
+
+  const _v28Buffs = window.getTowerBuffs;
+  window.getTowerBuffs = function(t){
+    const b = _v28Buffs(t);
+    if (!t || !G) return b;
+    const trOn = window.hasTrait && hasTrait(t.key);
+    if (t.key === 'kingambit') b.dmgB += Math.min(0.45, ((G.wave || 1) - 1) * 0.03);
+    if (t.key === 'basculegion' && trOn) b.dmgB += Math.min(0.35, (G._v283WaveKills || 0) * 0.015);
+    if (t.key === 'yveltal' || (G.placed.some(a => a.key === 'yveltal' && window.hasTrait && hasTrait('yveltal') && Math.hypot(a.x-t.x, a.y-t.y) <= 130))) {
+      if ((t.def.types || []).some(tp => tp === '악' || tp === '고스트') && t.key !== 'yveltal') b.dmgB += 0.20;
+    }
+    return b;
+  };
+
+  const _v28Rng = window.getTowerRangeMult;
+  window.getTowerRangeMult = function(t){
+    let m = _v28Rng(t);
+    if (t?.key === 'decidueye' && window.hasTrait && hasTrait('decidueye')) m *= 1.12;
+    return m;
+  };
+
+  const _v28Fire = window.fireTowerAttack;
+  window.fireTowerAttack = function(t, atk, tgt, statM, rng){
+    const key = t?.key, dmg = Math.round(atk.dmg * statM), ang = Math.atan2(tgt.y - t.y, tgt.x - t.x);
+    const trOn = key && window.hasTrait && hasTrait(key);
+
+    // 사마자르: 석부 2연타
+    if (key === 'kleavor' && atk.name === '석부') {
+      _v28Fire(t, atk, tgt, statM * 0.62, rng);
+      if (G.v24Delays && G.v24Delays.length < 36) {
+        G.v24Delays.push({ t:0.12, fn:() => { if (!tgt.dead) hitEnemy(tgt, Math.round(dmg * 0.62), atk, t); } });
+      }
+      return;
+    }
+    // 다투곰: 진흙 늪 장판
+    if (key === 'ursaluna' && atk.name === '진흙지진' && G.v24Zones && G.v24Zones.length < 18) {
+      G.v24Zones.push({ kind:'mud', src:t, atk, x:tgt.x, y:tgt.y, r:44, life:3.0, max:3.0, tick:0, dps:Math.round(dmg*0.20), col:'#a16207' });
+    }
+    // 레시라무: 푸른불꽃 경로 화염 띠
+    if (key === 'reshiram' && atk.name === '푸른불꽃' && G.v24Zones && G.v24Zones.length < 18) {
+      const ex = t.x + Math.cos(ang) * rng, ey = t.y + Math.sin(ang) * rng;
+      const mult = trOn ? 0.36 : 0.26;
+      G.v24Zones.push({ kind:'lava_line', src:t, atk:Object.assign({}, atk, { burn:1 }), x1:t.x, y1:t.y, x2:ex, y2:ey, life:3.5, max:3.5, tick:0, dps:Math.round(dmg*mult), col:'#38bdf8' });
+    }
+    _v28Fire(t, atk, tgt, statM, rng);
+  };
+
+  const _v28Hit = window.hitEnemy;
+  window.hitEnemy = function(e, baseDmg, atk, srcTower=null){
+    if (!e || e.dead) return;
+    let dmg = baseDmg;
+    const key = srcTower?.key, trOn = key && window.hasTrait && hasTrait(key);
+
+    if (key === 'gholdengo' && atk?.name === '골드러시' && G) G.cash += 2;
+    if (key === 'kleavor' && (e.shield > 0 || e.def?.role === 'taunt')) dmg *= (trOn ? 1.55 : 1.35);
+    if (key === 'ursaluna' && trOn && e.slowT > 0) dmg *= 1.30;
+    if (key === 'basculegion' && (e.traits?.includes('고스트') || e.traits?.includes('수중'))) dmg *= 1.35;
+    if (key === 'sneasler') {
+      e.vulnT = Math.max(e.vulnT || 0, 3.0); e.vulnAmt = Math.max(e.vulnAmt || 0, 0.16);
+      if (trOn && Math.random() < 0.22) dmg *= 1.50;
+    }
+    if (key === 'overqwil') {
+      e.slowT = Math.max(e.slowT || 0, 2.4); e.slowAmt = Math.max(e.slowAmt || 0, 0.25);
+      e.burnT = Math.max(e.burnT || 0, 3.0); e.burnDmg = Math.max(e.burnDmg || 0, Math.round(dmg * 0.22));
+    }
+    if (key === 'chi_yu' && e.burnT > 0) dmg *= (trOn ? 1.30 : 1.18);
+    if (key === 'chien_pao') {
+      if (e.ironDefT > 0) dmg /= 0.62;
+      if (e.shield > 0 && e.key === 'boss_eternamax') dmg /= 0.85;
+      if (e.slowT > 0 || e.eStunT > 0) dmg *= (trOn ? 1.45 : 1.30);
+    }
+    if (key === 'decidueye') {
+      if (e.traits?.includes('공중') || e.traits?.includes('고스트')) dmg *= 1.45;
+      if (trOn && e.slowT > 0) dmg *= 1.30;
+    }
+    if (key === 'chandelure' && e.burnT > 0 && !atk?._noChanPop) {
+      dmg *= (trOn ? 1.55 : 1.40);
+      const rr = trOn ? 62 : 48;
+      G.enemies.forEach(o => {
+        if (!o.dead && o !== e && Math.hypot(o.x-e.x, o.y-e.y) <= rr) {
+          o.burnT = Math.max(o.burnT || 0, 3.0);
+          o.burnDmg = Math.max(o.burnDmg || 0, Math.round(dmg * 0.24));
+        }
+      });
+    }
+    if (key === 'gliscor') {
+      if (atk?.name === '땅고르기' && e.traits?.includes('공중')) e.groundedT = Math.max(e.groundedT || 0, 3.5);
+      if (atk?.name === '맹독송곳니') {
+        e.burnT = Math.max(e.burnT || 0, 3.5);
+        e.burnDmg = Math.max(e.burnDmg || 0, Math.round(e.maxHp * (trOn ? 0.022 : 0.012)));
+      }
+    }
+    if (key === 'keldeo') {
+      if (e.ironDefT > 0) dmg /= 0.62;
+      if (e.shield > 0 && e.key === 'boss_eternamax') dmg /= 0.85;
+      if (trOn && e.isBoss && atk?.name === '신비의칼') dmg *= 1.35;
+    }
+    if (key === 'reshiram') {
+      if (e.ironDefT > 0) dmg /= 0.62;
+      if (e.shield > 0 && e.key === 'boss_eternamax') dmg /= 0.85;
+      if (trOn && e.isBoss && (G?.env?.weather === 'sun' || G?.env?.weather === 'har_sun')) dmg *= 1.30;
+    }
+    if (key === 'yveltal') {
+      const th = trOn ? 0.40 : 0.30;
+      if (e.hp <= e.maxHp * th) dmg *= 1.45;
+    }
+
+    const wasAlive = !e.dead;
+    _v28Hit(e, Math.round(dmg), atk, srcTower);
+
+    if (wasAlive && e.dead && G) {
+      G._v283WaveKills = (G._v283WaveKills || 0) + 1;
+      if (key === 'electrode_h' && trOn && !atk?._noElecPop) {
+        G.vfx.push({ kind:'full', type:'전기', x:e.x, y:e.y, r:46, life:0.32, max:0.32, seed:Math.random()*6 });
+        G.enemies.forEach(o => { if (!o.dead && Math.hypot(o.x-e.x, o.y-e.y) <= 46) hitEnemy(o, Math.round(baseDmg*0.55), { type:'전기', hit:HGAW, melee:false, _noElecPop:true }, srcTower); });
+      }
+      if (key === 'keldeo' && trOn && srcTower) { srcTower.v24SpdT = 2.0; srcTower.v24SpdAmt = 0.25; }
+      if (key === 'yveltal' && srcTower && srcTower._yvHealW !== G.wave && G.hp < G.maxHp) {
+        srcTower._yvHealW = G.wave;
+        G.hp = Math.min(G.maxHp, G.hp + 1);
+        G.floats.push({ x:srcTower.x, y:srcTower.y-18, txt:'HP +1 흡수!', col:'#f43f5e', life:0.9 });
+      }
+    }
+  };
+
+  const _v282Update = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+    if (G._v283LastW !== G.wave) { G._v283LastW = G.wave; G._v283WaveKills = 0; }
+    G.placed.forEach(t => {
+      if (t.stunT > 0) {
+        if (t.key === 'ursaluna' && window.hasTrait && hasTrait('ursaluna')) { t.v24AtkT = 5.0; t.v24AtkAmt = 0.35; }
+        if (t.key === 'gliscor' && window.hasTrait && hasTrait('gliscor')) t.stunT = Math.max(0, t.stunT - dt * 0.50);
+        return;
+      }
+      if (t.key === 'chi_yu') {
+        const amt = (window.hasTrait && hasTrait('chi_yu')) ? 0.18 : 0.15;
+        G.enemies.forEach(e => { if (!e.dead && Math.hypot(e.x-t.x, e.y-t.y) <= 140) { e.vulnT = Math.max(e.vulnT||0, 0.4); e.vulnAmt = Math.max(e.vulnAmt||0, amt); } });
+      }
+      if (t.key === 'wo_chien') {
+        const trOn = window.hasTrait && hasTrait('wo_chien');
+        G.enemies.forEach(e => {
+          if (e.dead || Math.hypot(e.x-t.x, e.y-t.y) > 140) return;
+          e.vulnT = Math.max(e.vulnT||0, 0.4); e.vulnAmt = Math.max(e.vulnAmt||0, trOn ? 0.15 : 0.12);
+          if (trOn && e.isBoss && e.abCd > 0) e.abCd += dt * 0.25;
+        });
+      }
+    });
+    _v282Update(dt);
+  };
+
+  // 상세창 · 전투 인스펙터에 NEW_MECHS(개성 설명) 표시 추가
+  const _v282Insp = window.renderTowerInspector;
+  window.renderTowerInspector = function(t){
+    let html = _v282Insp(t);
+    if (!t || !html) return html;
+    const m = NEW_MECHS[t.key];
+    if (m && !html.includes(m.title)) {
+      const box = `<div class="v24-box"><div><span class="v24-tag">특수 공격</span><strong style="color:#7dd3fc;">${m.title}</strong></div><div>${m.desc}</div></div>`;
+      html = html.replace(/(<div class="v27-eqbar")/, box + '$1');
+    }
+    return html;
+  };
+  const _v28Detail = window.openTowerDetail;
+  window.openTowerDetail = function(k){
+    _v28Detail(k);
+    const m = NEW_MECHS[k], mb = document.querySelector('#modalOv .modal-body');
+    if (m && mb && !mb.innerHTML.includes(m.title)) {
+      const d = document.createElement('div');
+      d.className = 'v24-box';
+      d.innerHTML = `<div><span class="v24-tag">특수 공격</span><strong style="color:#7dd3fc;">${m.title}</strong></div><div>${m.desc}</div>`;
+      mb.insertBefore(d, mb.children[1] || null);
+    }
+  };
+
+  // 4/8방향 PMDCollab 스프라이트 자동 확인 (신규 6종 + 붐볼 히스이)
+  const PMD_CHECK = { decidueye:'0724', chandelure:'0609', gliscor:'0472', keldeo:'0647', reshiram:'0643', yveltal:'0717' };
+  fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(tr => {
+      if (!tr) return;
+      Object.entries(PMD_CHECK).forEach(([k, dex]) => {
+        if (TOWERS[k] && tr[dex]?.sprite_credit?.primary) TOWERS[k].pmd = dex;
+      });
+    }).catch(() => {});
+
+  // 패치노트 등록
+  const V283_NOTE = {
+    ver: 'v2.8.3',
+    title: '역할/구간 복구 · 덱 제외 도구 자동해제 · 타부자고 리메이크 · 신규 6종',
+    items: [
+      '<strong>역할/구간 표시 복구:</strong> 모든 포켓몬의 원래 역할(cat)·구간(stage)·도감번호를 복구하고 쩌리쩌리→위유이, 찌리리공→붐볼(히스이)로 교정했습니다.',
+      '<strong>덱 제외 시 도구 자동 해제:</strong> 파티에서 포켓몬을 교체해 빼면 장착 중인 도구가 자동으로 가방에 보관됩니다.',
+      '<strong>타부자고 리메이크 & 중복 정리:</strong> 중복 타부자고(로밍)·테라파고스(스텔라)를 제거하고, 본체 타부자고를 황금몸(면역)+골드러시 채굴 농장으로 리메이크했습니다.',
+      '<strong>최근 추가 타워 개성·표기 보강:</strong> 우렁찬꼬리·총지엔 공속 버프, 장벽 명칭, 무한다이맥스 도트 및 v2.8.2 타워 10종 실전 기믹·특성을 완비했습니다.',
+      '<strong>신규 6종 추가 (중복 0):</strong> 모크나이퍼·샹델라·글라이온(SR) · 케르디오(SSR) · 레시라무·이벨타르(UR)가 추가되었습니다.'
+    ]
+  };
+  if (Array.isArray(window.TD_PATCH_NOTES)) window.TD_PATCH_NOTES.unshift(V283_NOTE);
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  loadSave();
+  renderLobby();
+  if (save.seenPatch !== PATCH_VER) setTimeout(() => openPatchNotesModal(true), 450);
+})();
+</script>
 </body>
 </html>
 
