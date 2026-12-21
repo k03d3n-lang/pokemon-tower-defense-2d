@@ -11691,6 +11691,697 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   }
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.7 PATCH (NERF + NO-EMOJI + GOLD + COMPACT UI + ALL DOT VFX) ==================== -->
+<style>
+  /* 1. 도구 UI 대폭 슬림화 (2열 컴팩트 카드 · 1줄 장착바) */
+  .v25-subtabs { gap: 3px !important; }
+  .v25-stab { padding: 3px 3px !important; font-size: 9px !important; border-width: 1.5px !important; }
+  .v27-shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .v27-icard {
+    background: #090e1d; border: 1.5px solid #2b3a63; padding: 4px 5px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 3px; font-size: 8.5px;
+  }
+  .v27-icard.excl { border-color: #facc15; background: #1c1630; }
+  .v27-icard-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .v27-icard-top img { width: 16px !important; height: 16px !important; flex-shrink: 0; image-rendering: pixelated; }
+  .v27-iname {
+    font-size: 9px; font-weight: bold; color: #f8fafc;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .v27-idesc {
+    font-size: 7.5px; color: #94a3b8; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .v27-icard-bot { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-top: 1px; }
+  .v27-eqbar {
+    background: #090e1d; border: 1.5px solid #2b3a63; padding: 3px 5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 8.5px;
+  }
+  .v27-eqbar img { width: 14px !important; height: 14px !important; image-rendering: pixelated; }
+  .v27-aw-mini {
+    background: #16102b; border: 1.5px solid #f472b6; padding: 3px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 8.5px; color: #fbcfe8;
+  }
+  .v26-bchip { display: inline-flex !important; align-items: center; gap: 2px; padding: 2px 5px !important; }
+  .v26-bchip img { width: 11px; height: 11px; image-rendering: pixelated; }
+</style>
+<script>
+(function(){
+  if (window._tdV27Loaded) return;
+  window._tdV27Loaded = true;
+
+  // ============================================================
+  // 0. 패치노트 v2.7 등록 & 픽셀 UI 아이콘 생성 (이모지 완전 대체)
+  // ============================================================
+  const PATCH_VER = 'v2.7';
+  const V27_NOTE = {
+    ver: 'v2.7',
+    title: '전 이펙트 도트 통일 · 펄기아 밸런스 · 코인/UI 개선',
+    items: [
+      '<strong>펄기아 블랙홀 밸런스 조정:</strong> 4.8초 내부 쿨타임 · 타워당 최대 1개 · 지속 1.5초(반경 36px) · 흡인력 및 지속 피해를 하향했습니다.',
+      '<strong>이모지 버튼 제거:</strong> ⏸·▶·⚙ 같은 시스템 이모지를 전부 16비트 픽셀 아이콘으로 교체했습니다.',
+      '<strong>코인 수급 완화 & 도구 할인:</strong> 판 종료 로비 골드 +55%, 전투 시작 +120G · 처치 골드 +20% · 웨이브 보너스 추가, 도구 상점 가격 약 35% 인하.',
+      '<strong>도구 UI 슬림화:</strong> 도구 상점/가방과 장착 창을 컴팩트 2열 카드로 축소하고, 파티 상세 도구 바를 1줄로 정리했습니다.',
+      '<strong>전체 공격 이펙트 도트화:</strong> 기본 투사체·빔·부채꼴·연쇄·참격·광역 폭발·파티클까지 모두 180×180 16비트 도트 스타일로 통일했습니다.'
+    ]
+  };
+  if (Array.isArray(window.TD_PATCH_NOTES)) window.TD_PATCH_NOTES.unshift(V27_NOTE);
+  else window.TD_PATCH_NOTES = [V27_NOTE];
+
+  function mkPx(rows, pal){
+    const h = rows.length, w = rows[0].length;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      const r = rows[y];
+      for (let x = 0; x < w; x++) {
+        const col = pal[r[x]];
+        if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+      }
+    }
+    return cv;
+  }
+
+  PX.pause = mkPx([
+    '............','.oooo..oooo.','.oWBo..oWBo.','.oWBo..oWBo.',
+    '.oWBo..oWBo.','.oWBo..oWBo.','.oWBo..oWBo.','.oWBo..oWBo.',
+    '.oWBo..oWBo.','.oBBo..oBBo.','.oooo..oooo.','............'
+  ], { o:'#060913', W:'#f8fafc', B:'#93c5fd' }).toDataURL();
+
+  PX.play = mkPx([
+    '............','..oo........','..oWo.......','..oWWo......',
+    '..oWYYo.....','..oWYYYo....','..oWYYYo....','..oWYYo.....',
+    '..oWWo......','..oWo.......','..oo........','............'
+  ], { o:'#060913', W:'#fef9c3', Y:'#facc15' }).toDataURL();
+
+  PX.gear = mkPx([
+    '....oooo....','....oLLo....','.oo.oMModoo.','.oLooMMooLo.',
+    'ooMMooooMMoo','oLMMo..oMMLo','oLMMo..oMMLo','ooMMooooMMoo',
+    '.oMooMMooMo.','.oo.oMMo.oo.','....oMMo....','....oooo....'
+  ], { o:'#060913', L:'#e2e8f0', M:'#94a3b8', d:'#475569' }).toDataURL();
+
+  // ============================================================
+  // 1. 도구 가격 ~35% 인하 & 코인(로비 골드 · 전투 골드) 수급 완화
+  // ============================================================
+  if (window.TD_ITEMS) {
+    Object.values(TD_ITEMS).forEach(it => {
+      if (it && typeof it.price === 'number' && !it._v27Disc) {
+        it._v27Disc = true;
+        it.price = Math.max(500, Math.round((it.price * 0.65) / 50) * 50);
+      }
+    });
+  }
+
+  const _v24Finish = window.finishGame;
+  window.finishGame = function(won){
+    const beforeG = save ? (save.gold || 0) : 0;
+    _v24Finish(won);
+    const gained = (save?.gold || 0) - beforeG;
+    if (gained > 0) {
+      const bonus = Math.round(gained * 0.55);
+      save.gold += bonus;
+      persist();
+      showToast(`코인 수급 보너스 +${bonus.toLocaleString()}G 추가!`);
+    }
+  };
+
+  function applyNoEmojiBattleBtns(){
+    const pBtn = document.getElementById('v26PauseBtn');
+    if (pBtn) {
+      const paused = !!(G && G.paused);
+      pBtn.innerHTML = `<img src="${paused ? PX.play : PX.pause}" alt=""><span>${paused ? '재개' : '정지'}</span>`;
+      pBtn.classList.toggle('pause', paused);
+      pBtn.onclick = () => {
+        v25TogglePause();
+        applyNoEmojiBattleBtns();
+      };
+    }
+    const qBtn = document.getElementById('v26QMenuBtn');
+    if (qBtn) {
+      qBtn.innerHTML = `<img src="${PX.gear}" alt=""><span>편의</span>`;
+    }
+  }
+
+  const _v26Start = window.startGame;
+  window.startGame = function(isTut=false){
+    _v26Start(isTut);
+    if (G) {
+      G.cash += 120;
+      G._v27PaidW = 0;
+    }
+    applyNoEmojiBattleBtns();
+  };
+
+  window.openBattleQuickPanel = function(){
+    SFX.click();
+    const o = save.opts || {};
+    const vLbl = { full:'전체(도트)', simple:'간소화', off:'끄기' }[o.vfxMode || 'full'];
+    openModal('전투 편의 설정', `
+      <div class="v26-opt-grid">
+        <div class="v26-tcard ${o.vfxMode==='off'?'off':(o.vfxMode==='simple'?'warn':'on')}" onclick="v26BattleOpt('vfx')">
+          <span>공격 이펙트</span><span class="v26-tval">${vLbl}</span>
+        </div>
+        <div class="v26-tcard ${G?.showAllRanges?'on':''}" onclick="v25ToggleAllRange();openBattleQuickPanel();">
+          <span>전체 사거리</span><span class="v26-tval">${G?.showAllRanges?'표시 중':'꺼짐'}</span>
+        </div>
+        <div class="v26-tcard ${o.dblPlace?'on':''}" onclick="v26BattleOpt('dblPlace')">
+          <span>더블클릭 배치</span><span class="v26-tval">${o.dblPlace?'ON':'OFF'}</span>
+        </div>
+        <div class="v26-tcard ${o.miniDps?'on':''}" onclick="v26BattleOpt('miniDps')">
+          <span>실시간 딜표</span><span class="v26-tval">${o.miniDps?'표시':'숨김'}</span>
+        </div>
+        <div class="v26-tcard ${o.hideFloats?'':'on'}" onclick="v26BattleOpt('hideFloats')">
+          <span>전투 텍스트</span><span class="v26-tval">${o.hideFloats?'숨김':'표시'}</span>
+        </div>
+        <div class="v26-tcard" style="border-color:#facc15;" onclick="closeModal();v25UpgradeFarms();">
+          <span>농장 일괄강화</span><span class="v26-tval" style="color:#facc15;">실행</span>
+        </div>
+      </div>`);
+  };
+
+  // ============================================================
+  // 2. 펄기아 블랙홀 밸런스 너프 & 전투 처치 골드 +20%
+  // ============================================================
+  const _v26Hit = window.hitEnemy;
+  window.hitEnemy = function(e, baseDmg, atk, srcTower=null){
+    const wasAlive = !!(e && !e.dead);
+    _v26Hit(e, baseDmg, atk, srcTower);
+    if (wasAlive && e && e.dead && G && !G.ended) {
+      const extra = Math.max(1, Math.round((e.gold || 5) * 0.20));
+      G.cash += extra;
+    }
+  };
+
+  const _v26Fire = window.fireTowerAttack;
+  window.fireTowerAttack = function(t, atk, tgt, statM, rng){
+    if (t && t.key === 'palkia' && atk && atk.name === '공간절단') {
+      const dmg = Math.round(atk.dmg * statM);
+      G.vfx.push({ kind:'line', type:'드래곤', x1:t.x, y1:t.y, x2:tgt.x, y2:tgt.y, life:0.26, max:0.26 });
+      hitEnemy(tgt, Math.round(dmg * 0.50), atk, t);
+      const hasOwn = (G.v24Zones || []).some(z => z.kind === 'blackhole' && z.src === t);
+      if ((t._bhCd || 0) <= 0 && !hasOwn && (G.v24Zones || []).length < 18) {
+        t._bhCd = 4.8;
+        G.v24Zones.push({
+          kind:'blackhole', _v27Bal:true, src:t, atk,
+          x:tgt.x, y:tgt.y, r:36, life:1.55, max:1.55,
+          tick:0.28, dps:Math.round(dmg * 0.16), col:'#a855f7'
+        });
+      }
+      return;
+    }
+    _v26Fire(t, atk, tgt, statM, rng);
+  };
+
+  const _v26Update = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+
+    G.placed.forEach(t => { if (t._bhCd > 0) t._bhCd -= dt; });
+
+    let bhs = [];
+    if (G.v24Zones && G.v24Zones.length) {
+      bhs = G.v24Zones.filter(z => z.kind === 'blackhole');
+      if (bhs.length) G.v24Zones = G.v24Zones.filter(z => z.kind !== 'blackhole');
+    }
+
+    _v26Update(dt);
+
+    if (bhs.length) {
+      const aliveBhs = [];
+      for (const z of bhs) {
+        z.r = Math.min(z.r, 36);
+        z.life -= dt; z.tick -= dt;
+        if (z.life <= 0) continue;
+        let inside = 0;
+        G.enemies.forEach(e => {
+          if (e.dead) return;
+          const dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy);
+          if (d <= z.r) {
+            inside++;
+            if (d > 10) {
+              const pull = (e.isBoss ? 3.5 : 14) * dt;
+              e.x += (dx / d) * pull; e.y += (dy / d) * pull;
+            }
+          }
+        });
+        if (z.tick <= 0) {
+          z.tick = 0.40;
+          const riftM = (inside >= 3 && window.hasTrait && hasTrait('palkia')) ? 1.18 : 1.0;
+          const tDmg = Math.round(z.dps * 0.40 * riftM);
+          G.enemies.forEach(e => {
+            if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) <= z.r) {
+              hitEnemy(e, tDmg, z.atk, z.src);
+            }
+          });
+        }
+        aliveBhs.push(z);
+      }
+      if (!G.v24Zones) G.v24Zones = [];
+      aliveBhs.forEach(z => G.v24Zones.push(z));
+    }
+
+    if ((G._paidWave || 0) > (G._v27PaidW || 0)) {
+      G._v27PaidW = G._paidWave;
+      const wb = 25 + G._paidWave * 6;
+      G.cash += wb;
+    }
+  };
+
+  function fixPalkiaDesc(str){
+    return str.replace(/공간절단 착탄 지점에[^<]+/, '4.8초마다 1.5초간 소형 블랙홀(반경 36px, 최대 1개)을 생성해 적을 살짝 모아 약한 지속 피해를 줍니다.');
+  }
+
+  // ============================================================
+  // 3. 도구 UI 컴팩트화 (도구 상점/가방 2열 카드 · 1줄 장착바 · 2열 장착 팝업)
+  // ============================================================
+  window.openTDEquipPicker = function(tKey){
+    SFX.click();
+    const t = TOWERS[tKey]; if (!t) return;
+    const isMatch = ik => { const it = TD_ITEMS[ik]; return !!(it && it.cat === 'stone' && it.for && it.for.includes(tKey)); };
+    const list = Object.entries(save.inv || {}).filter(([k, q]) => {
+      const it = TD_ITEMS[k];
+      if (q <= 0 || !it) return false;
+      if (it.cat === 'stone' && !(it.for && it.for.includes(tKey))) return false;
+      return true;
+    }).sort((a, b) => (isMatch(b[0]) ? 1 : 0) - (isMatch(a[0]) ? 1 : 0));
+
+    openModal(`${t.name} 도구 장착`, list.length ? `<div class="v27-shop-grid">${list.map(([k, q]) => {
+      const it = TD_ITEMS[k], match = isMatch(k);
+      return `<div class="v27-icard ${match?'excl':''}" style="cursor:pointer;" onclick="equipTDItem('${tKey}','${k}')">
+        <div class="v27-icard-top">${tdItemIco(k,'ico')}<span class="v27-iname">${match?'[전용] ':''}${it.name}</span></div>
+        <div class="v27-idesc">${it.desc}</div>
+        <div class="v27-icard-bot"><span style="color:#4ade80;">보유 x${q}</span><span style="color:#facc15;">터치 장착</span></div>
+      </div>`;
+    }).join('')}</div>` : '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:10px;">장착할 도구가 없습니다. [도구 상점]에서 구매하세요.</div>');
+  };
+
+  window.openTargetForTDItem = function(ik){
+    SFX.click();
+    const it = TD_ITEMS[ik]; if (!it) return;
+    const cands = it.cat === 'stone'
+      ? (it.for || []).filter(k => save.owned[k] && TOWERS[k])
+      : save.deck.filter(k => TOWERS[k]);
+    openModal(`${it.name} 장착`, cands.length ? `<div class="v27-shop-grid">${cands.map(k => `
+      <div class="v27-icard" style="cursor:pointer;" onclick="equipTDItem('${k}','${ik}')">
+        <div class="v27-icard-top">
+          <img src="${apiUrl(TOWERS[k].apiId, isShiny(k))}" style="width:20px!important;height:20px!important;">
+          <span class="v27-iname">${TOWERS[k].name}</span>
+        </div>
+        <div style="font-size:7.5px;color:#facc15;">현재: ${save.equip?.[k] ? TD_ITEMS[save.equip[k]]?.name : '없음'}</div>
+      </div>`).join('')}</div>` : '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:10px;">장착 가능한 보유 포켓몬이 없습니다.</div>');
+  };
+
+  const _v26Insp = window.renderTowerInspector;
+  window.renderTowerInspector = function(t){
+    let html = _v26Insp(t);
+    if (!t || !html) return html;
+    html = fixPalkiaDesc(html);
+
+    const ik = save.equip && save.equip[t.key], it = ik ? TD_ITEMS[ik] : null;
+    const slimEq = `<div class="v27-eqbar" title="${it ? it.desc : ''}">
+      <span style="display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;">
+        ${ik ? tdItemIco(ik,'ico') : ''}
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">도구: <strong style="color:#facc15;">${it ? it.name : '없음'}</strong></span>
+      </span>
+      <div style="display:flex;gap:3px;flex-shrink:0;">
+        <button class="px-btn blue" style="padding:1px 6px;font-size:8.5px;" onclick="openTDEquipPicker('${t.key}')">장착</button>
+        ${ik ? `<button class="px-btn red" style="padding:1px 5px;font-size:8.5px;" onclick="unequipTDItem('${t.key}')">해제</button>` : ''}
+      </div>
+    </div>`;
+
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    tmp.querySelectorAll('.px-sub').forEach(el => {
+      if (el.innerHTML.includes('openTDEquipPicker')) {
+        const rep = document.createElement('div'); rep.innerHTML = slimEq;
+        el.replaceWith(rep.firstElementChild);
+      }
+    });
+    const awBox = tmp.querySelector('.v26-aw-card');
+    const awInfo = window.AWAKEN_INFO && AWAKEN_INFO[t.key];
+    if (awBox && awInfo) {
+      const names = awInfo.forms.map(f => f.spec?.name).filter(Boolean).join('/');
+      const mini = document.createElement('div');
+      mini.className = 'v27-aw-mini';
+      mini.innerHTML = `<span><strong>5강 ${awInfo.badge}:</strong> ${names}</span><button class="px-btn mega" style="padding:1px 5px;font-size:8px;" onclick="openTowerDetail('${t.key}')">미리보기</button>`;
+      awBox.replaceWith(mini);
+    }
+    return tmp.innerHTML;
+  };
+
+  const _v26Detail = window.openTowerDetail;
+  window.openTowerDetail = function(k){
+    _v26Detail(k);
+    const mb = document.querySelector('#modalOv .modal-body');
+    if (mb && k === 'palkia') mb.innerHTML = fixPalkiaDesc(mb.innerHTML);
+  };
+
+  const _v26BInsp = window.renderInspector;
+  window.renderInspector = function(){
+    _v26BInsp();
+    const bar = document.getElementById('inspBar');
+    if (bar && G?.selPlaced?.key === 'palkia') bar.innerHTML = fixPalkiaDesc(bar.innerHTML);
+  };
+
+  const _v26Lobby = window.renderLobby;
+  window.renderLobby = function(){
+    _v26Lobby();
+    if (curTab !== 'shop') return;
+    const hub = document.getElementById('hubBody');
+    if (!hub) return;
+    const panel = hub.querySelector('.px-panel');
+    if (!panel || !panel.querySelector('button[onclick^="buyTDItem"], button[onclick^="openTargetForTDItem"]')) return;
+
+    const isShop = !!panel.querySelector('button[onclick^="buyTDItem"]');
+    const rows = [...panel.querySelectorAll('.px-sub')];
+    const grid = document.createElement('div');
+    grid.className = 'v27-shop-grid';
+    rows.forEach(r => {
+      const btn = r.querySelector('button');
+      const m = (btn?.getAttribute('onclick') || '').match(/'([^']+)'/);
+      const k = m ? m[1] : null;
+      const it = k && TD_ITEMS[k];
+      if (!it) return;
+      const own = save.inv?.[k] || 0;
+      const card = document.createElement('div');
+      card.className = 'v27-icard' + (it.cat === 'stone' ? ' excl' : '');
+      card.innerHTML = `
+        <div class="v27-icard-top">${tdItemIco(k,'ico')}<span class="v27-iname">${it.name}</span></div>
+        <div class="v27-idesc">${it.desc}</div>
+        <div class="v27-icard-bot">
+          <span style="color:#4ade80;">${isShop ? '보유 ' + own : 'x' + own}</span>
+          ${isShop
+            ? `<button class="px-btn gold" style="padding:2px 5px;font-size:8.5px;" ${save.gold < it.price ? 'disabled' : ''} onclick="buyTDItem('${k}')">${it.price.toLocaleString()}G</button>`
+            : `<button class="px-btn green" style="padding:2px 6px;font-size:8.5px;" onclick="openTargetForTDItem('${k}')">장착</button>`}
+        </div>`;
+      grid.appendChild(card);
+    });
+    panel.style.padding = '5px';
+    panel.innerHTML = '';
+    panel.appendChild(grid);
+  };
+
+  // ============================================================
+  // 4. 전 공격 이펙트 16비트 도트풍 전면 교체 (180x180 2배 픽셀 엔진)
+  // ============================================================
+  const SP = {
+    fire: [
+      mkPx(['...oo.....','..orYo....','.orYYro...','orYWWYro..','orYWWYro..','.orYYro...','..orro....','...oo.....'], {o:'#450a0a',r:'#ef4444',Y:'#facc15',W:'#ffffff'}),
+      mkPx(['....oo....','..orYo....','.orYYro...','orYWWYro..','orYWWYro..','.orYYro...','..orYo....','...oo.....'], {o:'#450a0a',r:'#f97316',Y:'#fde047',W:'#ffffff'})
+    ],
+    water: [
+      mkPx(['...oo.....','..oLLo....','.oLWWLo...','oLMLLMMo..','oLMMMMMo..','.oMMMMo...','..oooo....','..........'], {o:'#082f49',M:'#0284c7',L:'#38bdf8',W:'#f0f9ff'}),
+      mkPx(['..oo......','.oLLo.....','oLWWLo....','oLMMMMo...','oMMMMMo...','.oLMMo....','..oooo....','..........'], {o:'#082f49',M:'#0284c7',L:'#7dd3fc',W:'#ffffff'})
+    ],
+    elec: [
+      mkPx(['....oo....','...oYYo...','..oYWWo...','.oYWWYo...','oYWWYYYo..','..ooYYo...','...oYo....','....o.....'], {o:'#713f12',Y:'#facc15',W:'#ffffff'}),
+      mkPx(['...oo.....','..oYYo....','.oYWWYo...','oYWWYYYo..','..oYWWo...','...oYYo...','....oo....','..........'], {o:'#713f12',Y:'#fde047',W:'#ffffff'})
+    ],
+    grass: [
+      mkPx(['.....oo...','...ooLLo..','..oLLWLo..','.oLMWLo...','oLMMMo....','.oMMo.....','..oo......','..........'], {o:'#14532d',M:'#16a34a',L:'#4ade80',W:'#dcfce7'}),
+      mkPx(['..oo......','.oLLoo....','oLMWLLo...','.oMMMLo...','..oMMo....','...oo.....','..........','..........'], {o:'#14532d',M:'#22c55e',L:'#86efac',W:'#dcfce7'})
+    ],
+    ice: [
+      mkPx(['...oo.....','...oWo....','.ooLWLoo..','oLWWWWLo..','.ooLWLoo..','...oWo....','...oo.....','..........'], {o:'#0e7490',L:'#67e8f9',W:'#ffffff'}),
+      mkPx(['..o..o....','.oLo.oLo..','..oWWo....','.oWWWWo...','..oWWo....','.oLo.oLo..','..o..o....','..........'], {o:'#0e7490',L:'#22d3ee',W:'#ecfeff'})
+    ],
+    psy: [
+      mkPx(['...oo.....','..oPPo....','.oPWWPo...','oPWWWWPo..','.oPWWPo...','..oPPo....','...oo.....','..........'], {o:'#831843',P:'#ec4899',W:'#fce7f3'}),
+      mkPx(['....o.....','...oPo....','.ooPWPo...','oPWWWWPo..','.ooPWPo...','...oPo....','....o.....','..........'], {o:'#831843',P:'#f472b6',W:'#ffffff'})
+    ],
+    ghost: [
+      mkPx(['..oooo....','.oDMMDo...','oDMLLMDoo.','oDMLWLMDoo','oDMMMMDo..','.oDDDDDo..','..ooooo...','..........'], {o:'#1e1b4b',D:'#4c1d95',M:'#7c3aed',L:'#c084fc',W:'#f5d0fe'}),
+      mkPx(['..oooo....','.oDMMDo...','oDMLWMDoo.','oDMLLMDoo.','oDMMMMDo..','.oDDDDDo..','..ooooo...','..........'], {o:'#1e1b4b',D:'#581c87',M:'#9333ea',L:'#e879f9',W:'#ffffff'})
+    ],
+    rock: [
+      mkPx(['..oooo....','.oLLMMo...','oLLMMMDoo.','oLMMMMDDo.','oMMDDDDDo.','.oDDDDDo..','..ooooo...','..........'], {o:'#1c1917',D:'#57534e',M:'#a8a29e',L:'#fde68a'})
+    ],
+    steel: [
+      mkPx(['..oooo....','.oWWLLo...','oWLLMMMo..','oLMMMMDo..','oMMDDDDo..','.oDDDDDo..','..ooooo...','..........'], {o:'#0f172a',D:'#475569',M:'#94a3b8',L:'#cbd5e1',W:'#ffffff'})
+    ],
+    dragon: [
+      mkPx(['..oooo....','.oPBBPo...','oPBWWBPo..','oBWWWWBo..','oPBWWBPo..','.oPBBPo...','..oooo....','..........'], {o:'#1e1b4b',P:'#7c3aed',B:'#38bdf8',W:'#ffffff'}),
+      mkPx(['...oo.....','.oPBBPo...','oPBWWBPo..','oBWWWWBo..','.oPBBPo...','...oo.....','..........','..........'], {o:'#1e1b4b',P:'#6366f1',B:'#818cf8',W:'#e0e7ff'})
+    ],
+    poison: [
+      mkPx(['..oooo....','.oPLLPoo..','oPLWWLPo..','oPLLLLPo..','oPPPPPoo..','.oooooo...','..........','..........'], {o:'#3b0764',P:'#9333ea',L:'#a3e635',W:'#ecfccb'})
+    ],
+    star: [
+      mkPx(['...oo.....','...oYo....','..oWWo....','ooWWWWoo..','..oWWo....','...oYo....','...oo.....','..........'], {o:'#713f12',Y:'#facc15',W:'#ffffff'})
+    ]
+  };
+
+  function typeToSp(tp){
+    if (tp === '불꽃') return SP.fire;
+    if (tp === '물') return SP.water;
+    if (tp === '전기') return SP.elec;
+    if (tp === '풀' || tp === '벌레') return SP.grass;
+    if (tp === '얼음') return SP.ice;
+    if (tp === '에스퍼' || tp === '페어리') return SP.psy;
+    if (tp === '독') return SP.poison;
+    if (tp === '고스트' || tp === '악') return SP.ghost;
+    if (tp === '바위' || tp === '땅') return SP.rock;
+    if (tp === '강철') return SP.steel;
+    if (tp === '드래곤' || tp === '비행') return SP.dragon;
+    return SP.star;
+  }
+
+  function darkShade(hex){
+    const map = {
+      '#ef4444':'#7f1d1d','#f97316':'#7c2d12','#38bdf8':'#0c4a6e','#0284c7':'#082f49',
+      '#facc15':'#713f12','#22c55e':'#14532d','#4ade80':'#14532d','#06b6d4':'#164e63',
+      '#ec4899':'#831843','#f472b6':'#831843','#a855f7':'#3b0764','#7c3aed':'#2e1065',
+      '#ca8a04':'#451a03','#eab308':'#451a03','#94a3b8':'#1e293b','#6366f1':'#1e1b4b'
+    };
+    return map[hex] || '#0f172a';
+  }
+
+  const PW = 180, PH = 180;
+  const pCv = document.createElement('canvas');
+  pCv.width = PW; pCv.height = PH;
+  const px = pCv.getContext('2d');
+
+  function pDot(x, y, col, s=1){
+    px.fillStyle = col; px.fillRect(Math.round(x), Math.round(y), s, s);
+  }
+  function pLine(x0, y0, x1, y1, col, s=1){
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy, guard = 0;
+    px.fillStyle = col;
+    const off = Math.floor(s / 2);
+    while (guard++ < 360) {
+      px.fillRect(x0 - off, y0 - off, s, s);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx)  { err += dx; y0 += sy; }
+    }
+  }
+  function pBeam(x0, y0, x1, y1, col, w=4){
+    pLine(x0, y0, x1, y1, darkShade(col), Math.max(3, Math.round(w)));
+    pLine(x0, y0, x1, y1, col, Math.max(2, Math.round(w * 0.6)));
+    pLine(x0, y0, x1, y1, '#ffffff', 1);
+  }
+  function pBolt(x0, y0, x1, y1, col, segs=4){
+    let lx = x0, ly = y0;
+    for (let i = 1; i <= segs; i++) {
+      const f = i / segs;
+      const nx = i === segs ? x1 : x0 + (x1 - x0)*f + (Math.random() - 0.5)*10;
+      const ny = i === segs ? y1 : y0 + (y1 - y0)*f + (Math.random() - 0.5)*10;
+      pLine(lx, ly, nx, ny, darkShade(col), 3);
+      pLine(lx, ly, nx, ny, col, 2);
+      pLine(lx, ly, nx, ny, '#ffffff', 1);
+      lx = nx; ly = ny;
+    }
+  }
+  function pRing(cx, cy, r, col, dither=false, phase=0){
+    const n = Math.max(12, Math.round(r * 5));
+    px.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+      if (dither && ((i + phase) % 2 === 0)) continue;
+      const a = (i / n) * Math.PI * 2;
+      px.fillRect(Math.round(cx + Math.cos(a)*r), Math.round(cy + Math.sin(a)*r), 1, 1);
+    }
+  }
+  function pSpark(cx, cy, r, col){
+    const x = Math.round(cx), y = Math.round(cy), l = Math.max(2, Math.round(r));
+    px.fillStyle = col;
+    px.fillRect(x - l, y, l*2 + 1, 1);
+    px.fillRect(x, y - l, 1, l*2 + 1);
+    px.fillStyle = '#ffffff';
+    px.fillRect(x, y, 1, 1);
+  }
+  function pDitherDisc(cx, cy, r, col, phase=0){
+    const rr = Math.round(r), r2 = r*r, x0 = Math.round(cx), y0 = Math.round(cy);
+    px.fillStyle = col;
+    for (let dy = -rr; dy <= rr; dy += 2) {
+      for (let dx = -rr; dx <= rr; dx += 2) {
+        if (dx*dx + dy*dy > r2) continue;
+        if (((dx + dy + phase) & 3) < 2) px.fillRect(x0 + dx, y0 + dy, 1, 1);
+      }
+    }
+  }
+
+  function renderAllDotAttacks(g, projs, vfx, parts, now, mode){
+    const fr = Math.floor(now / 90);
+    px.clearRect(0, 0, PW, PH);
+    const spriteDraws = [];
+
+    if (mode === 'full' && parts && parts.length) {
+      parts.forEach(p => {
+        const a = Math.max(0, p.life / (p.max || 0.35));
+        if (a <= 0.08) return;
+        pDot(p.x/2, p.y/2, p.col || '#fef08a', a > 0.55 ? 2 : 1);
+      });
+    }
+
+    if (mode !== 'off' && vfx && vfx.length) {
+      vfx.forEach(v => {
+        const a = Math.max(0, v.life / Math.max(0.05, v.max));
+        const t = 1 - a, tp = v.type || '노말', col = TYPE_COL[tp] || '#facc15';
+        const spArr = typeToSp(tp);
+
+        if (v.kind === 'line') {
+          pBeam(v.x1/2, v.y1/2, v.x2/2, v.y2/2, col, Math.max(2, Math.round(6 * a)));
+          pSpark(v.x2/2, v.y2/2, 4 * a, col);
+          if (mode === 'full') {
+            for (let i = 1; i <= 4; i++) {
+              const f = i / 5;
+              pDot(v.x1/2 + (v.x2-v.x1)/2*f + (Math.sin(now*0.02+i)*3), v.y1/2 + (v.y2-v.y1)/2*f + (Math.cos(now*0.02+i)*3), '#fef08a', 1);
+            }
+          }
+        } else if (v.kind === 'chain') {
+          pBolt(v.x1/2, v.y1/2, v.x2/2, v.y2/2, col, 4);
+          pSpark(v.x2/2, v.y2/2, 4 * a, '#ffffff');
+        } else if (v.kind === 'slash') {
+          const cx = v.x/2, cy = v.y/2, rr = (v.r || 22) / 2;
+          const base = (v.ang || 0);
+          for (let i = -7; i <= 7; i++) {
+            const frac = i / 7;
+            const ca = base + frac * 1.15;
+            const rad = rr * (0.82 + t * 0.28);
+            const sx = cx + Math.cos(ca)*rad, sy = cy + Math.sin(ca)*rad;
+            const thick = Math.abs(frac) < 0.45 ? 2 : 1;
+            pDot(sx, sy, darkShade(col), thick + 1);
+            pDot(sx, sy, col, thick);
+            if (Math.abs(frac) < 0.55) pDot(sx, sy, '#ffffff', 1);
+          }
+        } else if (v.kind === 'cone') {
+          const cx = v.x/2, cy = v.y/2, rr = (v.r || 80) / 2 * (0.35 + t * 0.65);
+          const half = v.half || 0.55, ang = v.ang || 0;
+          const cnt = mode === 'full' ? 9 : 4;
+          pLine(cx, cy, cx + Math.cos(ang-half)*rr, cy + Math.sin(ang-half)*rr, col, 1);
+          pLine(cx, cy, cx + Math.cos(ang+half)*rr, cy + Math.sin(ang+half)*rr, col, 1);
+          for (let i = 0; i < cnt; i++) {
+            const f = (i + 0.5) / cnt;
+            const ca = ang - half + (half * 2) * ((i * 0.618 + t * 0.3) % 1);
+            const d = (v.r || 80) * (0.20 + f * 0.78 * (0.45 + t * 0.65));
+            spriteDraws.push({ sp: spArr[(fr + i) % spArr.length], x: v.x + Math.cos(ca)*d, y: v.y + Math.sin(ca)*d, sz: Math.round(12 * (0.6 + a*0.5)), a });
+          }
+        } else if (v.kind === 'full') {
+          const cx = v.x/2, cy = v.y/2, R = (v.r || 50) / 2, r = R * (0.28 + t * 0.72);
+          const s = v.seed || 0;
+          if (tp === '땅' || tp === '바위') {
+            for (let i = 0; i < 6; i++) {
+              const ca = s + i * Math.PI / 3;
+              pBolt(cx, cy, cx + Math.cos(ca)*r, cy + Math.sin(ca)*r, '#ca8a04', 3);
+            }
+            pRing(cx, cy, r, '#78350f', true, fr);
+          } else if (tp === '전기') {
+            for (let i = 0; i < 6; i++) {
+              const ca = s + i * Math.PI / 3 + t;
+              pBolt(cx, cy, cx + Math.cos(ca)*r, cy + Math.sin(ca)*r, '#facc15', 3);
+            }
+            pRing(cx, cy, r, '#fef08a', true, fr);
+          } else {
+            pDitherDisc(cx, cy, r * 0.85, col, fr % 4);
+            pRing(cx, cy, r, darkShade(col), false, 0);
+            pRing(cx, cy, Math.max(2, r - 1), col, false, 0);
+            pRing(cx, cy, r * 0.6, '#ffffff', true, fr);
+          }
+          if (mode === 'full') {
+            const nSp = 6;
+            for (let i = 0; i < nSp; i++) {
+              const ca = s + i * (Math.PI * 2 / nSp) + t * 1.4;
+              const dd = (v.r || 50) * (0.25 + t * 0.65);
+              spriteDraws.push({ sp: spArr[(fr + i) % spArr.length], x: v.x + Math.cos(ca)*dd, y: v.y + Math.sin(ca)*dd - t*6, sz: Math.round(14 * (0.5 + a*0.6)), a });
+            }
+          }
+        }
+      });
+    }
+
+    if (projs && projs.length) {
+      projs.forEach((pr, idx) => {
+        const tp = pr.atk?.type || '노말', col = TYPE_COL[tp] || '#fff';
+        const ang = pr.ang || 0;
+        pDot(pr.x/2 - Math.cos(ang)*3, pr.y/2 - Math.sin(ang)*3, col, 1);
+        pDot(pr.x/2 - Math.cos(ang)*5, pr.y/2 - Math.sin(ang)*5, darkShade(col), 1);
+        const arr = typeToSp(tp);
+        spriteDraws.push({ sp: arr[(fr + idx) % arr.length], x: pr.x, y: pr.y, sz: 14, a: 1 });
+      });
+    }
+
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(pCv, 0, 0, CW, CH);
+    for (let i = 0; i < spriteDraws.length; i++) {
+      const d = spriteDraws[i];
+      if (!d.sp || d.sz < 4) continue;
+      g.globalAlpha = Math.min(1, d.a);
+      g.drawImage(d.sp, Math.round(d.x - d.sz/2), Math.round(d.y - d.sz/2), d.sz, d.sz);
+    }
+    g.restore();
+  }
+
+  const _v26Draw = window.drawTD;
+  window.drawTD = function(now){
+    if (!G || !tdCtx) { _v26Draw(now); return; }
+    const mode = save.opts?.vfxMode || 'full';
+    const svP = G.projs, svV = G.vfx, svPt = G.parts;
+    G.projs = []; G.vfx = []; G.parts = [];
+    try {
+      _v26Draw(now);
+    } finally {
+      G.projs = svP; G.vfx = svV; G.parts = svPt;
+    }
+    renderAllDotAttacks(tdCtx, svP, svV, svPt, now, mode);
+  };
+
+  // ============================================================
+  // 5. v2.7 패치노트 팝업 & 초기화
+  // ============================================================
+  let v27Shown = false;
+  window.openPatchNotesModal = function(markSeen=false){
+    if (markSeen && (save.seenPatch === PATCH_VER || v27Shown)) return;
+    if (markSeen) v27Shown = true;
+    SFX.click();
+    const notes = window.TD_PATCH_NOTES || [V27_NOTE];
+    openModal(`패치노트 (${PATCH_VER})`, `
+      ${notes.slice(0, 2).map(n => `
+        <div class="v25-pn-sec">
+          <div style="color:#38bdf8;margin-bottom:4px;"><strong>[${n.ver}] ${n.title}</strong></div>
+          ${n.items.map(line => `<div style="margin-bottom:4px;">• ${line}</div>`).join('')}
+        </div>`).join('')}
+      <button class="px-btn gold" style="width:100%;padding:8px;" onclick="v27AckPatch()">확인${markSeen?' (다시 보지 않기)':''}</button>
+    `);
+  };
+  window.v27AckPatch = function(){
+    save.seenPatch = PATCH_VER;
+    persist(); closeModal();
+  };
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  applyNoEmojiBattleBtns();
+  renderLobby();
+  if (save.seenPatch !== PATCH_VER) {
+    setTimeout(() => openPatchNotesModal(true), 450);
+  }
+})();
+</script>
 
 </body>
 </html>
