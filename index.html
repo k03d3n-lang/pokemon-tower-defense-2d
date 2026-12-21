@@ -13809,6 +13809,309 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   }
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.8.2 PATCH ==================== -->
+<style>
+  /* 도구 초소형화 & 상점 정돈 */
+  .v282-shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .v282-icard {
+    background: #090e1d; border: 1px solid #2b3a63; padding: 3px 4px;
+    display: flex; flex-direction: column; gap: 2px; font-size: 8px;
+  }
+  .v282-icard.excl { border-color: #eab308; background: #19142b; }
+  .v282-icard-top { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .v282-icard-top img { width: 12px !important; height: 12px !important; flex-shrink: 0; image-rendering: pixelated; }
+  .v282-iname { font-size: 8px; font-weight: bold; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v282-idesc { font-size: 7px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v282-icard-bot { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+  .v27-eqbar { padding: 2px 4px !important; font-size: 8px !important; }
+  .v27-eqbar img { width: 11px !important; height: 11px !important; }
+  .v282-role-pill {
+    display: inline-block; font-size: 7.5px; padding: 0 4px; margin-right: 3px;
+    background: #172554; color: #93c5fd; border: 1px solid #3b82f6;
+  }
+  .v282-pn-tabs { display: flex; gap: 3px; flex-wrap: wrap; }
+  .v282-pn-tab { padding: 2px 6px; font-size: 8.5px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; cursor: pointer; }
+  .v282-pn-tab.on { border-color: #facc15; color: #fef08a; background: #1e293b; }
+</style>
+<script>
+(function(){
+  if (window._tdV282Loaded) return;
+  window._tdV282Loaded = true;
+
+  const PATCH_VER = 'v2.8.2';
+  const STAGE_MAP = {
+    농장:'초반·경제', 지원:'중반·보조', 소환:'중반·물량', 스턴:'중반·제어',
+    장벽:'초중반·저지', 넉백:'중반·제어', 단일:'초반·폭딜', 연쇄:'초중반·다중',
+    스플래쉬:'중후반·광역', 광역:'후반·광역'
+  };
+
+  // 1. 전 버전 패치노트 보관소 & v2.8.2 추가
+  const ALL_NOTES = window.TD_PATCH_NOTES = [
+    {
+      ver: 'v2.8.2',
+      title: '역할/구간 복구 · 에리어제로 밸런스 · 무한다이노 100W · 신규 12종',
+      items: [
+        '<strong>역할/구간 표시 복구:</strong> 광역·단일·지원 등 역할과 초반/중반/후반 구간 뱃지를 복구했습니다.',
+        '<strong>에리어 제로 버튼 정리:</strong> 테라스탈 전용 문구를 제거하고 나이트메어급 클리어 밸런스로 조정했습니다.',
+        '<strong>울네크 밝은 노랑톤 VFX & 펄기아 블랙홀 버프:</strong> 노랑/골드 프리즘 연출과 블랙홀 당김(반경 42px·1.85초)을 소폭 상향했습니다.',
+        '<strong>무한다이노 100W 해금 & 무한다이맥스:</strong> 무한모드 최고 100W 달성 시 무한다이노 + 무한다이맥스(5강/각성)가 해금됩니다.',
+        '<strong>신규 12종 & 도구 초소형화:</strong> 4방향/8방향 스프라이트 우선 매칭 신규 12종 추가, 상점·도구 UI를 더 작게 정리했습니다.'
+      ]
+    },
+    ...(Array.isArray(window.TD_PATCH_NOTES) ? window.TD_PATCH_NOTES : [])
+  ];
+
+  // 2. 4방향/8방향 PMD 우선 신규 포켓몬 12종 추가 + 역할/구간 정규화
+  function addMon(def){
+    if (!TOWERS[def.key]) TOWERS[def.key] = def;
+  }
+  const NEW_12 = [
+    { key:'electrode_h', name:'찌리리공(히스이)', rar:'SR', cost:310, size:2, apiId:10231, pmd:'', types:['전기','풀'], role:'연쇄', farm:0, desc:'연쇄 덩굴채찍+스파크로 다수 적을 감속·감전시키는 특화 연쇄.', atks:[A('덩굴스파크','풀','chain',64,0.92,118,HGAW,0,{chains:4,slow:0.2})] },
+    { key:'kleavor',     name:'사마자르',         rar:'SR', cost:340, size:2, apiId:900,   pmd:'', types:['벌레','바위'], role:'단일', farm:0, desc:'석부 2연타로 방패·실드 적을 깎아내는 돌격형.', atks:[A('석부','바위','single',88,0.88,92,HG,1)] },
+    { key:'ursaluna',    name:'다투곰',           rar:'SR', cost:380, size:2, apiId:901,   pmd:'', types:['땅','노말'], role:'스플래쉬', farm:0, desc:'진흙 지진으로 전방 둔화 장판을 남기는 중거리 탱커 딜러.', atks:[A('진흙지진','땅','splash',86,1.24,104,HG,0,{splashR:44,slow:0.25})] },
+    { key:'basculegion', name:'대쓰여너',         rar:'SR', cost:360, size:2, apiId:902,   pmd:'', types:['물','고스트'], role:'광역', farm:0, desc:'원한의 파도로 고스트·수중 적을 관통 타격합니다.', atks:[A('원한파동','물','cone',78,1.12,114,HGAW,0,{half:0.55})] },
+    { key:'sneasler',    name:'포푸니크',         rar:'SSR', cost:490, size:2, apiId:903,  pmd:'', types:['격투','독'], role:'단일', farm:0, desc:'독발톱 연격으로 맹독 방깎과 치명타를 누적합니다.', atks:[A('독발톱연격','독','single',116,0.74,94,HG,1)] },
+    { key:'overqwil',    name:'장침바루',         rar:'SSR', cost:480, size:2, apiId:904,  pmd:'', types:['악','독'], role:'연쇄', farm:0, desc:'침천하 연쇄로 독 도트와 이속 감소를 전이합니다.', atks:[A('침천하','독','chain',96,0.95,124,HGAW,0,{chains:5})] },
+    { key:'gholdengo_r', name:'타부자고(로밍)',   rar:'SSR', cost:430, size:2, apiId:1000, pmd:'', types:['강철','고스트'], role:'농장', farm:135, desc:'코인 수금과 골드러시 산탄을 겸하는 특수 농장.', atks:[A('골드러시','강철','cone',92,1.18,116,HGAW,0,{half:0.5})] },
+    { key:'kingambit',   name:'대도각참',         rar:'SSR', cost:560, size:2, apiId:983,  pmd:'', types:['악','강철'], role:'광역', farm:0, desc:'아군 처치·웨이브가 쌓일수록 총대장 참격이 강해집니다.', atks:[A('총대장참격','악','cone',132,1.14,108,HG,1,{half:0.65})] },
+    { key:'chi_yu',      name:'쩌리쩌리',         rar:'SSR', cost:550, size:2, apiId:1004, pmd:'', types:['악','불꽃'], role:'스플래쉬', farm:0, desc:'재앙의구슬 화염 오라로 주변 적 방어력을 녹입니다.', atks:[A('재앙화염','불꽃','splash',126,1.06,126,HGAW,0,{splashR:48,burn:1})] },
+    { key:'chien_pao',   name:'파오젠',           rar:'UR', cost:760, size:3, apiId:1002, pmd:'', types:['악','얼음'], role:'단일', farm:0, desc:'재앙의검 빙결 참격으로 보스 방어선과 빙결 적을 분쇄합니다.', atks:[A('빙설참격','얼음','single',198,0.78,128,HGAW,0,{slow:0.35})] },
+    { key:'wo_chien',    name:'총지엔',           rar:'UR', cost:740, size:3, apiId:1001, pmd:'', types:['악','풀'], role:'지원', farm:0, desc:'재앙의목간으로 광역 감속·공격력 저하·흡수 오라를 펼칩니다.', sup:{ rng:140, spdB:0.22, cureCd:6.0, slowAura:0.35 }, atks:[A('흡수광선','풀','line',132,1.25,134,HGAW,0)] },
+    { key:'terapagos_d', name:'테라파고스(스텔라)',rar:'UR', cost:880, size:3, apiId:10276,pmd:'', types:['노말'], role:'광역', farm:0, desc:'스텔라 폭격으로 전 속성 약점을 찔러넣는 초전설.', atks:[A('스텔라폭격','노말','full',192,1.55,152,HGAW,0)] }
+  ];
+  NEW_12.forEach(addMon);
+
+  // 무한다이노: 일반 뽑기 제외 + 무한 100W 달성 시 해금 + 무한다이맥스 플레이어블 추가
+  if (TOWERS.eternatus) {
+    TOWERS.eternatus.unlockCond = '무한모드 최고 100W 달성';
+    TOWERS.eternatus.mega = {
+      name:'무한다이맥스', apiId:890, pmd:'', types:['독','드래곤'],
+      atks:[
+        A('무한포','드래곤','line',310,1.42,210,HGAW,0),
+        A('다이맥스캐논','독','splash',225,1.28,165,HGAW,0,{splashR:64})
+      ]
+    };
+    if (window.TD_ITEMS?.hero_crest?.for && !TD_ITEMS.hero_crest.for.includes('eternatus')) {
+      TD_ITEMS.hero_crest.for.push('eternatus');
+    }
+    if (window.AWAKEN_INFO && !AWAKEN_INFO.eternatus) {
+      AWAKEN_INFO.eternatus = { kind:'form', badge:'다이맥스', forms:[{ stone:'hero_crest', spec:TOWERS.eternatus.mega }] };
+    }
+  }
+
+  // 기존 타워 역할/구간 필드 정규화
+  Object.values(TOWERS).forEach(t => {
+    if (!t) return;
+    if (!t.role) t.role = '광역';
+    t.stage = STAGE_MAP[t.role] || '중반·전술';
+    t.types = Array.isArray(t.types) && t.types.length ? t.types : ['노말'];
+    t.atks = Array.isArray(t.atks) ? t.atks : [];
+  });
+
+  // tracker.json 기반 4방향/8방향 스프라이트 보유 폼 자동 매핑
+  const AUTO_DEX = { electrode_h:'0101', kleavor:'0900', ursaluna:'0901', basculegion:'0902', sneasler:'0903', overqwil:'0904', kingambit:'0983', chi_yu:'1004', chien_pao:'1002', wo_chien:'1001' };
+  fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(tr => {
+      if (!tr) return;
+      Object.entries(AUTO_DEX).forEach(([k, dex]) => {
+        const t = TOWERS[k], e = tr[dex];
+        if (!t || !e) return;
+        const ok = (e.sprite_credit?.primary && Object.keys(e.sprite_files || {}).length) ||
+          Object.values(e.subgroups || {}).some(s => s?.sprite_credit?.primary);
+        if (ok) t.pmd = dex;
+      });
+    }).catch(() => {});
+
+  // 3. 무한다이노 100W 해금 게이트 & 기존 미달성 보유분 안전 회수
+  function syncEternatusGate(){
+    if (!save || !TOWERS.eternatus) return;
+    const bestInf = save.bestInf || save.maxInfWave || 0;
+    const unlocked = bestInf >= 100;
+    if (!unlocked && save.owned?.eternatus && !save.v282EternaRefunded) {
+      save.v282EternaRefunded = true;
+      const o = save.owned.eternatus;
+      save.gold = (save.gold || 0) + 5000 + ((o.lv || 1) - 1) * 1500;
+      save.gems = (save.gems || 0) + 1200;
+      if (save.equip?.eternatus) {
+        save.inv = save.inv || {};
+        save.inv[save.equip.eternatus] = (save.inv[save.equip.eternatus] || 0) + 1;
+        delete save.equip.eternatus;
+      }
+      delete save.owned.eternatus;
+      save.deck = (save.deck || []).filter(k => k !== 'eternatus');
+      persist();
+    }
+    if (unlocked && !save.owned?.eternatus && !save.v282EternaGranted) {
+      save.v282EternaGranted = true;
+      save.owned = save.owned || {};
+      save.owned.eternatus = { lv:1, cnt:0 };
+      persist();
+      showToast('무한 100W 달성! 무한다이노 해금!');
+    }
+  }
+
+  const _v281Roll = window.rollTowers;
+  window.rollTowers = function(count, minR='R', urBonus=false){
+    const st = TOWERS.eternatus;
+    if (st) delete TOWERS.eternatus;
+    try { return _v281Roll(count, minR, urBonus); }
+    finally { if (st) TOWERS.eternatus = st; }
+  };
+
+  const _v281Load = window.loadSave;
+  window.loadSave = function(){ _v281Load(); syncEternatusGate(); };
+
+  // 4. 에리어 제로 클리어 가능 리밸런싱 + 펄기아 블랙홀 당김 소폭 버프
+  const _v281Update = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+    if (G.isAreaZero) {
+      const w = G.wave || 1;
+      G.enemies.forEach(e => {
+        if (!e || e.dead || !e._azDone || e._v282Bal) return;
+        e._v282Bal = true;
+        // 나이트메어급 EHP 맞추기 위해 기본 HP 0.65배 · 과거 복제 25% 완화 · 미래 스턴펄스는 보스만
+        const hpMul = G.azMode === 'past' ? 0.75 : 0.65;
+        e.maxHp = Math.max(20, Math.round(e.maxHp * hpMul));
+        e.hp = Math.min(e.hp, e.maxHp);
+        if (G.azMode === 'past' && e._azClone && Math.random() > 0.55) { e.dead = true; e.hp = 0; }
+        if (G.azMode === 'future') {
+          if (typeof e.spd === 'number') e.spd *= 0.90;
+          if (typeof e.speed === 'number') e.speed *= 0.90;
+          if (e.shield > 0) e.shield = Math.round(e.shield * 0.62);
+          if (!e.isBoss) e._fPulseCd = 999;
+        }
+        if (w <= 6) e.isTera = false;
+      });
+    }
+    _v281Update(dt);
+
+    // 펄기아 블랙홀 당김 소폭 상향 (일반 23/s · 보스 7.5/s · 반경 42px)
+    if (G.v24Zones && G.v24Zones.length) {
+      G.v24Zones.forEach(z => {
+        if (z.kind !== 'blackhole') return;
+        z.r = Math.max(z.r, 42);
+        G.enemies.forEach(e => {
+          if (e.dead) return;
+          const dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy);
+          if (d > 8 && d <= z.r + 6) {
+            const pull = (e.isBoss ? 7.5 : 23) * dt;
+            e.x += (dx / d) * pull; e.y += (dy / d) * pull;
+          }
+        });
+      });
+    }
+  };
+
+  // 5. 울트라네크로즈마 이펙트: 무지개 → 밝은 노랑/골드톤 교체
+  const _v281Draw = window.drawTD;
+  window.drawTD = function(now){
+    if (!G || !tdCtx || !G.v24Fx || (save.opts?.vfxMode === 'off')) { _v281Draw(now); return; }
+    const origFx = G.v24Fx;
+    const ultraFx = origFx.filter(f => f.kind === 'ultra_prism' || f.kind === 'ultra_nova');
+    G.v24Fx = origFx.filter(f => f.kind !== 'ultra_prism' && f.kind !== 'ultra_nova');
+    try { _v281Draw(now); } finally { G.v24Fx = origFx; }
+    if (!ultraFx.length) return;
+
+    const g = tdCtx;
+    g.save(); g.imageSmoothingEnabled = false;
+    ultraFx.forEach(f => {
+      const a = Math.max(0, f.life / f.max), t = 1 - a;
+      const cx = f.x, cy = f.y;
+      const rays = f.kind === 'ultra_nova' ? 12 : (f.rays || 6);
+      const R = f.kind === 'ultra_nova' ? (f.r * (0.28 + t * 0.85)) : ((f.len || 72) * (0.45 + t * 0.65));
+      for (let i = 0; i < rays; i++) {
+        const ang = (i * Math.PI * 2) / rays + t * 0.4;
+        g.strokeStyle = i % 2 ? '#fde047' : '#fef08a';
+        g.lineWidth = Math.max(2, (f.kind === 'ultra_nova' ? 7 : 4) * a);
+        g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ang)*R, cy + Math.sin(ang)*R); g.stroke();
+        g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, 2 * a); g.stroke();
+      }
+      g.strokeStyle = '#fef08a'; g.lineWidth = 2.5 * a;
+      g.beginPath(); g.arc(cx, cy, R * 0.55, 0, Math.PI*2); g.stroke();
+      g.fillStyle = '#ffffff'; g.fillRect(Math.round(cx)-5, Math.round(cy)-5, 10, 10);
+    });
+    g.restore();
+  };
+
+  // 6. 역할/구간 표시 복구 · 에리어제로 라벨 정리 · 상점 초소형화 · 전버전 패치노트
+  let pnIdx = 0;
+  window.openPatchNotesModal = function(markSeen=false){
+    if (markSeen && save.seenPatch === PATCH_VER) return;
+    SFX.click();
+    const cur = ALL_NOTES[pnIdx] || ALL_NOTES[0];
+    openModal(`패치노트 (${cur.ver})`, `
+      <div class="v282-pn-tabs">
+        ${ALL_NOTES.map((n, i) => `<button class="v282-pn-tab ${i===pnIdx?'on':''}" onclick="v282SetNote(${i})">${n.ver}</button>`).join('')}
+      </div>
+      <div class="v25-pn-sec">
+        <div style="color:#fef08a;margin-bottom:4px;"><strong>[${cur.ver}] ${cur.title}</strong></div>
+        ${cur.items.map(line => `<div style="margin-bottom:4px;">• ${line}</div>`).join('')}
+      </div>
+      <button class="px-btn gold" style="width:100%;padding:7px;" onclick="save.seenPatch='${PATCH_VER}';persist();closeModal();">확인</button>
+    `);
+  };
+  window.v282SetNote = function(i){ pnIdx = i; openPatchNotesModal(false); };
+
+  const _v281Insp = window.renderTowerInspector;
+  window.renderTowerInspector = function(t){
+    let html = _v281Insp(t);
+    if (!t || !html) return html;
+    const badge = `<div style="margin-bottom:3px;"><span class="v282-role-pill">${t.role||'광역'}</span><span class="v282-role-pill">${t.stage||'중반'}</span>${t.unlockCond?`<span class="v282-role-pill" style="border-color:#facc15;color:#fde047;">${t.unlockCond}</span>`:''}</div>`;
+    return badge + html;
+  };
+
+  const _v281Lobby = window.renderLobby;
+  window.renderLobby = function(){
+    syncEternatusGate();
+    _v281Lobby();
+    const hub = document.getElementById('hubBody');
+    if (!hub) return;
+
+    // 에리어 제로 옆 '테라스탈 전용' 문구 삭제
+    const azBtn = document.getElementById('v28AzMapBtn');
+    if (azBtn) azBtn.textContent = '에리어 제로';
+
+    // 역할/구간 배지 복구
+    if (curTab === 'deck' || curTab === 'dex') {
+      hub.querySelectorAll('.c-tile').forEach(tile => {
+        if (tile.querySelector('.v282-role-pill')) return;
+        const m = (tile.getAttribute('onclick') || '').match(/'([^']+)'/);
+        const k = m ? m[1] : null;
+        const def = k && TOWERS[k];
+        if (!def) return;
+        const p = document.createElement('span');
+        p.className = 'v282-role-pill';
+        p.textContent = `${def.role||'광역'}·${(def.stage||'중반').split('·')[0]}`;
+        tile.appendChild(p);
+      });
+    }
+
+    // 도구 상점·가방 초소형 2열 그리드
+    if (curTab === 'shop') {
+      const panel = hub.querySelector('.px-panel');
+      const grid = panel?.querySelector('.v27-shop-grid');
+      if (grid) {
+        grid.className = 'v282-shop-grid';
+        grid.querySelectorAll('.v27-icard').forEach(c => {
+          c.classList.remove('v27-icard');
+          c.classList.add('v282-icard');
+          c.querySelector('.v27-icard-top')?.classList.replace('v27-icard-top', 'v282-icard-top');
+          c.querySelector('.v27-iname')?.classList.replace('v27-iname', 'v282-iname');
+          c.querySelector('.v27-idesc')?.classList.replace('v27-idesc', 'v282-idesc');
+          c.querySelector('.v27-icard-bot')?.classList.replace('v27-icard-bot', 'v282-icard-bot');
+        });
+      }
+    }
+  };
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  syncEternatusGate();
+  renderLobby();
+  if (save.seenPatch !== PATCH_VER) setTimeout(() => openPatchNotesModal(true), 450);
+})();
+</script>
 
 </body>
 </html>
