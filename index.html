@@ -13442,6 +13442,373 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   }
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.8.1 HOTFIX ==================== -->
+<script>
+(function(){
+  if (window._tdV281Loaded) return;
+  window._tdV281Loaded = true;
+
+  const PATCH_VER = 'v2.8.1';
+
+  // ============================================================
+  // 1. 신규 17종 타워 스키마 정규화 (표기 버그 · 장착 불가 · 파티창 크래시 방지)
+  // ============================================================
+  const NEW_17_KEYS = [
+    'greattusk','screamtail','brutebonnet','sandyshocks','walkingwake',
+    'ironbundle','ironhands','ironmoth','ironthorns','ironcrown',
+    'gallade','corviknight','dondozo','annihilape','baxcalibur','archaludon','eternatus'
+  ];
+
+  // 기존 정상 타워(바리톱스 등)에서 장벽/지원 필드 구조를 참고해 누락 필드 자동 보완
+  const refWall = TOWERS.bastiodon_t?.sup?.wall || TOWERS.zamazenta?.sup?.wall || {};
+  NEW_17_KEYS.forEach(k => {
+    const t = TOWERS[k];
+    if (!t) return;
+    t.key = k;
+    t.types = Array.isArray(t.types) && t.types.length ? t.types : ['노말'];
+    t.atks = Array.isArray(t.atks) ? t.atks : [];
+    t.farm = typeof t.farm === 'number' ? t.farm : 0;
+    t.size = t.size || 2;
+    t.cost = t.cost || 350;
+    t.pmd = t.pmd || '';
+    if (t.sup && t.sup.wall) {
+      t.sup.wall = Object.assign({}, refWall, t.sup.wall, {
+        hp: t.sup.wall.hp || 1400,
+        cd: t.sup.wall.cd || 13,
+        thorns: t.sup.wall.thorns || 35,
+        apiId: t.apiId,
+        pmd: ''
+      });
+    }
+    if (window.V24_TRAITS && !V24_TRAITS[k]) {
+      V24_TRAITS[k] = { key:k, name:'고유특성', mType:'d', goal:2000000, eff:null, desc:t.desc || '' };
+    }
+  });
+
+  // 파티창(renderLobby) & 상세창(renderTowerInspector) 안전 가드: 특정 타워 오류가 전체 파티창을 못 막게 보호
+  const _v28Insp = window.renderTowerInspector;
+  window.renderTowerInspector = function(t){
+    if (!t) return '';
+    try {
+      return _v28Insp(t);
+    } catch (err) {
+      const ik = save.equip && save.equip[t.key];
+      const it = ik && window.TD_ITEMS ? TD_ITEMS[ik] : null;
+      const inDeck = (save.deck || []).includes(t.key);
+      return `
+        <div class="px-sub" style="padding:6px;font-size:10px;display:flex;flex-direction:column;gap:4px;">
+          <div><strong style="color:#facc15;">[${t.rar}] ${t.name}</strong> · ${t.cost}G · ${t.size}x${t.size}</div>
+          <div style="font-size:9px;color:#cbd5e1;">${t.desc || ''}</div>
+          <div class="v27-eqbar">
+            <span>도구: <strong style="color:#facc15;">${it ? it.name : '없음'}</strong></span>
+            <div style="display:flex;gap:3px;">
+              <button class="px-btn blue" style="padding:1px 6px;font-size:8.5px;" onclick="openTDEquipPicker('${t.key}')">장착</button>
+              ${ik ? `<button class="px-btn red" style="padding:1px 5px;font-size:8.5px;" onclick="unequipTDItem('${t.key}')">해제</button>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="px-btn ${inDeck?'red':'green'}" onclick="toggleDeck('${t.key}')">${inDeck?'파티 해제':'파티 편성'}</button>
+            <button class="px-btn slate" onclick="openTowerDetail('${t.key}')">상세 정보</button>
+          </div>
+        </div>`;
+    }
+  };
+
+  // ============================================================
+  // 2. 코라이돈 · 미라이돈 패러독스 상자 편입 + 기존 보유분 자동 환급
+  // ============================================================
+  if (window.PARADOX_KEYS) {
+    PARADOX_KEYS.add('koraidon');
+    PARADOX_KEYS.add('miraidon');
+  }
+
+  function convertKoraiMirai(){
+    if (!save || !save.owned) return;
+    if (save.v281KMConverted) return;
+    save.v281KMConverted = true;
+    let totalG = 0, totalGem = 0;
+    const log = [];
+    ['koraidon', 'miraidon'].forEach(k => {
+      const o = save.owned[k];
+      if (!o) return;
+      const lv = o.lv || 1, cnt = o.cnt || 0;
+      const sh = !!(save.shiny && save.shiny[k]);
+      const tr = !!(save.traitUnlocked && save.traitUnlocked[k]);
+      const g = 6000 + (lv - 1) * 1800 + cnt * 1200 + (sh ? 2500 : 0) + (tr ? 2500 : 0);
+      const jm = 1500 + (lv - 1) * 350 + cnt * 250 + (sh ? 600 : 0) + (tr ? 2000 : 0);
+      totalG += g; totalGem += jm;
+      log.push(`${TOWERS[k]?.name || k} (Lv.${lv}${sh?'·이로치':''}${tr?'·특성':''}) → ${g.toLocaleString()}G + ${jm.toLocaleString()}젬`);
+      if (save.equip && save.equip[k]) {
+        const ik = save.equip[k];
+        if (!save.inv) save.inv = {};
+        save.inv[ik] = (save.inv[ik] || 0) + 1;
+        delete save.equip[k];
+      }
+      delete save.owned[k];
+      if (save.shiny) delete save.shiny[k];
+      if (save.shinyOn) delete save.shinyOn[k];
+      if (save.traitUnlocked) delete save.traitUnlocked[k];
+      if (save.mastery) delete save.mastery[k];
+    });
+    if (log.length) {
+      save.gold = (save.gold || 0) + totalG;
+      save.gems = (save.gems || 0) + totalGem;
+      save.v281ConvSummary = { totalG, totalGem, log };
+      const fixDeck = arr => {
+        const out = (arr || []).filter(k => TOWERS[k] && save.owned[k]);
+        while (out.length < 6) {
+          const nxt = Object.keys(save.owned).find(k => TOWERS[k] && !out.includes(k));
+          if (!nxt) break; out.push(nxt);
+        }
+        return out;
+      };
+      save.deck = fixDeck(save.deck);
+      if (Array.isArray(save.presets)) save.presets.forEach(p => { if (p && p.deck) p.deck = fixDeck(p.deck); });
+    }
+    persist();
+  }
+
+  const _v28Load = window.loadSave;
+  window.loadSave = function(){
+    _v28Load();
+    convertKoraiMirai();
+    // 덱에 잘못된 키가 섞여 파티창이 깨지는 현상 사전 정화
+    if (save && Array.isArray(save.deck)) {
+      save.deck = save.deck.filter(k => TOWERS[k] && save.owned && save.owned[k]);
+      while (save.deck.length < 6) {
+        const nxt = Object.keys(save.owned || {}).find(k => TOWERS[k] && !save.deck.includes(k));
+        if (!nxt) break;
+        save.deck.push(nxt);
+      }
+    }
+  };
+
+  // ============================================================
+  // 3. 에리어 제로 초방(1~8W) 난이도 대폭 완화
+  // ============================================================
+  const _v28StartAZ = window.startAreaZero;
+  window.startAreaZero = function(mode){
+    _v28StartAZ(mode);
+    if (G && G.isAreaZero) {
+      G.cash += 250; // 초방 숨통 확보용 추가 시작 골드
+      showBanner(`에리어 제로(${mode==='past'?'과거':'미래'}) 출격! 초방 지원 +250G`);
+    }
+  };
+
+  const _v28Update = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+    _v28Update(dt);
+
+    if (G.isAreaZero) {
+      const w = G.wave || 1;
+      // 1~8W 초반 적 보정 (한 번만 적용)
+      G.enemies.forEach(e => {
+        if (!e || e.dead || !e._azDone || e._v281Nerfed) return;
+        e._v281Nerfed = true;
+        if (w <= 4) {
+          e.isTera = false;
+          e.maxHp = Math.max(20, Math.round(e.maxHp * 0.68));
+          e.hp = Math.min(e.hp, e.maxHp);
+          if (e.shield > 0) e.shield = 0;
+          if (G.azMode === 'future') {
+            if (typeof e.spd === 'number') e.spd *= 0.84;
+            if (typeof e.speed === 'number') e.speed *= 0.84;
+            e._fPulseCd = 999; // 1~4W 스턴 펄스 비활성
+          }
+          if (e._azClone) { e.dead = true; e.hp = 0; } // 1~4W 물량 복제 제거
+        } else if (w <= 8) {
+          if (e.isTera && !e.isBoss && Math.random() < 0.70) e.isTera = false;
+          e.maxHp = Math.max(30, Math.round(e.maxHp * 0.82));
+          e.hp = Math.min(e.hp, e.maxHp);
+          if (e.shield > 0) e.shield = Math.round(e.shield * 0.50);
+          if (G.azMode === 'future') {
+            if (typeof e.spd === 'number') e.spd *= 0.90;
+            if (typeof e.speed === 'number') e.speed *= 0.90;
+            e._fPulseCd = 999; // 5~8W 스턴 펄스 비활성
+          }
+        }
+      });
+    }
+  };
+
+  // ============================================================
+  // 4. 울트라네크로즈마 이펙트 전면 리워크 (프리즘 8방사 + 초신성 태양 폭발)
+  // ============================================================
+  const _v28Fire = window.fireTowerAttack;
+  window.fireTowerAttack = function(t, atk, tgt, statM, rng){
+    if (t && t.key === 'f_necrozma') {
+      const dmg = Math.round(atk.dmg * statM);
+      const isUltra = !!(t.awakened && atk.name === '하늘을태우는빛');
+      const cx = tgt.x, cy = tgt.y;
+      if (!G.v24Fx) G.v24Fx = [];
+
+      if (isUltra) {
+        // Lv.5 하늘을태우는빛: 초신성 황금 태양 응축 + 전장 8방향 프리즘 섬광 폭발!
+        G.v24Fx.push({ kind:'ultra_nova', x:cx, y:cy, r:135, life:0.62, max:0.62 });
+        G.enemies.forEach(e => {
+          if (!e.dead && canAtkHit(atk, e) && Math.hypot(e.x - cx, e.y - cy) <= 135) {
+            hitEnemy(e, dmg, atk, t);
+          }
+        });
+        SFX.mega();
+        if (!save.opts?.noShake) G.shake = Math.max(G.shake, 6);
+      } else {
+        // 일반 프리즘레이저: 타겟 중심 무지개 프리즘 4~8방사 광선!
+        const rays = t.awakened ? 8 : 4;
+        const len = 72;
+        G.v24Fx.push({ kind:'ultra_prism', x:cx, y:cy, rays, len, life:0.42, max:0.42 });
+        const hs = new Set();
+        for (let i = 0; i < rays; i++) {
+          const a = (i * Math.PI * 2) / rays;
+          const x2 = cx + Math.cos(a) * len, y2 = cy + Math.sin(a) * len;
+          G.enemies.forEach(e => {
+            if (!e.dead && !hs.has(e) && canAtkHit(atk, e)) {
+              const dx = x2 - cx, dy = y2 - cy, l2 = dx*dx+dy*dy||1;
+              const p = Math.max(0, Math.min(1, ((e.x-cx)*dx+(e.y-cy)*dy)/l2));
+              if (Math.hypot(e.x-(cx+p*dx), e.y-(cy+p*dy)) <= 16) {
+                hs.add(e);
+                hitEnemy(e, dmg, atk, t);
+              }
+            }
+          });
+        }
+        SFX.hit(1.3);
+      }
+      return;
+    }
+    _v28Fire(t, atk, tgt, statM, rng);
+  };
+
+  // 울트라네크로즈마 전용 180x180 픽셀 이펙트 렌더러
+  const uCv = document.createElement('canvas');
+  uCv.width = 180; uCv.height = 180;
+  const ux = uCv.getContext('2d');
+  const RAINBOW = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#c084fc', '#fb923c', '#e879f9', '#fef08a'];
+
+  function uLine(x0, y0, x1, y1, col, s=1){
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1-x0), dy = Math.abs(y1-y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy, guard = 0, off = Math.floor(s/2);
+    ux.fillStyle = col;
+    while (guard++ < 300) {
+      ux.fillRect(x0 - off, y0 - off, s, s);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx)  { err += dx; y0 += sy; }
+    }
+  }
+  function uRing(cx, cy, r, col){
+    const n = Math.max(16, Math.round(r * 5));
+    ux.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      ux.fillRect(Math.round(cx + Math.cos(a)*r), Math.round(cy + Math.sin(a)*r), 1, 1);
+    }
+  }
+
+  const _v28Draw = window.drawTD;
+  window.drawTD = function(now){
+    _v28Draw(now);
+    if (!G || !tdCtx || !G.v24Fx || (save.opts?.vfxMode === 'off')) return;
+    const uList = G.v24Fx.filter(f => f.kind === 'ultra_prism' || f.kind === 'ultra_nova');
+    if (!uList.length) return;
+
+    ux.clearRect(0, 0, 180, 180);
+    uList.forEach(f => {
+      const a = Math.max(0, f.life / f.max), t = 1 - a;
+      const cx = f.x / 2, cy = f.y / 2;
+      if (f.kind === 'ultra_prism') {
+        const len = (f.len / 2) * (0.45 + t * 0.65);
+        for (let i = 0; i < f.rays; i++) {
+          const ang = (i * Math.PI * 2) / f.rays + t * 0.35;
+          const x2 = cx + Math.cos(ang) * len, y2 = cy + Math.sin(ang) * len;
+          uLine(cx, cy, x2, y2, RAINBOW[i % RAINBOW.length], Math.max(2, Math.round(4 * a)));
+          uLine(cx, cy, x2, y2, '#ffffff', 1);
+          ux.fillStyle = '#fef08a'; ux.fillRect(Math.round(x2)-1, Math.round(y2)-1, 3, 3);
+        }
+        // 중앙 프리즘 다이아몬드 코어
+        const cr = Math.max(2, Math.round(6 * a));
+        uLine(cx, cy - cr, cx + cr, cy, '#facc15', 2);
+        uLine(cx + cr, cy, cx, cy + cr, '#f472b6', 2);
+        uLine(cx, cy + cr, cx - cr, cy, '#38bdf8', 2);
+        uLine(cx - cr, cy, cx, cy - cr, '#fef08a', 2);
+        ux.fillStyle = '#ffffff'; ux.fillRect(Math.round(cx)-2, Math.round(cy)-2, 4, 4);
+      } else if (f.kind === 'ultra_nova') {
+        // 하늘을태우는빛: 황금 태양 코어 + 이중 충격파 + 12갈래 무지개 프리즘 섬광
+        const R = (f.r / 2) * (0.25 + t * 0.85);
+        uRing(cx, cy, R, '#facc15');
+        uRing(cx, cy, Math.max(2, R - 2), '#f472b6');
+        uRing(cx, cy, R * 0.55, '#ffffff');
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * Math.PI * 2) / 12 + t * 0.5;
+          const x2 = cx + Math.cos(ang) * R, y2 = cy + Math.sin(ang) * R;
+          uLine(cx, cy, x2, y2, RAINBOW[i % RAINBOW.length], Math.max(2, Math.round(4 * a)));
+          if (i % 2 === 0) uLine(cx, cy, x2, y2, '#ffffff', 1);
+        }
+        const coreR = Math.max(3, Math.round(11 * a));
+        ux.fillStyle = '#facc15'; ux.fillRect(Math.round(cx - coreR), Math.round(cy - coreR), coreR*2, coreR*2);
+        ux.fillStyle = '#ffffff'; ux.fillRect(Math.round(cx - coreR*0.6), Math.round(cy - coreR*0.6), Math.round(coreR*1.2), Math.round(coreR*1.2));
+      }
+    });
+
+    tdCtx.save();
+    tdCtx.imageSmoothingEnabled = false;
+    tdCtx.drawImage(uCv, 0, 0, CW, CH);
+    tdCtx.restore();
+  };
+
+  // ============================================================
+  // 5. v2.8.1 패치노트 팝업 (코라이돈·미라이돈 환급 내역 포함)
+  // ============================================================
+  const V281_NOTE = {
+    ver: 'v2.8.1',
+    title: '신규 타워 버그 수정 · 코라/미라 편입 · 초방 완화 · 울네크 VFX',
+    items: [
+      '<strong>신규 타워 표기/장착/파티창 버그 수정:</strong> 신규 17종 타워의 스키마 정규화 및 파티창 안전 가드를 적용해 정상 편성·장착됩니다.',
+      '<strong>코라이돈 · 미라이돈 패러독스 상자 이동:</strong> 일반 뽑기에서 제외되어 패러독스 상자 전용 UR로 편입되었으며, 기존 보유분은 골드·젬으로 자동 환급되었습니다.',
+      '<strong>에리어 제로 초방(1~8W) 난이도 완화:</strong> 시작 자금 +250G 추가, 1~4W 테라스탈·복제·스턴펄스 제거 및 초반 체력/속도를 단계적으로 완화했습니다.',
+      '<strong>울트라네크로즈마 이펙트 리워크:</strong> 프리즘 다중 방사 광선과 Lv.5 하늘을태우는빛 초신성 태양 폭발 도트 연출로 업그레이드했습니다.'
+    ]
+  };
+  if (Array.isArray(window.TD_PATCH_NOTES)) window.TD_PATCH_NOTES.unshift(V281_NOTE);
+
+  let v281Shown = false;
+  window.openPatchNotesModal = function(markSeen=false){
+    if (markSeen && (save.seenPatch === PATCH_VER || v281Shown)) return;
+    if (markSeen) v281Shown = true;
+    SFX.click();
+    const conv = save.v281ConvSummary;
+    const convHtml = conv ? `
+      <div class="v28-conv-box">
+        <div><strong>코라이돈 · 미라이돈 자동 환급 완료!</strong></div>
+        <div style="color:#4ade80;">총 지급: +${conv.totalG.toLocaleString()}G · +${conv.totalGem.toLocaleString()}젬</div>
+        <div style="font-size:8.5px;color:#fde68a;margin-top:3px;">${conv.log.join('<br>')}</div>
+      </div>` : '';
+    openModal(`패치노트 (${PATCH_VER})`, `
+      ${convHtml}
+      <div class="v25-pn-sec">
+        <div style="color:#38bdf8;margin-bottom:4px;"><strong>[${V281_NOTE.ver}] ${V281_NOTE.title}</strong></div>
+        ${V281_NOTE.items.map(line => `<div style="margin-bottom:4px;">• ${line}</div>`).join('')}
+      </div>
+      <button class="px-btn gold" style="width:100%;padding:8px;" onclick="v281Ack()">확인${markSeen?' (다시 보지 않기)':''}</button>
+    `);
+  };
+  window.v281Ack = function(){
+    save.seenPatch = PATCH_VER;
+    persist(); closeModal();
+  };
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  loadSave();
+  renderLobby();
+  if (save.seenPatch !== PATCH_VER) {
+    setTimeout(() => openPatchNotesModal(true), 460);
+  }
+})();
+</script>
 
 </body>
 </html>
