@@ -12382,6 +12382,26 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   }
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.7.1 PWA ROLLBACK FIX ==================== -->
+<script>
+(function(){
+  if (window._tdV271Fix) return;
+  window._tdV271Fix = true;
+
+  // iOS 웹앱 재실행 시 구버전(v2.6) 롤백 방지: 원래 index.html HTTP 캐시를 최신본으로 덮어쓰기
+  if (location.protocol.startsWith('http')) {
+    const bareUrl = location.origin + location.pathname;
+    fetch(bareUrl, { cache: 'reload' }).catch(() => {});
+
+    const _oldForce = window.v242ForceUpdate;
+    window.v242ForceUpdate = async function(){
+      try { await fetch(bareUrl, { cache: 'reload' }); } catch(e) {}
+      if (_oldForce) _oldForce();
+      else location.replace(bareUrl + '?u=' + Date.now());
+    };
+  }
+})();
+</script>
 
 </body>
 </html>
