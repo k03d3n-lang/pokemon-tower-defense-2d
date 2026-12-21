@@ -10923,6 +10923,774 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   }
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.6 FINAL PATCH ==================== -->
+<style>
+  /* 1. 포켓몬 가림 제거: 기존 겹치던 배지 숨김 + 하단 전용 메타 줄 */
+  .mega-rib, .v24-tr-dot, .v25-eq-ico { display: none !important; }
+  #v25QolBar { display: none !important; }
+  .c-tile > img { margin-top: 10px; margin-bottom: 1px; }
+  .v26-meta {
+    display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap;
+    min-height: 13px; width: 100%; margin-top: 1px;
+  }
+  .v26-pill {
+    font-size: 7px; padding: 0 3px; line-height: 1.3; border: 1px solid #000; color: #fff;
+  }
+  .v26-p-mega   { background: linear-gradient(90deg, #9333ea, #ec4899); border-color: #facc15; }
+  .v26-p-primal { background: linear-gradient(90deg, #0284c7, #dc2626); border-color: #fde047; }
+  .v26-p-form   { background: #b45309; border-color: #fef08a; color: #fef9c3; }
+  .v26-p-tr     { background: #eab308; color: #090e1d; }
+  .v26-eq-mini  { width: 12px; height: 12px; background: #060913; border: 1px solid #38bdf8; vertical-align: middle; }
+
+  /* 2. 전투 초슬림 퀵 버튼 & 날씨 칩 (추가 바 없이 기존 바에 통합) */
+  .v26-bchip {
+    background: #141e38; border: 1.5px solid #475569; color: #e2e8f0;
+    padding: 1.5px 5px; font-size: 8.5px; line-height: 1.25; flex-shrink: 0;
+  }
+  .v26-bchip.pause { background: #92400e; border-color: #facc15; color: #fef08a; }
+  .v26-wchip {
+    display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px;
+    font-size: 8px; border: 1px solid #38bdf8; background: #0b1630; color: #7dd3fc;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  /* 3. 깔끔한 3탭 설정 모달 & 2열 토글 그리드 */
+  .v26-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .v26-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .v26-tcard {
+    background: #090e1d; border: 1.5px solid #2b3a63; padding: 6px 5px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 9px; text-align: center; cursor: pointer;
+  }
+  .v26-tcard.on { border-color: #4ade80; background: #0e2221; }
+  .v26-tcard.warn { border-color: #facc15; background: #241b0b; }
+  .v26-tcard.off { border-color: #ef4444; background: #230d15; }
+  .v26-tval { font-size: 10px; font-weight: bold; }
+
+  /* 4. 도감 5강 각성 프리뷰 박스 */
+  .v26-aw-card {
+    background: #16102b; border: 1.5px solid #f472b6; padding: 6px;
+    display: flex; flex-direction: column; gap: 5px; font-size: 9.5px;
+  }
+  .v26-aw-row {
+    display: flex; align-items: center; gap: 7px; background: #0b0f22;
+    border: 1px solid #3b2a63; padding: 5px;
+  }
+</style>
+<script>
+(function(){
+  if (window._tdV26Loaded) return;
+  window._tdV26Loaded = true;
+
+  // ============================================================
+  // 1. 패치노트 v2.6 등록 (최초 접속 시 1회 자동 팝업)
+  // ============================================================
+  const PATCH_VER = 'v2.6';
+  const V26_NOTE = {
+    ver: 'v2.6',
+    title: '날씨·필드 시너지 · 도감 통합 · 리전폼/UI 대정비',
+    items: [
+      '<strong>6종 날씨 + 2종 필드 & 4대 크로스 시너지:</strong> 쾌청·비·모래바람·설경·끝의대지·시작의바다 + 일렉트릭/사이코필드와 날씨 바위 도구 4종이 추가되었습니다.',
+      '<strong>도감 구버전 부산물 완전 통합:</strong> 중복 메가 타워 10종을 본체로 합쳤습니다. 기존 보유 레벨·이로치·특성은 자동 합산되며 해당 각성 도구도 자동 지급됩니다.',
+      '<strong>메가/원시/각성 한눈에 표시:</strong> 각성 가능 22종 전체에 카드 하단 뱃지·도감 필터·상세 미리보기를 적용했습니다.',
+      '<strong>리전폼·특수폼 도트 정상화:</strong> 히스이 조로아크/조로아·해방 후파·흑마 버드렉스·워시 로토무·테라스탈 테라파고스가 정확한 폼으로 출력됩니다.',
+      '<strong>도구 UI 가림 해소 & 편의성 슬림화:</strong> 포켓몬 위 겹치던 아이콘을 이름 아래로 내리고, 전투 편의성 버튼과 설정 모달(3탭)을 간결하게 정리했습니다.'
+    ]
+  };
+  if (Array.isArray(window.TD_PATCH_NOTES)) window.TD_PATCH_NOTES.unshift(V26_NOTE);
+  else window.TD_PATCH_NOTES = [V26_NOTE];
+
+  // ============================================================
+  // 2. 도감 구버전 중복 타워 10종 완전 통합 & 22종 각성 레지스트리
+  // ============================================================
+  const LEGACY_MERGE = {
+    m_char_x:    { to:'charizard', stone:'charizardite_x' },
+    m_char_y:    { to:'charizard', stone:'charizardite_y' },
+    m_blast:     { to:'blastoise', stone:'blastoisinite' },
+    m_gengar:    { to:'gengar',    stone:'gengarite' },
+    m_swamp:     { to:'swampert',  stone:'swampertite' },
+    m_garch:     { to:'garchomp',  stone:'garchompite' },
+    m_luca:      { to:'lucario',   stone:'lucarionite' },
+    m_gard:      { to:'gardevoir', stone:'gardevoirite' },
+    m_metagross: { to:'metagross', stone:'metagrossite' },
+    m_ray:       { to:'rayquaza',  stone:'meteorite' }
+  };
+
+  // 통합 전 기존 메가 스펙 스냅샷 확보
+  const AWAKEN_INFO = window.AWAKEN_INFO = {
+    charizard:   { kind:'mega',   badge:'메가', forms:[
+      { stone:'charizardite_x', spec: TOWERS.m_char_x?.mega },
+      { stone:'charizardite_y', spec: TOWERS.m_char_y?.mega }
+    ]},
+    venusaur:    { kind:'mega',   badge:'메가', forms:[{ stone:'venusaurite', spec:{
+      name:'메가이상해꽃', apiId:10033, pmd:'0003/0001', types:['풀','독'],
+      atks:[A('맹독오물','독','splash',78,0.96,108,HGAW,0,{splashR:48}), A('솔라빔','풀','line',142,1.95,146,HGAW,0)]
+    }}]},
+    blastoise:   { kind:'mega',   badge:'메가', forms:[{ stone:'blastoisinite', spec: TOWERS.m_blast?.mega }] },
+    gengar:      { kind:'mega',   badge:'메가', forms:[{ stone:'gengarite',     spec: TOWERS.m_gengar?.mega }] },
+    swampert:    { kind:'mega',   badge:'메가', forms:[{ stone:'swampertite',   spec: TOWERS.m_swamp?.mega }] },
+    garchomp:    { kind:'mega',   badge:'메가', forms:[{ stone:'garchompite',   spec: TOWERS.m_garch?.mega }] },
+    lucario:     { kind:'mega',   badge:'메가', forms:[{ stone:'lucarionite',   spec: TOWERS.m_luca?.mega }] },
+    gardevoir:   { kind:'mega',   badge:'메가', forms:[{ stone:'gardevoirite',  spec: TOWERS.m_gard?.mega }] },
+    metagross:   { kind:'mega',   badge:'메가', forms:[{ stone:'metagrossite',  spec: TOWERS.m_metagross?.mega }] },
+    mewtwo:      { kind:'mega',   badge:'메가', forms:[{ stone:'mewtwonite_y',  spec:{
+      name:'메가뮤츠Y', apiId:10044, pmd:'0150/0002', types:['에스퍼'],
+      atks:[A('사이코브레이크','에스퍼','splash',152,1.02,140,HGAW,0,{splashR:56}), A('파동탄','격투','line',138,1.45,160,HGAW,0)]
+    }}]},
+    rayquaza:    { kind:'mega',   badge:'메가', forms:[{ stone:'meteorite',     spec: TOWERS.m_ray?.mega }] },
+    m_blaziken:  { kind:'mega',   badge:'메가', forms:[{ stone:'blazikenite',   spec: TOWERS.m_blaziken?.mega }] },
+    m_salamence: { kind:'mega',   badge:'메가', forms:[{ stone:'salamencite',   spec: TOWERS.m_salamence?.mega }] },
+    m_diancie:   { kind:'mega',   badge:'메가', forms:[{ stone:'diancite',      spec: TOWERS.m_diancie?.mega }] },
+    p_kyogre:    { kind:'primal', badge:'원시', forms:[{ stone:'blue_orb',      spec: TOWERS.p_kyogre?.mega }] },
+    p_groudon:   { kind:'primal', badge:'원시', forms:[{ stone:'red_orb',       spec: TOWERS.p_groudon?.mega }] },
+    f_zacian:    { kind:'form',   badge:'각성', forms:[{ stone:'hero_crest',    spec: TOWERS.f_zacian?.mega }] },
+    zamazenta:   { kind:'form',   badge:'각성', forms:[{ stone:'hero_crest',    spec: TOWERS.zamazenta?.mega }] },
+    f_zygarde:   { kind:'form',   badge:'각성', forms:[{ stone:'hero_crest',    spec: TOWERS.f_zygarde?.mega }] },
+    f_palafin:   { kind:'form',   badge:'각성', forms:[{ stone:'hero_crest',    spec: TOWERS.f_palafin?.mega }] },
+    f_necrozma:  { kind:'form',   badge:'각성', forms:[{ stone:'hero_crest',    spec: TOWERS.f_necrozma?.mega }] },
+    terapagos_t: { kind:'form',   badge:'각성', forms:[{ stone:'hero_crest',    spec: TOWERS.terapagos_t?.mega }] }
+  };
+
+  // 도구 대상 키를 통합 본체 기준으로 정리 + 날씨 바위 4종 추가
+  if (window.TD_ITEMS) {
+    Object.values(TD_ITEMS).forEach(it => {
+      if (it.cat === 'stone' && Array.isArray(it.for)) {
+        it.for = [...new Set(it.for.map(k => LEGACY_MERGE[k]?.to || k))];
+      }
+    });
+    TD_ITEMS.heat_rock   = { cat:'util', name:'뜨거운바위',   price:1500, slug:'heat-rock',   wAmp:'sun',  typeB:'불꽃', desc:'쾌청/끝의대지 효과 +25% · 불꽃 피해 +6%' };
+    TD_ITEMS.damp_rock   = { cat:'util', name:'축축한바위',   price:1500, slug:'damp-rock',   wAmp:'rain', typeB:'물',   desc:'비/시작의바다 효과 +25% · 물 피해 +6%' };
+    TD_ITEMS.smooth_rock = { cat:'util', name:'보송보송바위', price:1500, slug:'smooth-rock', wAmp:'sand', typeB:'바위', desc:'모래바람 효과 +25% · 바위/땅/강철 +5%' };
+    TD_ITEMS.icy_rock    = { cat:'util', name:'차가운바위',   price:1500, slug:'icy-rock',    wAmp:'snow', typeB:'얼음', desc:'설경 효과 +25% · 얼음 피해 +6%' };
+  }
+
+  // 단독 각성 타워 옛 이름/구식 설명 정리 + 구버전 t.mega(부산물 자동표시) 제거
+  const CLEAN_NAMES = {
+    m_blaziken:'번치코', m_salamence:'보만다', m_diancie:'디안시',
+    p_kyogre:'가이오가', p_groudon:'그란돈', f_zacian:'자시안',
+    zamazenta:'자마젠타', f_zygarde:'지가르데', f_palafin:'돌핀맨', f_necrozma:'네크로즈마'
+  };
+  Object.entries(CLEAN_NAMES).forEach(([k, nm]) => { if (TOWERS[k]) TOWERS[k].name = nm; });
+  Object.values(TOWERS).forEach(t => {
+    if (t.desc) t.desc = t.desc.replace(/\s*·?\s*Lv\.?5\s*각성[^·]*/g, '').replace(/Lv\.?5\s*만렙\s*각성[^·]*/g, '').trim();
+    if (t.mega) t.mega = null; // 구버전 무도구 자동각성 부산물 제거 (v2.5/v2.6 전용 도구 각성으로 일원화)
+  });
+
+  // 중복 구버전 키 10종을 TOWERS에서 제거 (도감·뽑기·보유목록에서 완전 정리)
+  Object.keys(LEGACY_MERGE).forEach(oldK => { delete TOWERS[oldK]; });
+
+  // 신규/초기화 세이브도 m_char_y 대신 charizard + 리자몽나이트Y로 지급
+  const _v14DefSave = window.defaultSave;
+  window.defaultSave = function(){
+    const s = _v14DefSave();
+    if (s.owned.m_char_y) {
+      s.owned.charizard = { lv:1, cnt:0 };
+      delete s.owned.m_char_y;
+    }
+    s.deck = s.deck.map(k => LEGACY_MERGE[k]?.to || k);
+    s.equip = Object.assign({}, s.equip, { charizard:'charizardite_y' });
+    s.inv = Object.assign({}, s.inv, { wide_lens:1 });
+    return s;
+  };
+
+  // 기존 유저 세이브 안전 마이그레이션 (손실 0%)
+  function migrateLegacyTowers(){
+    if (!save || !save.owned) return;
+    let changed = false;
+    if (!save.inv) save.inv = {};
+    if (!save.equip) save.equip = {};
+    if (!save.mastery) save.mastery = {};
+    if (!save.traitUnlocked) save.traitUnlocked = {};
+
+    Object.entries(LEGACY_MERGE).forEach(([oldK, { to, stone }]) => {
+      if (save.owned[oldK]) {
+        changed = true;
+        const o = save.owned[oldK];
+        if (!save.owned[to]) save.owned[to] = { lv: o.lv || 1, cnt: o.cnt || 0 };
+        else {
+          save.owned[to].lv = Math.max(save.owned[to].lv || 1, o.lv || 1);
+          save.owned[to].cnt = (save.owned[to].cnt || 0) + (o.cnt || 0) + 1;
+        }
+        if (save.shiny?.[oldK]) { save.shiny[to] = true; save.shinyOn[to] = true; delete save.shiny[oldK]; }
+        if (save.traitUnlocked?.[oldK]) { save.traitUnlocked[to] = true; delete save.traitUnlocked[oldK]; }
+        if (save.mastery?.[oldK]) { save.mastery[to] = Math.max(save.mastery[to] || 0, save.mastery[oldK]); delete save.mastery[oldK]; }
+        // 전용 스톤 자동 보장
+        if (!save.equip[to]) save.equip[to] = stone;
+        else if (save.equip[to] !== stone) save.inv[stone] = Math.max(1, (save.inv[stone] || 0));
+        delete save.equip[oldK];
+        delete save.owned[oldK];
+      }
+    });
+
+    // 덱 & 프리셋에서 구버전 키 치환 및 중복 제거
+    const cleanDeck = arr => {
+      const res = [];
+      (arr || []).forEach(k => {
+        const nk = LEGACY_MERGE[k]?.to || k;
+        if (TOWERS[nk] && save.owned[nk] && !res.includes(nk)) res.push(nk);
+      });
+      while (res.length < 6) {
+        const nxt = Object.keys(save.owned).find(k => TOWERS[k] && !res.includes(k));
+        if (!nxt) break; res.push(nxt);
+      }
+      return res;
+    };
+    const oldDeckSig = (save.deck || []).join(',');
+    save.deck = cleanDeck(save.deck);
+    if (save.deck.join(',') !== oldDeckSig) changed = true;
+    if (Array.isArray(save.presets)) {
+      save.presets.forEach(pr => { if (pr && pr.deck) pr.deck = cleanDeck(pr.deck); });
+    }
+    if (changed) persist();
+  }
+
+  const _v25LoadSave = window.loadSave;
+  window.loadSave = function(){ _v25LoadSave(); migrateLegacyTowers(); };
+
+  // ============================================================
+  // 3. 리전폼 · 특수폼 기본폼 출력 버그 완전 수정 (tracker.json 자동 매칭 + 안전 폴백)
+  // ============================================================
+  // 빈 pmd일 때 getPmd('/0000/0001') 요청 차단 → 즉시 공식 폼 apiId 도트 출력!
+  const _origGetPmd = window.getPmd;
+  window.getPmd = function(path){
+    if (!path || path.startsWith('/')) return null;
+    return _origGetPmd(path);
+  };
+
+  // 잘못된 기본폼 PMD/apiId 교정 (로토무 워시 · 히스이 조로아크/조로아 · 해방 후파 · 흑마 버드렉스 · 테라스탈)
+  if (TOWERS.rotom)       { TOWERS.rotom.apiId = 10009; TOWERS.rotom.pmd = ''; }
+  if (TOWERS.zoroark_h)   {
+    TOWERS.zoroark_h.apiId = 10239; TOWERS.zoroark_h.pmd = '';
+    if (TOWERS.zoroark_h.sup?.summon) { TOWERS.zoroark_h.sup.summon.apiId = 10238; TOWERS.zoroark_h.sup.summon.pmd = ''; }
+  }
+  if (TOWERS.hoopa)       { TOWERS.hoopa.apiId = 10086; TOWERS.hoopa.pmd = ''; }
+  if (TOWERS.calyrex)     { TOWERS.calyrex.apiId = 10194; TOWERS.calyrex.pmd = ''; }
+  if (TOWERS.terapagos_t) {
+    if (TOWERS.terapagos_t.sup?.wall) TOWERS.terapagos_t.sup.wall.pmd = '';
+    if (AWAKEN_INFO.terapagos_t?.forms?.[0]?.spec) AWAKEN_INFO.terapagos_t.forms[0].spec.pmd = '';
+  }
+
+  // PMDCollab 공식 tracker.json에서 폼별 정확한 서브폴더를 자동 조회해 8방향 PMD로 업그레이드!
+  const FORM_MATCHERS = [
+    { dex:'0479', re:/wash/i,     apply:p => { if (TOWERS.rotom) TOWERS.rotom.pmd = p; } },
+    { dex:'0571', re:/hisui/i,    apply:p => { if (TOWERS.zoroark_h) TOWERS.zoroark_h.pmd = p; } },
+    { dex:'0570', re:/hisui/i,    apply:p => { if (TOWERS.zoroark_h?.sup?.summon) TOWERS.zoroark_h.sup.summon.pmd = p; } },
+    { dex:'0720', re:/unbound/i,  apply:p => { if (TOWERS.hoopa) TOWERS.hoopa.pmd = p; } },
+    { dex:'0898', re:/shadow/i,   apply:p => { if (TOWERS.calyrex) TOWERS.calyrex.pmd = p; } },
+    { dex:'1024', re:/terastal/i, apply:p => {
+      if (TOWERS.terapagos_t?.sup?.wall) TOWERS.terapagos_t.sup.wall.pmd = p;
+      if (AWAKEN_INFO.terapagos_t?.forms?.[0]?.spec) AWAKEN_INFO.terapagos_t.forms[0].spec.pmd = p;
+    }}
+  ];
+  fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(tr => {
+      if (!tr) return;
+      FORM_MATCHERS.forEach(fm => {
+        const entry = tr[fm.dex];
+        if (!entry || !entry.subgroups) return;
+        for (const [subK, subV] of Object.entries(entry.subgroups)) {
+          if (subV && fm.re.test(subV.name || '') && (subV.sprite_credit?.primary || Object.keys(subV.sprite_files || {}).length)) {
+            fm.apply(`${fm.dex}/${subK}`);
+            break;
+          }
+        }
+      });
+    }).catch(() => {});
+
+  // 5강 각성 도구 스펙 조회를 AWAKEN_INFO와 연동 (통합된 본체에서도 100% 작동!)
+  function getV26AwakenSpec(key){
+    const ik = save.equip && save.equip[key];
+    const info = AWAKEN_INFO[key];
+    if (!ik || !info) return null;
+    const f = info.forms.find(x => x.stone === ik);
+    return f && f.spec ? f.spec : null;
+  }
+  const _v25Upgrade = window.upgradePlacedTower;
+  window.upgradePlacedTower = function(){
+    const t = G && G.selPlaced;
+    if (!t || t.lv >= 5) return;
+    if (t.lv === 4) {
+      const ms = getV26AwakenSpec(t.key);
+      if (ms) {
+        const cost = getUpgradeCost(t);
+        if (G.cash < cost) return showToast('골드가 부족합니다!', 'warn');
+        G.cash -= cost; t.spent += cost; t.lv = 5;
+        t.awakened = true; t.megaSpec = ms; t.stoneKey = save.equip[t.key];
+        t.cds = ms.atks.map(() => 0);
+        if (save.stats) { save.stats.upgrades = (save.stats.upgrades||0)+1; save.stats.maxLv = (save.stats.maxLv||0)+1; }
+        SFX.mega(); if (!save.opts?.noShake) G.shake = 7;
+        spawnParts(t.x, t.y, '#f472b6', 18, 90);
+        showBanner(`5강 도구 각성! ${ms.name}!`);
+        persist(); renderInspector(); return;
+      }
+    }
+    _v25Upgrade();
+  };
+
+  // ============================================================
+  // 4. 6종 날씨 + 2종 필드 & 4대 크로스 시너지 (남은 패치 완성!)
+  // ============================================================
+  const WEATHERS = {
+    sun:      { name:'쾌청',       col:'#f97316', desc:'불꽃 +15% · 풀 공속 +12% · [쾌청+풀] 주변 아군 공속 +8%' },
+    har_sun:  { name:'끝의 대지',  col:'#ef4444', desc:'불꽃·땅 +22% · 풀 공속 +16% · 물 적 감속 -12%' },
+    rain:     { name:'비',         col:'#38bdf8', desc:'물 +15% · 전기 연쇄 +1 · [비+전기] 감전 +12% & 경직' },
+    har_rain: { name:'시작의 바다',col:'#0284c7', desc:'물·전기 +22% · 불꽃 적 감속 -12% · 감전 +18%' },
+    sand:     { name:'모래바람',   col:'#eab308', desc:'바위·땅·강철 +15% · 모래 도트 · [모래+독/강철] 방깎 +10%' },
+    snow:     { name:'설경',       col:'#67e8f9', desc:'얼음 +15% · 적 12% 감속 · [설경+격투/바위] 동결파쇄 +20%' }
+  };
+  const FIELDS = {
+    elec: { name:'일렉트릭필드', col:'#facc15', desc:'전기 +12% · 아군 스턴 지속 -50%' },
+    psy:  { name:'사이코필드',   col:'#f472b6', desc:'에스퍼·페어리 +12% · 사거리 +12% · 스플래쉬 +15%' }
+  };
+  const WEATHER_SRC = { torkoal:'sun', koraidon:'sun', pelipper:'rain', milotic:'rain', p_kyogre:'rain', p_groudon:'sun', flygon:'sand', tyranitar:'sand', abomasnow:'snow' };
+  const FIELD_SRC   = { miraidon:'elec', mewtwo:'psy', cresselia:'psy' };
+
+  function computeEnv(){
+    if (!G || !G.placed) return { weather:null, field:null, wAmp:1 };
+    let weather = null, prio = 0, field = null, wAmp = 1;
+    const P = { sun:1, rain:1, sand:1, snow:1, har_sun:3, har_rain:3 };
+    for (const t of G.placed) {
+      if (t.stunT > 0) continue;
+      let w = WEATHER_SRC[t.key] || null;
+      if (t.awakened && t.key === 'p_groudon') w = 'har_sun';
+      if (t.awakened && t.key === 'p_kyogre')  w = 'har_rain';
+      if (t.awakened && t.stoneKey === 'charizardite_y') w = 'sun';
+      if (w && (P[w] || 1) >= prio) { weather = w; prio = P[w] || 1; }
+
+      let f = FIELD_SRC[t.key] || null;
+      if (t.awakened && (t.key === 'gardevoir' || t.key === 'mewtwo')) f = 'psy';
+      if (f) field = f;
+
+      const it = save.equip?.[t.key] && TD_ITEMS?.[save.equip[t.key]];
+      if (it?.wAmp && weather && (weather === it.wAmp || weather === 'har_' + it.wAmp)) wAmp = 1.25;
+    }
+    return { weather, field, wAmp };
+  }
+
+  window.openEnvInfoModal = function(){
+    if (!G || !G.env) return;
+    const w = G.env.weather ? WEATHERS[G.env.weather] : null;
+    const f = G.env.field ? FIELDS[G.env.field] : null;
+    SFX.click();
+    openModal('현재 전장 날씨 · 필드 시너지', `
+      <div class="px-sub" style="padding:7px;border-color:${w?w.col:'#475569'};font-size:10px;line-height:1.5;">
+        <strong style="color:${w?w.col:'#94a3b8'};">날씨: ${w ? w.name : '맑음'}</strong>${G.env.wAmp > 1 ? ' <span style="color:#facc15;">(바위 증폭 +25%)</span>' : ''}<br>
+        ${w ? w.desc : '코터스·패리퍼·플라이곤·눈설왕·가이오가·그란돈 등을 배치하면 날씨가 발동합니다.'}
+      </div>
+      <div class="px-sub" style="padding:7px;border-color:${f?f.col:'#475569'};font-size:10px;line-height:1.5;">
+        <strong style="color:${f?f.col:'#94a3b8'};">필드: ${f ? f.name : '없음'}</strong><br>
+        ${f ? f.desc : '미라이돈(일렉트릭) · 뮤츠·크레세리아·메가가디안(사이코) 배치 시 발동합니다.'}
+      </div>
+    `);
+  };
+
+  const _v25RngMult = window.getTowerRangeMult;
+  window.getTowerRangeMult = function(t){
+    let m = _v25RngMult(t);
+    if (G?.env?.field === 'psy') m *= 1.12;
+    return m;
+  };
+  const _v25Buffs = window.getTowerBuffs;
+  window.getTowerBuffs = function(t){
+    const b = _v25Buffs(t);
+    const env = G && G.env;
+    if (!t || !env) return b;
+    const amp = env.wAmp || 1;
+    const tps = (t.awakened && t.megaSpec?.types) || t.def.types || [];
+    if (env.weather === 'sun' || env.weather === 'har_sun') {
+      if (tps.includes('풀')) b.spdB += (env.weather === 'har_sun' ? 0.16 : 0.12) * amp;
+      if (G.placed.some(a => a !== t && a.stunT <= 0 && a.def.types.includes('풀') && Math.hypot(a.x-t.x, a.y-t.y) <= 85)) b.spdB += 0.08 * amp;
+    }
+    if ((env.weather === 'rain' || env.weather === 'har_rain') && t.key === 'swampert') b.spdB += 0.25 * amp;
+    if (env.weather === 'sand' && (t.key === 'garchomp' || t.key === 'excadrill')) b.spdB += 0.22 * amp;
+    return b;
+  };
+
+  const _v25Hit = window.hitEnemy;
+  window.hitEnemy = function(e, baseDmg, atk, srcTower=null){
+    if (!e || e.dead) return;
+    let dmg = baseDmg;
+    const env = G && G.env, tp = atk?.type;
+    const it = srcTower && save.equip?.[srcTower.key] && TD_ITEMS?.[save.equip[srcTower.key]];
+    if (it) {
+      if (it.typeB && tp === it.typeB) dmg *= 1.06;
+      if (it.wAmp === 'sand' && ['바위','땅','강철'].includes(tp)) dmg *= 1.05;
+    }
+    if (env && tp) {
+      const amp = env.wAmp || 1;
+      if (env.weather === 'sun' && tp === '불꽃') dmg *= (1 + 0.15 * amp);
+      if (env.weather === 'har_sun' && (tp === '불꽃' || tp === '땅')) dmg *= (1 + 0.22 * amp);
+      if (env.weather === 'rain' && tp === '물') dmg *= (1 + 0.15 * amp);
+      if (env.weather === 'har_rain' && (tp === '물' || tp === '전기')) dmg *= (1 + 0.22 * amp);
+      if (env.weather === 'sand' && ['바위','땅','강철'].includes(tp)) dmg *= (1 + 0.15 * amp);
+      if (env.weather === 'snow' && tp === '얼음') dmg *= (1 + 0.15 * amp);
+      if (env.field === 'elec' && tp === '전기') dmg *= 1.12;
+      if (env.field === 'psy' && (tp === '에스퍼' || tp === '페어리')) dmg *= 1.12;
+      // 4대 크로스 시너지
+      if ((env.weather === 'rain' || env.weather === 'har_rain') && tp === '전기') {
+        dmg *= (env.weather === 'har_rain' ? 1.18 : 1.12);
+        if (Math.random() < 0.12 && !(e.eStunImm > 0)) { e.eStunT = Math.max(e.eStunT||0, e.isBoss?0.12:0.32); e.eStunImm = 2.0; }
+      }
+      if (env.weather === 'sand' && (tp === '독' || tp === '강철')) { e.vulnT = Math.max(e.vulnT||0, 3.0); e.vulnAmt = Math.max(e.vulnAmt||0, 0.10); }
+      if (env.weather === 'snow' && (tp === '격투' || tp === '바위') && (e.slowT > 0 || e.eStunT > 0)) dmg *= 1.20;
+      if (env.weather === 'snow' && tp === '얼음' && G.placed.some(a => a.key === 'abomasnow') && Math.random() < 0.14) dmg *= 1.50;
+    }
+    _v25Hit(e, Math.round(dmg), atk, srcTower);
+  };
+
+  // 비 연쇄 +1 · 사이코필드 스플 +15% · 통합 본체 5강 메가 전용 공격 연결
+  const _v24Fire = window.fireTowerAttack;
+  window.fireTowerAttack = function(t, atk, tgt, statM, rng){
+    const mod = Object.assign({}, atk);
+    if (G?.env) {
+      if (mod.style === 'chain' && (G.env.weather === 'rain' || G.env.weather === 'har_rain')) mod.chains = (mod.chains || 3) + 1;
+      if (mod.splashR && G.env.field === 'psy') mod.splashR = Math.round(mod.splashR * 1.15);
+    }
+    // 통합 본체(리자몽·거북왕·가디안 등)가 5강 각성 시 기존 메가 특수 공격 연동
+    if (t.awakened && t.stoneKey) {
+      const alias = { charizardite_x:'m_char_x', charizardite_y:'m_char_y', blastoisinite:'m_blast', gengarite:'m_gengar', swampertite:'m_swamp', garchompite:'m_garch', lucarionite:'m_luca', gardevoirite:'m_gard', metagrossite:'m_metagross', meteorite:'m_ray' }[t.stoneKey];
+      if (alias) {
+        const svK = t.key; t.key = alias;
+        try { _v24Fire(t, mod, tgt, statM, rng); } finally { t.key = svK; }
+        return;
+      }
+    }
+    _v24Fire(t, mod, tgt, statM, rng);
+  };
+
+  const _v25Update = window.updateTD;
+  window.updateTD = function(dt){
+    if (!G || G.ended || G.paused) return;
+    G.env = computeEnv();
+    if (G.env.field === 'elec') G.placed.forEach(t => { if (t.stunT > 0) t.stunT = Math.max(0, t.stunT - dt * 0.5); });
+    G.enemies.forEach(e => {
+      if (e.dead) return;
+      if (G.env.weather === 'snow') { e.slowT = Math.max(e.slowT, 0.25); e.slowAmt = Math.max(e.slowAmt, 0.12 * G.env.wAmp); }
+      if (G.env.weather === 'har_sun' && e.types.includes('물')) { e.slowT = Math.max(e.slowT, 0.25); e.slowAmt = Math.max(e.slowAmt, 0.12); }
+      if (G.env.weather === 'har_rain' && e.types.includes('불꽃')) { e.slowT = Math.max(e.slowT, 0.25); e.slowAmt = Math.max(e.slowAmt, 0.12); }
+      if (G.env.weather === 'sand' && !e.types.some(x => ['바위','땅','강철'].includes(x))) {
+        e.hp -= Math.max(1, e.maxHp * 0.006 * G.env.wAmp) * dt;
+        if (e.hp <= 0) killEnemy(e);
+      }
+    });
+    _v25Update(dt);
+  };
+
+  // 날씨 픽셀 연출 (설정 이펙트 끄기 연동)
+  const _v25Draw = window.drawTD;
+  window.drawTD = function(now){
+    _v25Draw(now);
+    if (!G || !tdCtx || !G.env) return;
+    const mode = save.opts?.vfxMode || 'full';
+    if (mode === 'off') return;
+    const g = tdCtx, w = G.env.weather, f = G.env.field;
+    g.save(); g.imageSmoothingEnabled = false;
+    if (w === 'sun' || w === 'har_sun') {
+      g.fillStyle = w === 'har_sun' ? 'rgba(239,68,68,0.11)' : 'rgba(251,146,60,0.08)';
+      g.fillRect(0, 0, CW, CH);
+    } else if (w === 'rain' || w === 'har_rain') {
+      if (mode === 'full') {
+        g.fillStyle = w === 'har_rain' ? '#38bdf8' : '#7dd3fc';
+        for (let i = 0; i < 20; i++) {
+          const rx = Math.round((i*41 + now*0.14) % CW), ry = Math.round((i*53 + now*0.38) % CH);
+          g.fillRect(rx, ry, 2, 7);
+        }
+      }
+    } else if (w === 'sand') {
+      g.fillStyle = 'rgba(234,179,8,0.08)'; g.fillRect(0, 0, CW, CH);
+      if (mode === 'full') {
+        g.fillStyle = '#fde047';
+        for (let i = 0; i < 18; i++) g.fillRect(Math.round((i*47 + now*0.20) % CW), Math.round((i*31 + Math.sin(now*0.003+i)*10 + CH) % CH), 3, 2);
+      }
+    } else if (w === 'snow') {
+      g.fillStyle = 'rgba(186,230,253,0.07)'; g.fillRect(0, 0, CW, CH);
+      if (mode === 'full') {
+        g.fillStyle = '#e0f2fe';
+        for (let i = 0; i < 18; i++) g.fillRect(Math.round((i*43 + Math.sin(now*0.002+i)*12 + CW) % CW), Math.round((i*37 + now*0.07) % CH), 2, 2);
+      }
+    }
+    if (f) {
+      g.strokeStyle = f === 'elec' ? 'rgba(250,204,21,0.5)' : 'rgba(244,114,182,0.5)';
+      g.lineWidth = 3; g.strokeRect(1.5, 1.5, CW - 3, CH - 3);
+    }
+    g.restore();
+  };
+
+  // ============================================================
+  // 5. 초슬림 전투 퀵 버튼(⏸ · ⚙ · 날씨칩) & 깔끔한 3탭 설정 모달
+  // ============================================================
+  function ensureSlimBattleControls(){
+    const topRight = document.querySelector('#screen-battle .b-top > div:last-child');
+    if (topRight && !document.getElementById('v26PauseBtn')) {
+      const pBtn = document.createElement('button');
+      pBtn.id = 'v26PauseBtn'; pBtn.className = 'v26-bchip'; pBtn.textContent = '⏸';
+      pBtn.onclick = () => {
+        v25TogglePause();
+        pBtn.textContent = G?.paused ? '▶' : '⏸';
+        pBtn.classList.toggle('pause', !!G?.paused);
+      };
+      const qBtn = document.createElement('button');
+      qBtn.id = 'v26QMenuBtn'; qBtn.className = 'v26-bchip'; qBtn.textContent = '⚙';
+      qBtn.onclick = openBattleQuickPanel;
+      topRight.insertBefore(qBtn, topRight.firstChild);
+      topRight.insertBefore(pBtn, topRight.firstChild);
+    }
+    const nxtBar = document.getElementById('nextWaveBar');
+    if (nxtBar && !document.getElementById('v26EnvChip')) {
+      const chip = document.createElement('span');
+      chip.id = 'v26EnvChip'; chip.className = 'v26-wchip hidden';
+      chip.onclick = openEnvInfoModal;
+      nxtBar.insertBefore(chip, nxtBar.firstChild);
+    }
+  }
+
+  window.openBattleQuickPanel = function(){
+    SFX.click();
+    const o = save.opts || {};
+    const vLbl = { full:'전체', simple:'간소화', off:'끄기' }[o.vfxMode || 'full'];
+    openModal('전투 편의 도구', `
+      <div class="v26-opt-grid">
+        <div class="v26-tcard ${o.vfxMode==='off'?'off':(o.vfxMode==='simple'?'warn':'on')}" onclick="v26BattleOpt('vfx')">
+          <span>공격 이펙트</span><span class="v26-tval">${vLbl}</span>
+        </div>
+        <div class="v26-tcard ${G?.showAllRanges?'on':''}" onclick="v25ToggleAllRange();openBattleQuickPanel();">
+          <span>전체 사거리</span><span class="v26-tval">${G?.showAllRanges?'표시 중':'꺼짐'}</span>
+        </div>
+        <div class="v26-tcard ${o.dblPlace?'on':''}" onclick="v26BattleOpt('dblPlace')">
+          <span>더블클릭 배치</span><span class="v26-tval">${o.dblPlace?'ON':'OFF'}</span>
+        </div>
+        <div class="v26-tcard ${o.miniDps?'on':''}" onclick="v26BattleOpt('miniDps')">
+          <span>실시간 딜표</span><span class="v26-tval">${o.miniDps?'표시':'숨김'}</span>
+        </div>
+        <div class="v26-tcard ${o.hideFloats?'':'on'}" onclick="v26BattleOpt('hideFloats')">
+          <span>전투 텍스트</span><span class="v26-tval">${o.hideFloats?'숨김':'표시'}</span>
+        </div>
+        <div class="v26-tcard" style="border-color:#facc15;" onclick="closeModal();v25UpgradeFarms();">
+          <span>농장 일괄강화</span><span class="v26-tval" style="color:#facc15;">실행 ↑</span>
+        </div>
+      </div>`);
+  };
+  window.v26BattleOpt = function(k){
+    if (k === 'vfx') {
+      const ord = ['full','simple','off'];
+      save.opts.vfxMode = ord[(ord.indexOf(save.opts.vfxMode||'full')+1)%3];
+    } else {
+      save.opts[k] = !save.opts[k];
+      if (k === 'miniDps') {
+        const md = document.getElementById('v25MiniDps');
+        if (md) md.classList.toggle('hidden', !save.opts.miniDps);
+      }
+    }
+    SFX.click(); persist(); openBattleQuickPanel();
+  };
+
+  const _v25Start = window.startGame;
+  window.startGame = function(isTut=false){
+    _v25Start(isTut);
+    if (G) G.env = { weather:null, field:null, wAmp:1 };
+    ensureSlimBattleControls();
+    const pb = document.getElementById('v26PauseBtn');
+    if (pb) { pb.textContent = '⏸'; pb.classList.remove('pause'); }
+  };
+
+  const _v25Hud = window.updateTDHUD;
+  window.updateTDHUD = function(){
+    _v25Hud();
+    const chip = document.getElementById('v26EnvChip');
+    if (!chip || !G || !G.env) return;
+    const w = G.env.weather ? WEATHERS[G.env.weather] : null;
+    const f = G.env.field ? FIELDS[G.env.field] : null;
+    if (!w && !f) { chip.classList.add('hidden'); return; }
+    chip.classList.remove('hidden');
+    chip.textContent = [w?.name, f?.name.replace('필드','')].filter(Boolean).join('+');
+    chip.style.borderColor = w ? w.col : f.col;
+    chip.style.color = w ? w.col : f.col;
+  };
+
+  // 깔끔한 3탭 설정 모달 (화면/편의 · 데이터/백업 · 초기화)
+  let setTab = 'opts';
+  window.openBackupModal = function(tab){
+    if (tab) setTab = tab;
+    SFX.click();
+    const o = save.opts || {};
+    const vLbl = { full:'전체', simple:'간소화', off:'끄기' }[o.vfxMode || 'full'];
+    const tabsHtml = `
+      <div class="v26-tabs">
+        <button class="px-btn ${setTab==='opts'?'gold':'slate'}" style="padding:4px 2px;font-size:10px;" onclick="openBackupModal('opts')">화면·편의</button>
+        <button class="px-btn ${setTab==='data'?'gold':'slate'}" style="padding:4px 2px;font-size:10px;" onclick="openBackupModal('data')">백업·업뎃</button>
+        <button class="px-btn ${setTab==='reset'?'red':'slate'}" style="padding:4px 2px;font-size:10px;" onclick="openBackupModal('reset')">초기화</button>
+      </div>`;
+
+    let bodyHtml = '';
+    if (setTab === 'opts') {
+      bodyHtml = `
+        <div class="v26-opt-grid">
+          <div class="v26-tcard ${o.vfxMode==='off'?'off':(o.vfxMode==='simple'?'warn':'on')}" onclick="v25CycleVfx()">
+            <span>공격 이펙트</span><span class="v26-tval">${vLbl}</span>
+          </div>
+          <div class="v26-tcard ${o.dblPlace?'on':''}" onclick="v25ToggleOpt('dblPlace')">
+            <span>더블클릭 배치</span><span class="v26-tval">${o.dblPlace?'ON':'OFF'}</span>
+          </div>
+          <div class="v26-tcard ${o.hideFloats?'':'on'}" onclick="v25ToggleOpt('hideFloats')">
+            <span>전투 텍스트</span><span class="v26-tval">${o.hideFloats?'숨김':'표시'}</span>
+          </div>
+          <div class="v26-tcard ${o.noShake?'':'on'}" onclick="v25ToggleOpt('noShake')">
+            <span>화면 흔들림</span><span class="v26-tval">${o.noShake?'끄기':'켜기'}</span>
+          </div>
+          <div class="v26-tcard ${o.miniDps?'on':''}" onclick="v25ToggleOpt('miniDps')">
+            <span>미니 딜표</span><span class="v26-tval">${o.miniDps?'표시':'숨김'}</span>
+          </div>
+          <div class="v26-tcard" style="border-color:#38bdf8;" onclick="openPatchNotesModal(false)">
+            <span>패치노트</span><span class="v26-tval" style="color:#38bdf8;">${PATCH_VER} 보기</span>
+          </div>
+        </div>`;
+    } else if (setTab === 'data') {
+      const code = 'PTD1:' + btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+      bodyHtml = `
+        ${window.v242ForceUpdate ? `<button class="px-btn blue" style="width:100%;" onclick="v242ForceUpdate()">최신 버전 적용 (웹앱 재설치 X · 계정 유지)</button>` : ''}
+        <div style="font-size:9.5px;color:#93c5fd;">내 세이브 백업 코드</div>
+        <textarea id="bkOut" readonly style="width:100%;height:52px;background:#090e1d;color:#fef08a;border:1.5px solid #3b4f82;padding:5px;font-size:9px;">${code}</textarea>
+        <button class="px-btn gold" onclick="navigator.clipboard?.writeText(document.getElementById('bkOut').value);showToast('백업 코드 복사 완료!')">코드 복사</button>
+        <div style="font-size:9.5px;color:#93c5fd;">백업 코드 불러오기</div>
+        <textarea id="bkIn" placeholder="PTD1:..." style="width:100%;height:50px;background:#090e1d;color:#fff;border:1.5px solid #3b4f82;padding:5px;font-size:9px;"></textarea>
+        <button class="px-btn green" onclick="importBackup()">세이브 복구</button>`;
+    } else {
+      bodyHtml = `
+        <div class="px-sub" style="padding:9px;border-color:#ef4444;font-size:10px;color:#fecaca;line-height:1.55;">
+          모든 보유 포켓몬·도구·특성·기록을 삭제하고 <strong>1,000G · 1,000젬</strong>으로 처음부터 시작합니다. 진행 전 백업 코드를 복사해 두세요.
+        </div>
+        <button class="px-btn red" style="width:100%;padding:8px;" onclick="confirmResetAccount()">계정 완전 초기화</button>`;
+    }
+    openModal('설정', tabsHtml + bodyHtml);
+  };
+
+  // ============================================================
+  // 6. 도감 각성 필터 · 상세 각성 프리뷰 · 카드 하단 메타(비겹침) 적용
+  // ============================================================
+  function buildAwakenDetailHtml(key){
+    const info = AWAKEN_INFO[key];
+    if (!info) return '';
+    const sh = isShiny(key);
+    return `<div class="v26-aw-card">
+      <div style="color:#fbcfe8;"><strong>[5강 도구 각성 가능 · ${info.badge}]</strong> 전용 도구 장착 후 Lv.5 강화 시 변신</div>
+      ${info.forms.map(f => {
+        if (!f.spec) return '';
+        const it = TD_ITEMS?.[f.stone];
+        const isEq = save.equip?.[key] === f.stone;
+        const own = (save.inv?.[f.stone] || 0) + (isEq ? 1 : 0);
+        return `<div class="v26-aw-row">
+          <img width="42" height="42" src="${apiUrl(f.spec.apiId, sh)}" style="background:#060913;border:1px solid #f472b6;flex-shrink:0;">
+          <div style="flex:1;min-width:0;line-height:1.45;">
+            <div><strong style="color:#fef08a;">${f.spec.name}</strong> ${typeTags(f.spec.types)}</div>
+            <div style="font-size:8.5px;color:#93c5fd;display:flex;align-items:center;gap:3px;">
+              ${window.tdItemIco ? tdItemIco(f.stone, 'ico') : ''} 필요: <strong>${it?.name || f.stone}</strong>
+              <span style="color:${isEq?'#4ade80':(own>0?'#facc15':'#94a3b8')};">(${isEq?'장착중':(own>0?'보유중':'상점구매')})</span>
+            </div>
+            <div style="font-size:8px;color:#cbd5e1;">${f.spec.atks.map(a => `${a.name}(${a.dmg})`).join(' · ')}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  const _v25Detail = window.openTowerDetail;
+  window.openTowerDetail = function(k){
+    _v25Detail(k);
+    const mb = document.querySelector('#modalOv .modal-body');
+    const aw = buildAwakenDetailHtml(k);
+    if (mb && aw) {
+      const d = document.createElement('div');
+      d.innerHTML = aw;
+      mb.appendChild(d.firstElementChild);
+    }
+  };
+
+  const _v25Insp = window.renderTowerInspector;
+  window.renderTowerInspector = function(t){
+    let html = _v25Insp(t);
+    if (!t || !html) return html;
+    const aw = buildAwakenDetailHtml(t.key);
+    if (aw) html = html.replace(/(<div style="display:flex;gap:4px;flex-wrap:wrap;">)/, aw + '$1');
+    return html;
+  };
+
+  // 도감 '각성' 필터가 22종 전체(리자몽·이상해꽃·거북왕·뮤츠 등 포함)를 정확히 잡도록 보정
+  function decorateCardsWithMeta(container, keyExtractor){
+    if (!container) return;
+    container.querySelectorAll('.c-tile').forEach((tile, idx) => {
+      const k = keyExtractor(tile, idx);
+      if (!k || !TOWERS[k] || tile.querySelector('.v26-meta')) return;
+      const aw = AWAKEN_INFO[k], trOn = window.hasTrait && hasTrait(k), ik = save.equip?.[k];
+      if (!aw && !trOn && !ik) return;
+      const row = document.createElement('div');
+      row.className = 'v26-meta';
+      let h = '';
+      if (aw) h += `<span class="v26-pill v26-p-${aw.kind}">${aw.badge}</span>`;
+      if (trOn) h += `<span class="v26-pill v26-p-tr">특</span>`;
+      if (ik && TD_ITEMS?.[ik] && window.tdItemIco) h += tdItemIco(ik, 'v26-eq-mini');
+      row.innerHTML = h;
+      tile.appendChild(row);
+    });
+  }
+
+  const _v21RenderTowerDex = window.renderTowerDex;
+  window.renderTowerDex = function(){
+    if (dexFilter === 'mega') {
+      const saved = {};
+      Object.keys(AWAKEN_INFO).forEach(k => { if (TOWERS[k]) { saved[k] = TOWERS[k].mega; TOWERS[k].mega = { name:'각성' }; } });
+      const html = _v21RenderTowerDex();
+      Object.entries(saved).forEach(([k, v]) => { if (TOWERS[k]) TOWERS[k].mega = v; });
+      return html.replace('>각성<', `>메가/각성(${Object.keys(AWAKEN_INFO).length})<`);
+    }
+    return _v21RenderTowerDex().replace('>각성<', `>메가/각성(${Object.keys(AWAKEN_INFO).length})<`);
+  };
+
+  const _v25RenderLobby = window.renderLobby;
+  window.renderLobby = function(){
+    _v25RenderLobby();
+    const hub = document.getElementById('hubBody');
+    if (!hub) return;
+    if (curTab === 'deck') {
+      const topPanel = hub.querySelector('.px-panel.gold');
+      decorateCardsWithMeta(topPanel, (_, i) => save.deck[i]);
+      const ownedGrid = document.getElementById('v21OwnedGrid');
+      decorateCardsWithMeta(ownedGrid, el => (el.getAttribute('onclick') || '').match(/'([^']+)'/)?.[1]);
+    } else if (curTab === 'dex' && dexMode === 'towers') {
+      const dexGrid = document.getElementById('v21DexGrid');
+      decorateCardsWithMeta(dexGrid, el => (el.getAttribute('onclick') || '').match(/'([^']+)'/)?.[1]);
+    }
+  };
+
+  // 패치노트 v2.6 팝업 단일화 (v2.5 팝업 중복 방지)
+  let v26NoteShown = false;
+  window.openPatchNotesModal = function(markSeen=false){
+    if (markSeen && (save.seenPatch === PATCH_VER || v26NoteShown)) return;
+    if (markSeen) v26NoteShown = true;
+    SFX.click();
+    const notes = window.TD_PATCH_NOTES || [V26_NOTE];
+    openModal(`패치노트 (${PATCH_VER})`, `
+      ${notes.slice(0, 2).map(n => `
+        <div class="v25-pn-sec">
+          <div style="color:#38bdf8;margin-bottom:4px;"><strong>[${n.ver}] ${n.title}</strong></div>
+          ${n.items.map(line => `<div style="margin-bottom:4px;">• ${line}</div>`).join('')}
+        </div>`).join('')}
+      <button class="px-btn gold" style="width:100%;padding:8px;" onclick="v25AckPatchNotes()">확인${markSeen?' (다시 보지 않기)':''}</button>
+    `);
+  };
+  window.v25AckPatchNotes = function(){
+    save.seenPatch = PATCH_VER;
+    persist(); closeModal();
+  };
+
+  document.title = '포켓몬 타워 디펜스 DX ' + PATCH_VER;
+  loadSave();
+  renderLobby();
+  if (save.seenPatch !== PATCH_VER) {
+    setTimeout(() => openPatchNotesModal(true), 420);
+  }
+})();
+</script>
 
 </body>
 </html>
