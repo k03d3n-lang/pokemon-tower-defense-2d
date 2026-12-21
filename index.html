@@ -9156,6 +9156,190 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   renderLobby();
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.4.2 PWA UPDATE & SAVE GUARD ==================== -->
+<script>
+(function(){
+  if (window._tdV242Guard) return;
+  window._tdV242Guard = true;
+
+  const BAK_KEY = SAVE_KEY + '_BAK';
+  const TAG_KEY = 'PTD_HTML_ETAG';
+  const IDB_NAME = 'PTD_DX_BACKUP_DB';
+  const IDB_STORE = 'saves';
+  let allowResetOnce = false;
+
+  function parseSafe(raw){
+    if (!raw) return null;
+    try { const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }
+    catch(e) { return null; }
+  }
+
+  function saveScore(s){
+    if (!s || typeof s !== 'object') return 0;
+    const st = s.stats || {};
+    const clears = Object.values(s.clears || {}).reduce((a, b) => a + (b || 0), 0);
+    return Math.max(0, Object.keys(s.owned || {}).length - 12) * 100
+      + clears * 80 + (st.kills || 0) + (st.waves || 0) * 15 + (st.gacha || 0) * 30
+      + (s.bestInf || 0) * 25 + Object.keys(s.traitUnlocked || {}).length * 120
+      + Object.keys(s.shiny || {}).length * 50;
+  }
+
+  // 1) IndexedDB 보조 이중 백업 (localStorage 누락 대비)
+  function idbOpen(){
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej();
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej();
+    });
+  }
+  function idbWrite(raw){
+    idbOpen().then(db => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(raw, SAVE_KEY);
+    }).catch(() => {});
+  }
+  function idbRead(){
+    return idbOpen().then(db => new Promise(res => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(SAVE_KEY);
+      req.onsuccess = () => res(req.result || null);
+      req.onerror = () => res(null);
+    })).catch(() => null);
+  }
+
+  // 2) 빈 계정 덮어쓰기 차단 + 자동 이중 백업
+  const _prevPersist = window.persist;
+  window.persist = function(){
+    if (!allowResetOnce) {
+      const curMain = parseSafe(Store.get(SAVE_KEY));
+      const curBak = parseSafe(Store.get(BAK_KEY));
+      const best = saveScore(curMain) >= saveScore(curBak) ? curMain : curBak;
+      if (saveScore(best) >= 50 && saveScore(save) === 0) {
+        showToast('비정상 계정 초기화 시도를 차단했습니다!', 'warn');
+        return;
+      }
+    }
+    _prevPersist();
+    const raw = Store.get(SAVE_KEY);
+    if (!allowResetOnce && raw && saveScore(save) >= 20) {
+      Store.set(BAK_KEY, raw);
+      idbWrite(raw);
+    }
+  };
+
+  const _prevLoadSave = window.loadSave;
+  window.loadSave = function(){
+    const mainObj = parseSafe(Store.get(SAVE_KEY));
+    const bakRaw = Store.get(BAK_KEY);
+    const bakObj = parseSafe(bakRaw);
+    if (saveScore(bakObj) > saveScore(mainObj) && saveScore(mainObj) === 0 && bakRaw) {
+      Store.set(SAVE_KEY, bakRaw);
+    }
+    _prevLoadSave();
+    const raw = Store.get(SAVE_KEY);
+    if (raw && saveScore(save) >= 20) {
+      Store.set(BAK_KEY, raw);
+      idbWrite(raw);
+    }
+  };
+
+  const _prevReset = window.executeAccountReset;
+  if (_prevReset) {
+    window.executeAccountReset = function(){
+      allowResetOnce = true;
+      try {
+        _prevReset();
+        Store.set(BAK_KEY, '');
+        idbWrite('');
+      } finally { allowResetOnce = false; }
+    };
+  }
+
+  // localStorage가 비어 있을 때 IndexedDB 백업에서 자동 복구
+  idbRead().then(idbRaw => {
+    const idbObj = parseSafe(idbRaw);
+    if (saveScore(idbObj) >= 20 && saveScore(save) === 0 && idbRaw) {
+      Store.set(SAVE_KEY, idbRaw);
+      Store.set(BAK_KEY, idbRaw);
+      loadSave();
+      renderLobby();
+      showToast('이중 백업에서 기존 계정을 자동 복구했습니다!');
+    }
+  });
+
+  // 3) 웹앱 재설치 없이 캐시만 비우고 최신 HTML 강제 적용 (계정 100% 유지)
+  async function clearAppCachesOnly(){
+    try {
+      if (navigator.serviceWorker) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch(e) {}
+  }
+
+  window.v242ForceUpdate = async function(){
+    if (!location.protocol.startsWith('http')) {
+      return showToast('웹 주소(GitHub Pages)로 접속했을 때만 사용할 수 있습니다.', 'warn');
+    }
+    showToast('계정을 유지한 채 최신 버전을 불러옵니다...');
+    await clearAppCachesOnly();
+    try {
+      const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
+      const tag = r.headers.get('etag') || r.headers.get('last-modified') || '';
+      if (tag) Store.set(TAG_KEY, tag);
+    } catch(e) {}
+    location.replace(location.origin + location.pathname + '?u=' + Date.now());
+  };
+
+  // 실행 시 GitHub Pages 새 커밋 자동 감지 (무한 새로고침 방지 포함)
+  if (location.protocol.startsWith('http')) {
+    setTimeout(async () => {
+      try {
+        const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const tag = r.headers.get('etag') || r.headers.get('last-modified') || '';
+        if (!tag) return;
+        const prev = Store.get(TAG_KEY) || '';
+        if (prev && prev !== tag && !sessionStorage.getItem('PTD_UPD_' + tag)) {
+          sessionStorage.setItem('PTD_UPD_' + tag, '1');
+          Store.set(TAG_KEY, tag);
+          await clearAppCachesOnly();
+          showToast('새 업데이트 감지! 계정 유지 상태로 갱신합니다...');
+          setTimeout(() => location.replace(location.origin + location.pathname + '?u=' + Date.now()), 700);
+        } else {
+          Store.set(TAG_KEY, tag);
+        }
+      } catch(e) {}
+    }, 1200);
+  }
+
+  // 4) 설정 모달에 [최신 버전 적용 (계정 유지)] & 경로 진단 추가
+  const _prevOpenBackup = window.openBackupModal;
+  window.openBackupModal = function(){
+    _prevOpenBackup();
+    const mb = document.querySelector('#modalOv .modal-body');
+    if (!mb) return;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
+    const box = document.createElement('div');
+    box.className = 'px-sub';
+    box.style.cssText = 'padding:7px;border-color:#38bdf8;font-size:9.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:5px;';
+    box.innerHTML = `
+      <div><strong style="color:#38bdf8;">웹앱 업데이트 · 세이브 보호</strong> (${isStandalone ? '홈 화면 웹앱' : '일반 브라우저'})</div>
+      <div style="font-size:8.5px;color:#94a3b8;">접속 경로: ${location.host}${location.pathname}</div>
+      <button class="px-btn blue" style="width:100%;" onclick="v242ForceUpdate()">최신 버전 적용 (재설치 X · 계정 유지)</button>`;
+    mb.insertBefore(box, mb.firstChild);
+  };
+
+  loadSave();
+  renderLobby();
+})();
+</script>
 
 </body>
 </html>
