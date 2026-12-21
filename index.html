@@ -9049,6 +9049,113 @@ if(!save.tutDone) setTimeout(openTutorialModal, 350);
   renderLobby();
 })();
 </script>
+<!-- ==================== POKEMON TD DX v2.4.1 SAVE GUARD ==================== -->
+<script>
+(function(){
+  if (window._tdV241SaveGuard) return;
+  window._tdV241SaveGuard = true;
+
+  const BAK_KEY = SAVE_KEY + '_BAK';
+  let allowResetOnce = false;
+
+  function parseSafe(raw){
+    if (!raw) return null;
+    try { const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }
+    catch(e) { return null; }
+  }
+
+  function saveScore(s){
+    if (!s || typeof s !== 'object') return 0;
+    const st = s.stats || {};
+    const clears = Object.values(s.clears || {}).reduce((a, b) => a + (b || 0), 0);
+    return Math.max(0, Object.keys(s.owned || {}).length - 12) * 100
+      + clears * 80
+      + (st.kills || 0)
+      + (st.waves || 0) * 15
+      + (st.gacha || 0) * 30
+      + (s.bestInf || 0) * 25
+      + Object.keys(s.traitUnlocked || {}).length * 120
+      + Object.keys(s.shiny || {}).length * 50;
+  }
+
+  // 1) 진행도 있는 계정을 빈 계정이 덮어쓰는 사고 차단 + 자동 이중 백업
+  const _prevPersist = window.persist;
+  window.persist = function(){
+    if (!allowResetOnce) {
+      const curMain = parseSafe(Store.get(SAVE_KEY));
+      const curBak  = parseSafe(Store.get(BAK_KEY));
+      const bestStored = saveScore(curMain) >= saveScore(curBak) ? curMain : curBak;
+      if (saveScore(bestStored) >= 50 && saveScore(save) === 0) {
+        showToast('비정상 계정 초기화 시도를 차단했습니다!', 'warn');
+        return;
+      }
+    }
+    _prevPersist();
+    if (!allowResetOnce && saveScore(save) >= 20) {
+      const raw = Store.get(SAVE_KEY);
+      if (raw) Store.set(BAK_KEY, raw);
+    }
+  };
+
+  // 2) 메인 세이브가 비거나 손상됐을 때 자동 백업에서 복원
+  const _prevLoadSave = window.loadSave;
+  window.loadSave = function(){
+    const mainObj = parseSafe(Store.get(SAVE_KEY));
+    const bakRaw  = Store.get(BAK_KEY);
+    const bakObj  = parseSafe(bakRaw);
+    if (saveScore(bakObj) > saveScore(mainObj) && saveScore(mainObj) === 0 && bakRaw) {
+      Store.set(SAVE_KEY, bakRaw);
+    }
+    _prevLoadSave();
+    if (saveScore(save) >= 20) {
+      const raw = Store.get(SAVE_KEY);
+      if (raw) Store.set(BAK_KEY, raw);
+    }
+  };
+
+  // 3) 유저가 직접 누른 계정 초기화만 정상 허용
+  const _prevReset = window.executeAccountReset;
+  if (_prevReset) {
+    window.executeAccountReset = function(){
+      allowResetOnce = true;
+      try { _prevReset(); } finally { allowResetOnce = false; }
+    };
+  }
+
+  // 4) 설정 모달에 [자동 백업 복구] & 현재 저장 경로 표시 추가
+  window.restoreFromAutoBackup = function(){
+    const raw = Store.get(BAK_KEY);
+    if (!parseSafe(raw)) return showToast('저장된 자동 백업이 없습니다.', 'warn');
+    Store.set(SAVE_KEY, raw);
+    loadSave();
+    closeModal();
+    renderLobby();
+    showToast('자동 백업에서 계정을 복구했습니다!');
+  };
+
+  const _prevOpenBackup = window.openBackupModal;
+  window.openBackupModal = function(){
+    _prevOpenBackup();
+    const mb = document.querySelector('#modalOv .modal-body');
+    if (!mb) return;
+    const bakObj = parseSafe(Store.get(BAK_KEY));
+    const locTxt = (location.origin === 'null' || location.protocol === 'file:')
+      ? '로컬 파일(' + decodeURIComponent(location.pathname.split('/').pop() || 'file') + ')'
+      : (location.host + location.pathname);
+    const box = document.createElement('div');
+    box.className = 'px-sub';
+    box.style.cssText = 'padding:6px;border-color:#38bdf8;font-size:9px;color:#cbd5e1;display:flex;flex-direction:column;gap:5px;';
+    box.innerHTML = `
+      <div><strong style="color:#38bdf8;">세이브 보호 상태</strong> · 경로: ${locTxt}</div>
+      <div>자동 백업: ${bakObj ? `<strong style="color:#4ade80;">보관 중 (보유 ${Object.keys(bakObj.owned||{}).length}종 · ${bakObj.gold||0}G)</strong>` : '<span style="color:#94a3b8;">없음</span>'}</div>
+      ${bakObj ? '<button class="px-btn blue" style="width:100%;" onclick="restoreFromAutoBackup()">자동 백업에서 즉시 복구</button>' : ''}`;
+    mb.appendChild(box);
+  };
+
+  loadSave();
+  renderLobby();
+})();
+</script>
 
 </body>
 </html>
