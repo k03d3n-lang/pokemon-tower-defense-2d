@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.0</title>
+<title>포켓몬 타워 디펜스 DX v3.1</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -381,9 +381,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.0 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.1 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.0';
+const VERSION = 'v3.1';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -665,9 +665,9 @@ function regT(key, id, name, rar, cat, stage, size, cost, types, cfg){
 regT('meowth', 52, '나옹', 'R', '농장', '경제', 1, 140, ['노말'], { farm:95, atks:[A('고양이돈받기','노말','single',12,1.35,76,HGA,0)], desc:'매 웨이브 골드 생산 + 약한 원거리 견제 (1x1)' });
 regT('persian', 53, '페르시온', 'SR', '농장', '경제', 2, 240, ['노말'], { farm:125, atks:[A('고양이돈받기','노말','single',22,0.85,88,HGA,0)], desc:'매 웨이브 125G 생산 + 초반 적 견제 (2x2)' });
 regT('blissey', 242, '해피너스', 'SR', '농장', '경제', 2, 300, ['노말'], { farm:135, sup:{ cureCd:5.2, rng:106 }, atks:[], desc:'골드 생산 + 범위 내 아군 기절 치유 (2x2)' });
-regT('gholdengo', 1000, '타부자고', 'SSR', '농장', '경제', 2, 430, ['강철','고스트'], {
-  farm:150, atks:[A('골드러시','강철','cone',46,1.15,102,HGAW,0,{deg:56}), A('섀도볼','고스트','splash',52,1.55,112,HGAW,0,{splashR:38})],
-  desc:'기절·독에 걸리지 않는 공격형 농장! 웨이브 150G + 골드러시 명중마다 +2G 획득'
+regT('gholdengo', 1000, '타부자고', 'SSR', '농장', '경제', 2, 440, ['강철','고스트'], {
+  farm:155, atks:[A('골드러시','강철','cone',18,1.65,86,HGAW,0,{deg:52}), A('섀도볼','고스트','splash',24,2.15,94,HGAW,0,{splashR:32})],
+  desc:'기절·독 면역 순수 경제형 농장! 딜은 낮지만 웨이브 155G + 골드러시 명중마다 +2G 수금'
 });
 regT('mew', 151, '뮤', 'UR', '농장', '초반', 1, 280, ['에스퍼'], { farm:80, sup:{ spdBuff:0.14, cureCd:4.5, rng:98 }, atks:[A('사이코키네시스','에스퍼','single',38,0.78,112,HGAW,0)], desc:'1x1 만능 초방! 골드 + 공속 버프 + 기절 치유 + 아군 기술 복사' });
 regT('sandyshocks', 989, '모래털가죽', 'SSR', '농장', '경제', 2, 350, ['전기','땅'], {
@@ -701,9 +701,9 @@ regT('wo_chien', 1001, '총지엔', 'UR', '지원', '지원', 3, 740, ['악','�
   desc:'주변 아군 공속을 높이고 기절을 치유하며, 적을 크게 느리고 약하게 만듭니다'
 });
 regT('xerneas', 716, '제르네아스', 'UR', '지원', '후반', 3, 910, ['페어리'], {
-  pmd:'', sup:{ rng:132, dmgBuff:0.22, spdBuff:0.14, cureCd:4.5 },
-  atks:[A('문포스','페어리','single',108,1.12,140,HGAW,0), A('매지컬샤인','페어리','cone',96,1.72,118,HGAW,0,{deg:64})],
-  desc:'주변 아군 공격력 +22% · 공속 +14% · 기절 치유와 함께 원거리 공격을 지원합니다'
+  pmd:'', sup:{ rng:148, dmgBuff:0.34, spdBuff:0.24, cureCd:3.8 },
+  atks:[A('문포스','페어리','single',52,1.28,136,HGAW,0), A('매지컬샤인','페어리','cone',44,1.85,112,HGAW,0,{deg:64})],
+  desc:'최상위 버프 UR! 자체 딜은 낮지만 주변 아군 공격력 +34% · 공속 +24% · 빠른 기절 치유'
 });
 
 // [초반 방어]
@@ -951,6 +951,21 @@ regT('reshiram', 643, '레시라무', 'UR', '광역', '후반', 3, 950, ['드래
   atks:[A('푸른불꽃','불꽃','line',136,1.48,150,HGAW,0,{burn:1}), A('크로스플레임','불꽃','splash',104,1.65,128,HGAW,0,{splashR:48,burn:1})],
   desc:'적의 철벽 방어를 무시하는 푸른불꽃 빔과 화상 폭발로 후반 라인을 정리합니다'
 });
+regT('kyurem', 646, '큐레무', 'UR', '광역', '후반', 3, 940, ['드래곤','얼음'], {
+  pmd:'',
+  atks:[A('얼다세계','얼음','full',112,1.65,122,HGAW,0,{slow:0.32,slowT:2.5}), A('용의파동','드래곤','line',118,1.42,146,HGAW,0)],
+  desc:'전방위 얼다세계 감속 + 직선 용의파동! 유전자쐐기 장착 5강 시 화이트/블랙 큐레무 각성'
+});
+regT('solgaleo', 791, '솔가레오', 'UR', '광역', '후반', 3, 950, ['에스퍼','강철'], {
+  pmd:'',
+  atks:[A('메테오드라이브','강철','line',142,1.40,152,HGAW,0), A('플레어드라이브','불꽃','splash',116,1.52,134,HGAW,0,{splashR:48,burn:1})],
+  desc:'태양의 사자! 철벽·보호막 방어를 무시하는 메테오드라이브와 화상 폭발을 씁니다'
+});
+regT('lunala', 792, '루나아라', 'UR', '광역', '후반', 3, 950, ['에스퍼','고스트'], {
+  pmd:'',
+  atks:[A('섀도레이','고스트','line',144,1.42,156,HGAW,0), A('문포스','페어리','splash',114,1.48,140,HGAW,0,{splashR:46,slow:0.24,slowT:2.2})],
+  desc:'달의 사자! 철벽·보호막 방어를 무시하는 섀도레이 빔과 감속 문포스로 적을 제압합니다'
+});
 regT('giratina', 487, '기라티나', 'UR', '연쇄', '후반', 3, 960, ['고스트','드래곤'], { atks:[A('용의파동','드래곤','chain',80,0.92,142,HGAW,0,{chains:5}), A('섀도다이브','고스트','full',122,1.98,114,HGAW,0)], desc:'3x3 5연쇄 용의파동 + 반전 차원문 순차 기습' });
 regT('rayquaza', 384, '레쿠쟈', 'UR', '광역', '후반', 3, 980, ['드래곤','비행'], { atks:[A('화룡점정','비행','line',142,1.42,152,HGAW,0), A('용성군','드래곤','splash',126,1.98,120,HGA,0,{splashR:54})], desc:'3x3 왕복 관통 화룡점정 + 용성군' });
 regT('calyrex', 898, '흑마 버드렉스', 'UR', '스플래쉬', '후반', 2, 980, ['에스퍼','고스트'], { apiId:10194, pmd:'', atks:[A('사이코쇼크','에스퍼','single',78,0.68,112,HGAW,0), A('아스트랄비트','고스트','splash',138,1.45,140,HGAW,0,{splashR:56})], desc:'초고속 사이코쇼크 + 6발 유도 영혼탄막' });
@@ -991,11 +1006,19 @@ const AWAKEN_INFO = {
   m_diancie:   { kind:'mega', badge:'메가', forms:[{ stone:'diancite', spec:{ name:'메가디안시', apiId:10075, pmd:'0719/0001', types:['바위','페어리'], atks:[A('다이아스톰','바위','full',126,1.30,114,HGAW,0), A('문포스','페어리','line',138,1.72,138,HGAW,0)] } }] },
   p_kyogre:    { kind:'primal', badge:'원시', forms:[{ stone:'blue_orb', spec:{ name:'원시가이오가', apiId:10077, pmd:'0382/0001', types:['물'], atks:[A('근원의파동','물','full',180,1.55,124,HGAW,0), A('번개','전기','chain',128,0.98,152,HGAW,0,{chains:6})] } }] },
   p_groudon:   { kind:'primal', badge:'원시', forms:[{ stone:'red_orb', spec:{ name:'원시그란돈', apiId:10078, pmd:'0383/0001', types:['땅','불꽃'], atks:[A('단애의칼','땅','full',192,1.62,120,HGW,0), A('분화','불꽃','splash',162,1.15,146,HGAW,0,{splashR:60,burn:1})] } }] },
-  f_zacian:    { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'자시안(검의왕)', apiId:10188, pmd:'0888/0001', types:['페어리','강철'], atks:[A('거수참','강철','line',195,1.18,142,HGAW,0), A('성스러운칼','격투','single',145,0.50,90,HGAW,0)] } }] },
-  zamazenta:   { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'자마젠타(방패왕)', apiId:10189, pmd:'0889/0001', types:['격투','강철'], atks:[A('거수탄','강철','line',162,1.18,136,HGAW,0,{knock:24}), A('바디프레스','격투','full',134,1.52,102,HGAW,0,{stun:0.85})] } }] },
+  f_zacian:    { kind:'form', badge:'각성', forms:[{ stone:'rusted_sword', spec:{ name:'자시안(검의왕)', apiId:10188, pmd:'0888/0001', types:['페어리','강철'], atks:[A('거수참','강철','line',195,1.18,142,HGAW,0), A('성스러운칼','격투','single',145,0.50,90,HGAW,0)] } }] },
+  zamazenta:   { kind:'form', badge:'각성', forms:[{ stone:'rusted_shield', spec:{ name:'자마젠타(방패왕)', apiId:10189, pmd:'0889/0001', types:['격투','강철'], atks:[A('거수탄','강철','line',162,1.18,136,HGAW,0,{knock:24}), A('바디프레스','격투','full',134,1.52,102,HGAW,0,{stun:0.85})] } }] },
   f_zygarde:   { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'퍼펙트 지가르데', apiId:10120, pmd:'0718/0002', types:['드래곤','땅'], atks:[A('사우전드애로','땅','full',158,1.25,124,HGAW,0,{slow:0.25,slowT:2.0}), A('코어퍼니셔','드래곤','line',218,1.85,156,HGAW,0)] } }] },
   f_palafin:   { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'돌핀맨(히어로)', apiId:10256, pmd:'0964/0001', types:['물'], atks:[A('제트펀치','물','single',128,0.46,102,HGAW,0), A('웨이브태클','물','splash',148,1.38,126,HGAW,0,{splashR:50})] } }] },
-  f_necrozma:  { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'울트라네크로즈마', apiId:10157, pmd:'0800/0003', types:['에스퍼','드래곤'], atks:[A('포톤가이저','에스퍼','line',205,1.20,160,HGAW,0), A('하늘을태우는빛','드래곤','full',186,1.88,136,HGAW,0)] } }] },
+  f_necrozma:  { kind:'form', badge:'각성', forms:[
+    { stone:'n_solarizer', spec:{ name:'네크로즈마(황혼의 갈기)', apiId:10155, pmd:'0800/0001', types:['에스퍼','강철'], atks:[A('메테오드라이브','강철','line',192,1.18,154,HGAW,0), A('포톤가이저','에스퍼','splash',166,1.45,142,HGAW,0,{splashR:52})] } },
+    { stone:'n_lunarizer', spec:{ name:'네크로즈마(새벽의 날개)', apiId:10156, pmd:'0800/0002', types:['에스퍼','고스트'], atks:[A('섀도레이','고스트','line',194,1.20,158,HGAW,0), A('포톤가이저','에스퍼','splash',164,1.42,146,HGAW,0,{splashR:52})] } },
+    { stone:'ultranecrozium_z', spec:{ name:'울트라네크로즈마', apiId:10157, pmd:'0800/0003', types:['에스퍼','드래곤'], atks:[A('포톤가이저','에스퍼','line',205,1.20,160,HGAW,0), A('하늘을태우는빛','드래곤','full',186,1.88,136,HGAW,0)] } }
+  ] },
+  kyurem:      { kind:'form', badge:'각성', forms:[
+    { stone:'dna_splicers_w', spec:{ name:'화이트큐레무', apiId:10023, pmd:'0646/0001', types:['드래곤','얼음'], atks:[A('콜드플레어','얼음','splash',186,1.35,152,HGAW,0,{splashR:56,burn:1,slow:0.35,slowT:2.6}), A('크로스플레임','불꽃','line',178,1.22,158,HGAW,0,{burn:1})] } },
+    { stone:'dna_splicers_b', spec:{ name:'블랙큐레무', apiId:10022, pmd:'0646/0002', types:['드래곤','얼음'], atks:[A('프리즈볼트','얼음','line',194,1.32,154,HGAW,0,{stun:0.75,slow:0.35,slowT:2.6}), A('크로스썬더','전기','chain',148,1.02,148,HGAW,0,{chains:5})] } }
+  ] },
   terapagos_t: { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'테라파고스(테라스탈)', apiId:10276, pmd:'', types:['노말'], atks:[A('테라클러스터','페어리','line',178,1.15,146,HGAW,0), A('프리즘실드파','에스퍼','full',142,1.65,118,HGAW,0,{slow:0.35,slowT:2.2})] } }] },
   eternatus:   { kind:'form', badge:'다이맥스', forms:[{ stone:'hero_crest', spec:{ name:'무한다이맥스', apiId:10190, pmd:'', types:['독','드래곤'], atks:[A('무한포','드래곤','line',245,1.42,200,HGAW,0), A('다이맥스캐논','독','splash',180,1.28,160,HGAW,0,{splashR:60})] } }] }
 };
@@ -1058,7 +1081,14 @@ const TD_ITEMS = {
   blue_orb:       { cat:'stone',  name:'쪽빛구슬',      price:2350, slug:'blue-orb', for:['p_kyogre'], desc:'5강 → 원시가이오가 각성' },
   red_orb:        { cat:'stone',  name:'주홍구슬',      price:2350, slug:'red-orb', for:['p_groudon'], desc:'5강 → 원시그란돈 각성' },
   meteorite:      { cat:'stone',  name:'운석 조각',     price:2350, slug:'comet-shard', for:['rayquaza'], desc:'5강 → 메가레쿠쟈 각성' },
-  hero_crest:     { cat:'stone',  name:'전설의 문장',   price:2350, slug:'star-piece', for:['f_zacian','zamazenta','f_zygarde','f_palafin','f_necrozma','terapagos_t','eternatus'], desc:'5강 → 전설 폼·다이맥스 각성' }
+  rusted_sword:   { cat:'stone',  name:'녹슨검',        price:2350, slug:'rusted-sword', for:['f_zacian'], desc:'5강 → 자시안(검의왕) 각성' },
+  rusted_shield:  { cat:'stone',  name:'녹슨방패',      price:2350, slug:'rusted-shield', for:['zamazenta'], desc:'5강 → 자마젠타(방패왕) 각성' },
+  n_solarizer:    { cat:'stone',  name:'네크로플러스솔',price:2200, slug:'n-solarizer', for:['f_necrozma'], desc:'5강 → 황혼의 갈기 각성' },
+  n_lunarizer:    { cat:'stone',  name:'네크로플러스루나',price:2200, slug:'n-lunarizer', for:['f_necrozma'], desc:'5강 → 새벽의 날개 각성' },
+  ultranecrozium_z:{ cat:'stone', name:'울트라네크로Z', price:2400, slug:'ultranecrozium-z', for:['f_necrozma'], desc:'5강 → 울트라네크로즈마 각성' },
+  dna_splicers_w: { cat:'stone',  name:'유전자쐐기(백)',price:2350, slug:'dna-splicers', for:['kyurem'], desc:'5강 → 화이트큐레무 각성' },
+  dna_splicers_b: { cat:'stone',  name:'유전자쐐기(흑)',price:2350, slug:'dna-splicers', for:['kyurem'], desc:'5강 → 블랙큐레무 각성' },
+  hero_crest:     { cat:'stone',  name:'전설의 문장',   price:2350, slug:'star-piece', for:['f_zygarde','f_palafin','terapagos_t','eternatus'], desc:'5강 → 지가르데·돌핀맨·테라파고스·무한다이노 각성' }
 };
 function tdItemIco(key, cls='ico-lg'){
   const it = TD_ITEMS[key], fb = PX.gem || PX.gold;
@@ -1142,7 +1172,10 @@ const V24_MECHS = {
   gliscor:{ title:'추락 지진 · 맹독', desc:'공중 적을 땅으로 떨어뜨려 기절시키고 최대 체력 비례 독 피해를 줍니다.' },
   keldeo:{ title:'방어 무시 신비의칼', desc:'1x1 크기로 적의 철벽 방어를 무시하는 직선 관통 공격을 씁니다.' },
   reshiram:{ title:'터보블레이즈 · 화염 길', desc:'적의 철벽 방어를 무시하며 푸른불꽃 경로에 3.5초 불꽃 길을 남깁니다.' },
-  yveltal:{ title:'데스윙 처형 · 체력 흡수', desc:'체력이 30% 이하인 적에게 강하고, 웨이브당 1회 처치 시 기지 체력을 +1 회복합니다.' }
+  yveltal:{ title:'데스윙 처형 · 체력 흡수', desc:'체력이 30% 이하인 적에게 강하고, 웨이브당 1회 처치 시 기지 체력을 +1 회복합니다.' },
+  kyurem:{ title:'얼다세계 · 유전자 각성', desc:'주변 적을 넓게 얼려 느리게 만들며, 유전자쐐기 장착 5강 시 화이트/블랙 큐레무로 변신합니다.' },
+  solgaleo:{ title:'메테오드라이브 관통', desc:'적의 철벽·보호막 방어를 무시하는 태양 광선으로 보스와 방패 적을 뚫어냅니다.' },
+  lunala:{ title:'섀도레이 관통', desc:'적의 철벽·보호막 방어를 무시하는 달빛 광선과 감속 문포스로 적을 제압합니다.' }
 };
 
 const M_LABEL = { d:'누적 피해', f:'누적 수금(G)', w:'방어/지원 웨이브', s:'아군 소환', b:'장벽 전개/방어', c:'기절·넉백 발동' };
@@ -1278,6 +1311,9 @@ const TRAIT_ROWS = [
   ['f_zygarde','스웜체인지','d',5800000,'groundAir','사우전드애로가 공중 적 추락 + Z레이저 +15%'],
   ['f_necrozma','브레인포스','d',6000000,'brainForce','약점 상성 적에게 피해 +28% 추가'],
   ['eternatus','무한다이맥스','d',6200000,'eternaMax','보스 웨이브 중 전체 피해 +25% · 독 방어력 감소 강화'],
+  ['kyurem','프레셔','d',5800000,'kyuSlow','느려지거나 얼어붙은 적에게 피해 +22%'],
+  ['solgaleo','메탈프로텍트','d',5800000,'solShield','기절·독 지속 -50% · 보스/방패 적 1.25배'],
+  ['lunala','스펙터가드','d',5800000,'lunaGuard','기절·독 지속 -50% · 체력 70% 이상 적 1.25배'],
   ['arceus','멀티타입','d',6500000,'multiType','빛기둥이 각 적의 최대 약점 속성으로 자동 변화']
 ];
 const V24_TRAITS = {};
@@ -1314,7 +1350,7 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       gallade:'0475', corviknight:'0823', dondozo:'0977', annihilape:'0979', baxcalibur:'0998', archaludon:'1018', eternatus:'0890',
       kleavor:'0900', ursaluna:'0901', basculegion:'0902', sneasler:'0903', overqwil:'0904', kingambit:'0983',
       chi_yu:'1004', chien_pao:'1002', wo_chien:'1001', decidueye:'0724', chandelure:'0609', gliscor:'0472',
-      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716'
+      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792'
     };
     Object.entries(DIRECT_DEX).forEach(([k,dex])=>{
       const e=tr[dex];
@@ -1441,6 +1477,12 @@ const WEATHER_SRC = { torkoal:'sun', koraidon:'sun', pelipper:'rain', milotic:'r
 const FIELD_SRC = { miraidon:'elec', mewtwo:'psy', cresselia:'psy' };
 
 const TD_PATCH_NOTES = [
+  { ver:'v3.1', title:'밸런스 조정 · 펄기아 이펙트 · 공격 각도 표시 · 전설 3종 & 폼체인지', items:[
+    '<strong>타부자고 & 제르네아스 밸런스 조정:</strong> 타부자고는 공격력을 낮춰 순수 경제형 농장으로 조정했고, 제르네아스는 딜을 낮추는 대신 아군 공격+34%·공속+24% 최상위 버퍼로 개편했습니다.',
+    '<strong>펄기아 이펙트 리워크:</strong> 공간절단 차원 균열 참격과 강착원반·별빛 입자가 도는 우주 블랙홀 도트 연출로 업그레이드했습니다.',
+    '<strong>공격 각도·범위 시각화:</strong> 타워 선택 및 배치 미리보기 시 부채꼴 각도, 직선 빔 경로, 스플래쉬 폭발 반경까지 함께 표시됩니다.',
+    '<strong>신규 UR 3종 & 전용 각성 도구:</strong> 큐레무(유전자쐐기 백/흑 → 화이트·블랙큐레무), 솔가레오, 루나아라 추가! 자시안(녹슨검)·자마젠타(녹슨방패) 전용 도구 분리 및 네크로즈마 3종 폼체인지(황혼의 갈기·새벽의 날개·울트라)가 추가되었습니다.'
+  ]},
   { ver:'v3.0', title:'코드 전면 대정비 · 버그 일괄 수정 · 2중 공격 & 쉬운 설명', items:[
     '<strong>25겹 패치 완전 통합:</strong> 중복 실행되던 부팅·렌더·네트워크 호출을 하나로 합쳐 로딩과 프레임을 최적화했습니다.',
     '<strong>도구 UI 초소형화 & 패치노트 복구:</strong> 카드 안 도구 아이콘(13px)과 3열 미니 도구 상점·가방·장착 창, 전 버전 패치노트 열람을 정상 적용했습니다.',
@@ -1605,11 +1647,10 @@ function loadSave(){
       delete save.owned[oldK]; save.gold += refundG;
     }
   });
-  // Remove kyurem if somehow present from earlier test
-  if (save.owned.kyurem) {
-    if (save.equip.kyurem) { save.inv[save.equip.kyurem]=(save.inv[save.equip.kyurem]||0)+1; delete save.equip.kyurem; }
-    delete save.owned.kyurem; save.gold += 3000; changed = true;
-  }
+  // Migrate legacy hero_crest on Zacian/Zamazenta/Necrozma to their dedicated stones
+  if (save.equip.f_zacian === 'hero_crest') { save.equip.f_zacian = 'rusted_sword'; changed = true; }
+  if (save.equip.zamazenta === 'hero_crest') { save.equip.zamazenta = 'rusted_shield'; changed = true; }
+  if (save.equip.f_necrozma === 'hero_crest') { save.equip.f_necrozma = 'ultranecrozium_z'; changed = true; }
 
   // Eternatus 100W gate sync
   const bestInf = save.bestInf || 0;
@@ -1964,7 +2005,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.0 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.1 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -3341,11 +3382,14 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(key==='hydreigon'&&trOn&&e.isBoss&&a.name==='용성군') dmg*=1.18;
   if(key==='haxorus'&&trOn&&Math.random()<0.15) dmg*=1.45;
   if(key==='heatran'&&trOn&&e.burnT>0) dmg*=1.20;
+  if(key==='kyurem'&&trOn&&(e.slowT>0||e.eStunT>0)) dmg*=1.22;
+  if(key==='solgaleo'&&trOn&&(e.isBoss||e.def?.role==='taunt')) dmg*=1.25;
+  if(key==='lunala'&&trOn&&e.hp>=e.maxHp*0.70) dmg*=1.25;
   if(key==='screamtail'&&trOn){ e.vulnT=Math.max(e.vulnT||0,3.0); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); }
   if(a._critMult) dmg*=a._critMult;
 
   // Defense Reduction & Piercing
-  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||(key==='haxorus'&&trOn));
+  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn));
   if(e.ironDefT>0 && !pierce) dmg*=0.62;
   if(e.shield>0 && e.key==='boss_eternamax' && !pierce) dmg*=0.85;
   // Area Zero Terastal 50% Halving (applied once)
@@ -3434,14 +3478,14 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
     G.enemies.forEach(e=>{ if(!e.dead&&canAtkHit(atk,e)&&distSeg(e.x,e.y,t.x,t.y,ex,ey)<=18){ hitEnemy(e,Math.round(dmg*0.72),Object.assign({},atk,{_noTimeMark:true}),t); if(!e.dead){e.timeMarkT=2.2;e.timeMarkPool=e.timeMarkPool||0;e.timeMarkSrc=t;} } });
     return;
   }
-  // Balanced Palkia Black Hole (unified r:42, life:1.85, cd:4.8, max 1 per tower)
+  // Palkia Spacial Rend (Dimensional Rift Slash) + Pretty Accretion Disk Black Hole
   if(key==='palkia'&&atk.name==='공간절단'){
-    G.vfx.push({kind:'line',type:'드래곤',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,life:0.26,max:0.26});
+    G.v24Fx.push({kind:'spacial_rend',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,ang,life:0.38,max:0.38});
     hitEnemy(tgt,Math.round(dmg*0.52),atk,t);
     const hasOwn=G.v24Zones.some(z=>z.kind==='blackhole'&&z.src===t);
     if((t._bhCd||0)<=0&&!hasOwn&&G.v24Zones.length<18){
       t._bhCd=4.8;
-      G.v24Zones.push({kind:'blackhole',src:t,atk,x:tgt.x,y:tgt.y,r:42,life:1.85,max:1.85,tick:0.28,dps:Math.round(dmg*0.18),col:'#a855f7'});
+      G.v24Zones.push({kind:'blackhole',src:t,atk,x:tgt.x,y:tgt.y,r:42,life:1.85,max:1.85,tick:0.28,dps:Math.round(dmg*0.18),col:'#e879f9'});
     }
     return;
   }
@@ -3727,7 +3771,7 @@ function updateTD(dt){
         else {
           let cut=(it?.stunRes||0)+(G.env.field==='elec'?0.5:0);
           if(eff==='innerExec') cut+=0.6; if(eff==='bossFocus'||eff==='heavyQuake'||eff==='thickFat'||eff==='glisToxic') cut+=0.5;
-          if(t.key==='hydreigon'&&hasTrait('hydreigon')) cut+=0.4;
+          if(t.key==='hydreigon'&&hasTrait('hydreigon')) cut+=0.4; if((t.key==='solgaleo'||t.key==='lunala')&&hasTrait(t.key)) cut+=0.5;
           t.stunT=Math.max(0,t.stunT-dt*(1+cut));
           if(t.key==='ursaluna'&&hasTrait('ursaluna')){ t.v24AtkT=5.0; t.v24AtkAmt=0.35; }
           if(t.key==='annihilape'&&hasTrait('annihilape')){ t.v24AtkT=6.0; t.v24AtkAmt=0.35; }
@@ -3892,14 +3936,34 @@ function pDither(cx,cy,r,col,ph=0){ const rr=Math.round(r), r2=r*r, x0=Math.roun
 
 function drawRangesForTower(g,cx,cy,def,rngM,t,okCol=null){
   const atks=t?getTowerAtks(t):def.atks;
+  const aimAng = t ? (t.ang || 0) : 0;
   if(def.sup){
     const sr=def.sup.rng*rngM; g.save(); g.fillStyle='rgba(74,222,128,0.10)'; g.strokeStyle='#4ade80'; g.lineWidth=1.8; g.setLineDash([5,4]);
     g.beginPath(); g.arc(cx,cy,sr,0,Math.PI*2); g.fill(); g.stroke(); g.setLineDash([]); g.restore();
   }
   atks.forEach((atk,i)=>{
     const r=atk.rng*rngM, col=okCol||(TYPE_COL[atk.type]||'#38bdf8');
-    g.save(); g.fillStyle=i===0?'rgba(56,189,248,0.09)':'rgba(250,204,21,0.07)'; g.strokeStyle=col; g.lineWidth=i===0?1.8:1.5;
-    if(i===1) g.setLineDash([3,3]); g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill(); g.stroke(); g.setLineDash([]); g.restore();
+    g.save();
+    // Base circular range
+    g.fillStyle=i===0?'rgba(56,189,248,0.08)':'rgba(250,204,21,0.06)'; g.strokeStyle=col; g.lineWidth=i===0?1.8:1.4;
+    if(i===1) g.setLineDash([3,3]);
+    g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill(); g.stroke(); g.setLineDash([]);
+
+    // Attack angle / shape indicator (cone sector, line beam path, splash radius)
+    if(atk.style==='cone'){
+      const half=((atk.deg||55)/2)*Math.PI/180;
+      g.fillStyle='rgba(250,204,21,0.22)'; g.strokeStyle='#fef08a'; g.lineWidth=1.6;
+      g.beginPath(); g.moveTo(cx,cy); g.arc(cx,cy,r,aimAng-half,aimAng+half); g.closePath(); g.fill(); g.stroke();
+    } else if(atk.style==='line'){
+      const ex=cx+Math.cos(aimAng)*r, ey=cy+Math.sin(aimAng)*r;
+      g.strokeStyle='rgba(254,240,138,0.72)'; g.lineWidth=6; g.setLineDash([6,4]);
+      g.beginPath(); g.moveTo(cx,cy); g.lineTo(ex,ey); g.stroke(); g.setLineDash([]);
+    } else if(atk.style==='splash'&&atk.splashR){
+      const spR=atk.splashR*(G?.env?.field==='psy'?1.15:1), sx=cx+Math.cos(aimAng)*Math.min(r*0.72,r-10), sy=cy+Math.sin(aimAng)*Math.min(r*0.72,r-10);
+      g.fillStyle='rgba(249,115,22,0.16)'; g.strokeStyle='#fb923c'; g.lineWidth=1.3; g.setLineDash([3,3]);
+      g.beginPath(); g.arc(sx,sy,spR,0,Math.PI*2); g.fill(); g.stroke(); g.setLineDash([]);
+    }
+    g.restore();
   });
 }
 
@@ -3982,9 +4046,26 @@ function drawTD(now){
     G.v24Zones.forEach(z=>{
       const zx=z.x/2, zy=z.y/2, zr=z.r/2;
       if(z.kind==='blackhole'){
-        pDither(zx,zy,zr,'rgba(30,10,58,0.85)',fr%4); pDither(zx,zy,zr*0.45,'#090314',0);
-        for(let arm=0;arm<4;arm++){ const ba=now*0.0055+arm*Math.PI/2; for(let s=3;s<=zr;s+=1.6){ const sa=ba+s*0.14; pDot(zx+Math.cos(sa)*s,zy+Math.sin(sa)*s,s<zr*0.4?'#f5d0fe':'#a855f7',s<zr*0.5?2:1); } }
-        pRing(zx,zy,zr,'#a855f7',true,fr);
+        // Pretty Cosmic Accretion Disk + Event Horizon + Infalling Starlight
+        pDither(zx,zy,zr,'rgba(46,16,101,0.75)',fr%4);
+        pRing(zx,zy,zr,'#38bdf8',true,fr);
+        pRing(zx,zy,zr*0.78,'#e879f9',true,(fr+1)%2);
+        for(let arm=0;arm<3;arm++){
+          const ba=now*0.0065+arm*(Math.PI*2/3);
+          for(let s=4;s<=zr;s+=1.5){
+            const sa=ba+s*0.16;
+            const col=s<zr*0.42?'#ffffff':(s<zr*0.72?'#f0abfc':'#38bdf8');
+            pDot(zx+Math.cos(sa)*s,zy+Math.sin(sa)*s,col,s<zr*0.55?2:1);
+          }
+        }
+        // Dark Event Horizon Core + White Photon Ring
+        pDither(zx,zy,zr*0.36,'#05020d',0);
+        pRing(zx,zy,zr*0.38,'#fdf4ff',false,0);
+        // Starlight particles being pulled inward
+        for(let k=0;k<6;k++){
+          const ph=((now*0.002+k*0.17)%1), rr=zr*(1.15-ph*0.78), pa=k*1.05+ph*2.2;
+          pDot(zx+Math.cos(pa)*rr,zy+Math.sin(pa)*rr,k%2?'#bae6fd':'#f5d0fe',1);
+        }
       } else if(z.kind==='lava_line'){ pBeam(z.x1/2,z.y1/2,z.x2/2,z.y2/2,z.col||'#ef4444',5); }
       else { pDither(zx,zy,zr,z.col||'#f97316',fr%4); pRing(zx,zy,zr,z.col||'#f97316',true,fr); }
     });
@@ -3992,7 +4073,15 @@ function drawTD(now){
     G.v24Beams.forEach(b=>{ if(b.tgt&&!b.tgt.dead) pBeam(b.src.x/2,b.src.y/2,b.tgt.x/2,b.tgt.y/2,'#ec4899',3+b.ramp*2); });
     G.v24Fx.forEach(f=>{
       const a=Math.max(0,f.life/f.max), t=1-a;
-      if(f.kind==='pillar'){ const x=Math.round(f.x/2), hw=Math.max(1,Math.round(5*a)); px.fillStyle=f.col; px.fillRect(x-hw,0,hw*2+1,Math.round(f.y/2)+3); px.fillStyle='#fff'; px.fillRect(x,0,1,Math.round(f.y/2)+3); }
+      if(f.kind==='spacial_rend'){
+        // Palkia dimensional rift tear: magenta + cyan + white crystal slash
+        const x1=f.x1/2, y1=f.y1/2, x2=f.x2/2, y2=f.y2/2;
+        pBeam(x1,y1,x2,y2,'#e879f9',Math.max(2,Math.round(5*a)));
+        const ca=f.ang+Math.PI/2, sl=13*(0.5+t*0.6);
+        pLine(x2-Math.cos(ca)*sl,y2-Math.sin(ca)*sl,x2+Math.cos(ca)*sl,y2+Math.sin(ca)*sl,'#38bdf8',3);
+        pLine(x2-Math.cos(ca)*sl*0.85,y2-Math.sin(ca)*sl*0.85,x2+Math.cos(ca)*sl*0.85,y2+Math.sin(ca)*sl*0.85,'#ffffff',1);
+        pRing(x2,y2,9*t,'#f0abfc',true,fr);
+      } else if(f.kind==='pillar'){ const x=Math.round(f.x/2), hw=Math.max(1,Math.round(5*a)); px.fillStyle=f.col; px.fillRect(x-hw,0,hw*2+1,Math.round(f.y/2)+3); px.fillStyle='#fff'; px.fillRect(x,0,1,Math.round(f.y/2)+3); }
       else if(f.kind==='dash_beam') pBeam(f.x1/2,f.y1/2,f.x2/2,f.y2/2,f.col,6*a);
       else if(f.kind==='zigzag') for(let i=1;i<f.pts.length;i++) pBeam(f.pts[i-1].x/2,f.pts[i-1].y/2,f.pts[i].x/2,f.pts[i].y/2,f.col,3*a);
       else if(f.kind==='grid') f.lines.forEach(ln=>pBeam(ln.x1/2,ln.y1/2,ln.x2/2,ln.y2/2,f.col,4*a));
