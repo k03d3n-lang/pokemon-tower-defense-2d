@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.3</title>
+<title>포켓몬 타워 디펜스 DX v3.4</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -304,6 +304,33 @@
   #toastBox { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 200; width: 90%; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
   .toast { background: #151e38; border: 2px solid #facc15; padding: 4px 10px; font-size: 11px; text-align: center; }
   .toast.warn { border-color: #ef4444; color: #fecaca; }
+
+  /* v3.4 Play UI Redesign, Multi-Filter, Augments, Gym Badges */
+  .qstrip { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; align-items: stretch; }
+  .badge-pill { background: #141c36; border: 2px solid #facc15; padding: 4px 7px; font-size: 9.5px; color: #fef08a; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
+  .play-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .ptab { background: #0d1428; border: 2px solid #2b3a63; padding: 6px 3px; font-size: 10.5px; color: #94a3b8; text-align: center; cursor: pointer; }
+  .ptab.active { background: #223057; border-color: #facc15; color: #fef08a; box-shadow: inset 0 -2px 0 #92400e; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mode-card { background: #0d1428; border: 2px solid #3b4f82; padding: 7px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; cursor: pointer; text-align: left; }
+  .mode-card:active { transform: translateY(1px); }
+  .mode-card .mt { font-size: 11px; font-weight: bold; display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+  .mode-card .md { font-size: 8.5px; color: #cbd5e1; line-height: 1.38; }
+  .mode-card .mr { font-size: 8px; color: #4ade80; }
+  .flt-bar { display: flex; flex-direction: column; gap: 4px; margin-bottom: 5px; }
+  .flt-row { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+  .flt-btn { background: #0d1428; border: 1.5px solid #334155; padding: 2px 5px; font-size: 8.5px; color: #94a3b8; }
+  .flt-btn.on { background: #223057; border-color: #facc15; color: #fef08a; }
+  .flt-sel { background: #060913; color: #fef08a; border: 1.5px solid #3b4f82; font-family: inherit; font-size: 8.5px; padding: 2px 4px; outline: none; }
+  .aug-card { background: #101935; border: 2px solid #38bdf8; padding: 8px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; text-align: left; }
+  .aug-card:hover, .aug-card:active { border-color: #facc15; background: #1d2952; }
+  .aug-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; font-size: 8px; border: 1px solid #c084fc; background: #2e1065; color: #f5d0fe; cursor: pointer; flex-shrink: 0; }
+  .nw-click { cursor: pointer; }
+  .nw-click:active { background: #17254a; }
+  .gym-card { background: #0d1428; border: 2px solid #3b4f82; padding: 7px; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .gym-card.done { border-color: #4ade80; background: #0f241f; }
+  .inf-bar { width: 100%; height: 8px; background: #060913; border: 1px solid #a855f7; overflow: hidden; }
+  .inf-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #ec4899, #facc15); }
 </style>
 </head>
 <body>
@@ -381,9 +408,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.3 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.4 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.3';
+const VERSION = 'v3.4';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -1121,6 +1148,44 @@ regT('melmetal', 809, '멜메탈', 'UR', '광역', '후반', 3, 870, ['강철'],
   desc:'3x3 칸에서 철벽·보호막을 무시하는 반경 54 충격파를 0.18초 간격 2회(각 35% 확률 0.55초 기절) 내려찍습니다'
 });
 
+
+// [v3.4 신규 7종 — 혼란 역주행(복숭악동) · 쌍둥이 소울링크(라티오스/라티아스) · 글리치(폴리곤Z) · 카운터 방벽(폭거북스/더시마사리) · 킬 진화(종이신도)]
+regT('turtonator', 776, '폭거북스', 'SR', '장벽', '중반', 2, 375, ['불꽃','드래곤'], {
+  pmd:'', sup:{ wall:{ apiId:776, pmd:'', name:'트랩셸 방벽', hp:1280, cd:12.0, block:['지상','공중','수중'], thorns:48, size:25, col:'#f97316', bombR:64, bombDmg:260 }, rng:104 },
+  atks:[A('트랩셸화염','불꽃','cone',54,1.28,96,HGA,0,{deg:60,burn:1}), A('용의파동','드래곤','line',66,1.52,126,HGAW,0)],
+  desc:'체력 1,280 트랩셸 방벽(반사 48)이 HP 35% 이하이거나 파괴될 때 반경 64(특성 84) 화염 자폭(위력 260 · 화상 3초 · 28px 넉백)을 일으킵니다'
+});
+regT('toxapex', 748, '더시마사리', 'SR', '장벽', '중반', 2, 365, ['독','물'], {
+  pmd:'', sup:{ wall:{ apiId:748, pmd:'', name:'토치카 방벽', hp:1420, cd:12.5, block:['지상','수중','고스트'], thorns:52, size:25, col:'#a855f7', toxic:true }, rng:104 },
+  atks:[A('베놈쇼크','독','splash',52,1.22,110,HGAW,0,{splashR:38}), A('열탕','물','single',48,1.02,106,HGW,0,{burn:1})],
+  desc:'체력 1,420 토치카 방벽(반사 52 · 닿는 적 3.5초 맹독 1.4%/s · 30% 감속 · 파괴 시 반경 58 독 폭발)과 독·화상 적 1.5배 베놈쇼크를 씁니다'
+});
+regT('porygon_z', 474, '폴리곤Z', 'SSR', '단일', '중반', 2, 510, ['노말'], {
+  pmd:'',
+  atks:[A('트라이어택','노말','glitch',88,0.88,128,HGAW,0), A('파괴광선','노말','line',118,1.72,142,HGAW,0)],
+  desc:'트라이어택 명중 시 화상(3초)·빙결(0.75초 기절)·마비(35% 감속 2.5초) 중 1개(특성 2개)를 부여하고, 상태이상 2개 이상 적에게 1.55배(특성 1.85배) 피해를 줍니다'
+});
+regT('latias', 380, '라티아스', 'SSR', '지원', '후반', 2, 550, ['드래곤','에스퍼'], {
+  pmd:'', sup:{ rng:132, spdBuff:0.16, cureCd:4.8 },
+  atks:[A('미스트볼','에스퍼','splash',78,1.25,126,HGAW,0,{splashR:42,slow:0.28,slowT:2.4}), A('용의숨결','드래곤','cone',66,1.38,108,HGAW,0,{deg:58})],
+  desc:'범위 132 아군 공속 +16% · 4.8초 치유를 주고, 145px 안 라티오스와 소울링크로 연결돼 서로 공격 +25% · 공속 +20% 및 합동 광선을 발동합니다'
+});
+regT('latios', 381, '라티오스', 'SSR', '광역', '후반', 2, 570, ['드래곤','에스퍼'], {
+  pmd:'',
+  atks:[A('러스터퍼지','에스퍼','line',104,1.22,142,HGAW,0), A('용의파동','드래곤','splash',86,1.42,126,HGAW,0,{splashR:44})],
+  desc:'러스터퍼지로 2.5초간 적 받는 피해를 +14%(특성 +20%) 늘리고, 145px 안 라티아스와 연결 시 공격 +25% · 공속 +20% 및 합동 광선을 함께 쏩니다'
+});
+regT('kartana', 798, '종이신도', 'SSR', '단일', '중반', 1, 410, ['풀','강철'], {
+  pmd:'',
+  atks:[A('리프블레이드','풀','single',68,0.52,82,HGA,1), A('성스러운칼','격투','cone',74,1.18,86,HGAW,1,{deg:62})],
+  desc:'1x1 칸에서 직접 처치 1킬마다 공격력 +2.5%(최대 +75%, 특성 +105%)가 누적되고, 25킬(특성 20킬) 달성 시 공속 +25% · 45px 관통 검기로 자동 각성합니다'
+});
+regT('pecharunt', 1025, '복숭악동', 'UR', '지원', '후반', 2, 840, ['독','고스트'], {
+  pmd:'', sup:{ rng:130, slowAura:0.22 },
+  atks:[A('악독사슬','독','confuse',112,1.45,138,HGAWG,0), A('섀도볼','고스트','chain',92,1.02,134,HGAW,0,{chains:4})],
+  desc:'악독사슬로 일반 적에게 1.5초(특성 2.2초) 혼란(길 역주행)을 걸고, 반경 44(특성 56) 적에게 3초 독과 받는 피해 +14%를 퍼뜨립니다 (보스 0.6초 기절)'
+});
+
 // 붐볼(히스이) 일반폼(0101) 덮어쓰기 영구 차단
 (function(){
   let _elPmd = '';
@@ -1349,7 +1414,14 @@ const V24_MECHS = {
   armarouge:{ title:'아머캐논 응축 폭발', desc:'0.32초 에너지 응축 후 직선 빔과 착탄 반경 58(특성 72) 화상(3초) 폭발을 동시에 일으킵니다.' },
   ting_lu:{ title:'카타스트로피 비율 균열', desc:'사흉수 완성! 반경 48 지진으로 현재 HP의 10%(보스 3.5%, 특성 14%/5%, 상한 4,500) 추가 피해를 주고 주변 126px 적을 20% 느리게 만듭니다.' },
   dracovish:{ title:'선공 2배 아가미물기', desc:'체력 70% 이상이거나 감속·기절한 적에게 아가미물기가 2.0배(특성 2.25배) 피해를 줍니다.' },
-  melmetal:{ title:'더블펀처 2연타 충격파', desc:'0.18초 간격으로 반경 54 충격파를 2번 내려찍어 철벽·보호막을 무시하고 각 35%(특성 50%) 확률로 0.55초 기절시킵니다.' }
+  melmetal:{ title:'더블펀처 2연타 충격파', desc:'0.18초 간격으로 반경 54 충격파를 2번 내려찍어 철벽·보호막을 무시하고 각 35%(특성 50%) 확률로 0.55초 기절시킵니다.' },
+  turtonator:{ title:'트랩셸 자폭 카운터', desc:'체력 1,280 트랩셸 방벽이 HP 35% 이하가 되거나 파괴되면 반경 64px(특성 84px) 화염 대폭발(위력 260×스탯 · 화상 3초 · 28px 넉백)이 터집니다.' },
+  toxapex:{ title:'토치카 맹독 카운터', desc:'체력 1,420 토치카 방벽에 닿는 적에게 3.5초 맹독(초당 최대 HP 1.4%)과 30% 감속을 걸고, 방벽 파괴 시 반경 58px 독 폭발을 일으킵니다.' },
+  porygon_z:{ title:'글리치 다중 상태이상', desc:'트라이어택이 화상·빙결·마비 중 1개(특성 2개)를 부여하고, 상태이상 2개 이상 걸린 적에게 1.55배(특성 1.85배) 글리치 폭딜을 꽂습니다.' },
+  latias:{ title:'쌍둥이 소울링크(지원)', desc:'145px 안 라티오스와 빛의 링크로 연결되어 서로 공격 +25% · 공속 +20%를 얻고, 용의숨결 25% 확률 0.45초 마비를 겁니다.' },
+  latios:{ title:'쌍둥이 소울링크(합동광선)', desc:'145px 안 라티아스와 연결된 상태에서 러스터퍼지를 쓰면 라티아스 위치에서도 합동 빛줄기(위력 65%, 특성 85%)가 추가 발사됩니다.' },
+  kartana:{ title:'비스트부스트 킬 각성', desc:'직접 처치할 때마다 공격력 +2.5%(특성 +3.5%)가 쌓이고, 25킬(특성 20킬) 달성 시 공속 +25%와 45px 관통 검기 각성이 발동됩니다.' },
+  pecharunt:{ title:'악독사슬 혼란 역주행', desc:'맞춘 일반 적을 1.5초(특성 2.2초) 동안 길을 거꾸로 되돌아가게 만들고, 반경 44px(특성 56px)에 3초 독과 받는 피해 +14%를 전파합니다.' }
 };
 
 const M_LABEL = { d:'누적 피해', f:'누적 수금(G)', w:'방어/지원 웨이브', s:'아군 소환', b:'장벽 전개/방어', c:'기절·넉백 발동' };
@@ -1516,6 +1588,13 @@ const TRAIT_ROWS = [
   ['ting_lu','재앙의그릇','c',750,'tingRupt','카타스트로피 현재 HP 14%(보스 5%) · 기절 지속 -45%'],
   ['dracovish','옹골찬턱','d',2600000,'fishJaw','아가미물기 조건 피해 2.0배→2.25배 · 보스 역린 +18%'],
   ['melmetal','철의주먹','d',5800000,'melFist','더블펀처 기절 확률 35%→50% · 보스·보호막 피해 +25%'],
+  ['turtonator','조가비갑옷','b',140,'turtShell','기절·독 지속 -50% · 트랩셸 자폭 반경 64→84px · 피해 +45%'],
+  ['toxapex','재생력(독)','b',145,'toxaRegen','방벽 초당 3.5% 재생 · 독·화상 적 베놈쇼크 1.5배→1.85배'],
+  ['porygon_z','적응력(Z)','d',2400000,'poryGlitch','트라이어택 상태이상 2개 동시 부여 · 2중 이상 적 1.85배'],
+  ['latias','마음의물방울(여)','w',140,'latiasDew','치유 시 아군 3.5초 공+18% · 라티오스 합동 광선 피해 +30%'],
+  ['latios','마음의물방울(남)','d',2600000,'latiosDew','라티아스 링크 공+38%/속+28% · 러스터퍼지 방어력 감소 +20%'],
+  ['kartana','비스트부스트','d',2500000,'kartBeast','킬당 공격력 +3.5%(최대 +105%) · 20킬 조기 각성'],
+  ['pecharunt','독조종','c',700,'pechaCtrl','혼란 지속 1.5s→2.2s · 독 전파 반경 56px · 혼란 적 초당 1.5% 피해'],
   ['arceus','멀티타입','d',6500000,'multiType','빛기둥이 각 적의 최대 약점 속성으로 자동 변화']
 ];
 const V24_TRAITS = {};
@@ -1552,11 +1631,18 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       gallade:'0475', corviknight:'0823', dondozo:'0977', annihilape:'0979', baxcalibur:'0998', archaludon:'1018', eternatus:'0890',
       kleavor:'0900', ursaluna:'0901', basculegion:'0902', sneasler:'0903', overqwil:'0904', kingambit:'0983',
       chi_yu:'1004', chien_pao:'1002', wo_chien:'1001', decidueye:'0724', chandelure:'0609', gliscor:'0472',
-      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809'
+      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025'
     };
     Object.entries(DIRECT_DEX).forEach(([k,dex])=>{
       const e=tr[dex];
       if(TOWERS[k] && e?.sprite_credit?.primary && Object.keys(e.sprite_files||{}).length) TOWERS[k].pmd = dex;
+    });
+    // Auto-map verified PMDCollab 4/8-dir walking models for ALL enemies & bosses
+    Object.values(ENEMIES).forEach(en=>{
+      if(en.key==='boss_m_mewtwo'){ en.pmd='0150/0002'; return; }
+      const dex=String(en.id).padStart(4,'0'), e=tr[dex];
+      if(e?.sprite_credit?.primary && Object.keys(e.sprite_files||{}).length) en.pmd=dex;
+      else if(en.id>=800) en.pmd='';
     });
   }).catch(()=>{});
 
@@ -1634,6 +1720,22 @@ const RAW_ENEMIES = [
   ['boss_gyarados',130,'보스 갸라도스',['물','비행'],['공중','수중'],21000,27,600,44,'boss_stun1'],
   ['boss_mewtwo',150,'보스 뮤츠',['에스퍼'],['지상'],40000,27,850,42,'boss_aoe'],
   ['boss_eternatus',890,'보스 무한다이노',['독','드래곤'],['지상'],135000,23,950,46,'boss_aoe'],
+  ['banette',354,'다크펫',['고스트'],['고스트'],460,44,28,24],
+  ['mismagius',429,'무우마직',['고스트'],['고스트','공중'],740,48,36,26,'stun1'],
+  ['dragapult_e',887,'드래펄트',['드래곤','고스트'],['고스트','공중'],620,82,42,27,'role_fast',null,'fast'],
+  ['metang_e',375,'메탕구',['강철','에스퍼'],['공중'],840,34,34,26],
+  ['magnezone_e',462,'자포코일',['전기','강철'],['공중'],1680,20,52,29,'role_taunt',null,'taunt'],
+  ['scizor_e',212,'핫삼',['벌레','강철'],['지상'],580,76,38,26,'role_fast',null,'fast'],
+  ['gyarados_e',130,'갸라도스',['물','비행'],['공중','수중'],1420,38,50,31],
+  ['lapras_e',131,'라프라스',['물','얼음'],['수중'],1820,20,54,30,'role_taunt',null,'taunt'],
+  ['salamence_e',373,'보만다',['드래곤','비행'],['공중'],1780,46,58,31],
+  ['garchomp_e',445,'한카리아스',['드래곤','땅'],['지상'],1920,44,60,31],
+  ['goodra_e',706,'미끄래곤',['드래곤'],['지상','수중'],2240,26,64,31,'role_taunt',null,'taunt'],
+  ['dragonite_e',149,'망나뇽',['드래곤','비행'],['공중'],2100,42,64,32],
+  ['boss_gengar',94,'보스 팬텀',['고스트','독'],['고스트'],16500,32,520,42,'boss_gengar'],
+  ['boss_aggron',306,'보스 보스로라',['강철','바위'],['지상'],24000,19,600,44,'boss_aggron'],
+  ['boss_rayquaza',384,'보스 레쿠쟈',['드래곤','비행'],['공중'],48000,30,900,46,'boss_rayquaza'],
+  ['boss_m_mewtwo',150,'보스 메가뮤츠Y',['에스퍼'],['지상'],72000,29,1150,46,'boss_m_mewtwo',10044],
   ['boss_eternamax',10190,'무한다이맥스 무한다이노',['독','드래곤'],[],135000,19,1500,52,'boss_mega_aoe',10190]
 ];
 const ENEMIES = {};
@@ -1661,7 +1763,9 @@ const BOSS_SCHEDULE = { 15:'boss_pidgeot', 20:'boss_onix', 25:'boss_gyarados', 3
 const BOSS_NATIVE = {
   boss_pidgeot:{hp:3200,nativeHpM:0.44,wave:15}, boss_onix:{hp:14500,nativeHpM:0.72,wave:20},
   boss_gyarados:{hp:36000,nativeHpM:1.06,wave:25}, boss_mewtwo:{hp:84000,nativeHpM:1.52,wave:30},
-  boss_eternatus:{hp:135000,nativeHpM:2.05,wave:34}, boss_eternamax:{hp:240000,nativeHpM:2.05,wave:35}
+  boss_eternatus:{hp:135000,nativeHpM:2.05,wave:34}, boss_eternamax:{hp:240000,nativeHpM:2.05,wave:35},
+  boss_gengar:{hp:18000,nativeHpM:0.85,wave:15}, boss_aggron:{hp:26000,nativeHpM:1.00,wave:15},
+  boss_rayquaza:{hp:54000,nativeHpM:1.30,wave:15}, boss_m_mewtwo:{hp:82000,nativeHpM:1.55,wave:15}
 };
 const WEATHERS = {
   sun:{ name:'쾌청', col:'#f97316', desc:'불꽃 +15% · 풀 공속 +12% · [쾌청+풀] 주변 아군 공속 +8%' },
@@ -1678,7 +1782,50 @@ const FIELDS = {
 const WEATHER_SRC = { torkoal:'sun', koraidon:'sun', pelipper:'rain', milotic:'rain', p_kyogre:'rain', p_groudon:'sun', flygon:'sand', tyranitar:'sand', abomasnow:'snow' };
 const FIELD_SRC = { miraidon:'elec', mewtwo:'psy', cresselia:'psy' };
 
+
+// [v3.4 신규 모드 데이터: 로그라이크/무한 증강 14종 & 타입 체육관 배지 6종 & 무한 변이]
+const AUGMENTS = [
+  { id:'chain2', name:'연쇄 증폭', col:'#facc15', desc:'모든 연쇄 공격의 튕김 횟수 +2회 증가' },
+  { id:'burn_pop', name:'화염 연쇄폭발', col:'#f97316', desc:'화상 상태 적이 쓰러지면 반경 46px 화염 폭발 (최대 HP 14%)' },
+  { id:'haste25', name:'신속의 깃털', col:'#38bdf8', desc:'전체 아군 타워 공속 +25% 증가' },
+  { id:'atk28', name:'파괴의 보주', col:'#ef4444', desc:'전체 아군 타워 공격력 +28% 증가' },
+  { id:'elite10', name:'소수 정예', col:'#ec4899', desc:'최대 배치 10기 제한 대신 전체 아군 공격력 +52% · 공속 +18%' },
+  { id:'gold_rush', name:'황금 폭풍', col:'#fde047', desc:'적 처치 골드 +45% · 웨이브 정산 골드 +30%' },
+  { id:'range24', name:'거인의 시야', col:'#4ade80', desc:'전체 아군 공격·지원 사거리 +24% 증가' },
+  { id:'crit22', name:'급소의 눈', col:'#fb7185', desc:'모든 타워 공격 급소 확률 +22% (1.6배)' },
+  { id:'frost_brk', name:'빙결 파쇄', col:'#67e8f9', desc:'감속·기절·혼란 상태 적에게 받는 피해 +35%' },
+  { id:'armor_pierce', name:'철갑 관통', col:'#cbd5e1', desc:'전체 아군 철벽·보호막 감쇄 무시 + 보호막 피해 +45%' },
+  { id:'farm50', name:'농장 대풍년', col:'#a3e635', desc:'농장 수익 +50% · 즉시 전투 자금 +600G 지급' },
+  { id:'splash30', name:'스플래쉬 팽창', col:'#fb923c', desc:'모든 스플래쉬·폭발 공격 반경 +30%' },
+  { id:'auto_cure', name:'치유 결계', col:'#86efac', desc:'8초마다 필드 전체 아군의 기절·독 자동 치유' },
+  { id:'boss_slayer', name:'보스 사냥꾼', col:'#c084fc', desc:'보스 대상 전체 아군 피해 +35% 증가' }
+];
+const GYM_CHALLENGES = [
+  { id:'ghost', name:'고스트 체육관', badge:'유령 배지', col:'#a855f7', waves:12, boss:'boss_gengar', apiId:94, hpM:0.86, spdM:0.98, rew:[1800,460], desc:'고스트 적 집중 출현 · 원거리 딜러 필수!' },
+  { id:'steel', name:'강철 체육관', badge:'강철 배지', col:'#94a3b8', waves:12, boss:'boss_aggron', apiId:306, hpM:0.98, spdM:0.94, rew:[2100,520], desc:'방패·철벽·강철 엘리트 러시 · 방어 무시 추천!' },
+  { id:'sky',   name:'스카이 체육관', badge:'비행 배지', col:'#60a5fa', waves:12, boss:'boss_pidgeot', apiId:18, hpM:0.90, spdM:1.08, rew:[1900,480], desc:'공중·초고속 돌파 러시 · 대공·감속 필수!' },
+  { id:'deep',  name:'심해 체육관', badge:'심해 배지', col:'#06b6d4', waves:12, boss:'boss_gyarados', apiId:130, hpM:1.00, spdM:0.98, rew:[2200,560], desc:'수중·고체력 탱커 러시 · 전기·풀·수중대응 추천!' },
+  { id:'dragon',name:'드래곤 사천왕', badge:'드래곤 배지', col:'#6366f1', waves:15, boss:'boss_rayquaza', apiId:384, hpM:1.25, spdM:1.02, rew:[3000,760], desc:'드래곤 최정예 총출동 · 보스 레쿠쟈 결전!' },
+  { id:'champ', name:'챔피언 결전', badge:'챔피언 배지', col:'#facc15', waves:15, boss:'boss_m_mewtwo', apiId:10044, hpM:1.45, spdM:1.04, rew:[4200,1100], desc:'혼합 엘리트 + 최종 보스 메가뮤츠Y!' }
+];
+const INF_MUTATIONS = [
+  { id:'fast', name:'고속 습격', col:'#38bdf8', desc:'적 이동속도 +20% · 처치 골드 +20%' },
+  { id:'air',  name:'공중 강습', col:'#818cf8', desc:'공중 엘리트 비중 대폭 증가' },
+  { id:'iron', name:'강철 행진', col:'#94a3b8', desc:'적 최대 HP의 12% 보호막 부여' },
+  { id:'tera', name:'테라스탈 침공', col:'#e879f9', desc:'일부 적이 테라스탈(피해 반감) 상태로 출현 · 골드 +30%' }
+];
+function getGymBadgeCount(){ return GYM_CHALLENGES.filter(g=>save.gymBadges&&save.gymBadges[g.id]).length; }
+function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
+function getMaxTotalTowers(){ return hasAug('elite10') ? 10 : MAX_TOTAL_TOWERS; }
+
 const TD_PATCH_NOTES = [
+  { ver:'v3.4', title:'신규 7종(혼란·글리치·링크·카운터·킬진화) · 신규모드 2종 · 무한 리메이크 · 출전창 & 필터 개편 · 적 모델링 16종 추가', items:[
+    '<strong>색다른 공격방식 신규 7종 추가 (총 170종):</strong> 복숭악동(UR·혼란 역주행 독사슬), 라티오스·라티아스(SSR·쌍둥이 소울링크 합동광선), 폴리곤Z(SSR·랜덤 상태이상 글리치 빔), 폭거북스·더시마사리(SR·트랩셸 자폭 / 토치카 맹독 카운터 방벽), 종이신도(SSR·1x1 킬 수 성장 자동 각성).',
+    '<strong>신규모드 2종:</strong> ① <strong>로그라이크 증강 모드(30W)</strong> — 5W마다 14종 증강 유물 3택1 조합! ② <strong>체육관 배지 챌린지(6관)</strong> — 배지당 영구 시작 골드 +25G · 마스터리 +5%!',
+    '<strong>무한모드 리메이크:</strong> 10W마다 <strong>무한 증강 3택1 + 즉시 마일스톤 보상</strong>, 5W마다 <strong>웨이브 변이(고속·공중·강철·테라스탈·50W+ 더블보스)</strong> 및 10보스 순환 개편!',
+    '<strong>출전창 UI 전면 개편 & 다중 필터 · 다음 웨이브 상세:</strong> 출전창을 일반전/무한/특수·챌린지 3탭으로 정리했고, 파티·도감에 등급/타입(18종)/특수 다중 필터와 전투 중 NEXT W 상세 팝업을 추가했습니다.',
+    '<strong>적 모델링 16종 추가 & 비주얼 강화 (총 89종):</strong> 신규 일반 적 12종 + 신규 보스 4종(팬텀·보스로라·레쿠쟈·메가뮤츠Y) 추가, 전 적 PMDCollab 4/8방향 모델링 자동 매핑 및 방패/고속/버프/보스 왕관/혼란/글리치 전용 도트 모델링을 적용했습니다.'
+  ]},
   { ver:'v3.3', title:'사흉수 SSR 통일 · 신규 10종 & 새로운 공격방식 대거 추가', items:[
     '<strong>파오젠 · 총지엔 등급 변경 (UR → SSR):</strong> 위유이·딩루와 함께 사흉수 4종 전원이 SSR(2x2) 등급으로 통일되고 동급 스펙으로 밸런싱되었습니다.',
     '<strong>신규 공격방식 & 신규 10종 추가:</strong> 전툴라(R·경로 거미줄 감속) · 콜로솔트(SR·소금절이 %HP 도트/방벽) · 싸리용(SR·어써러셔 합체 사령탑 버프) · 파밀리쥐(SSR·1x1 8~10연타 실드파쇄) · 킬라플로르(SSR·경로 독 지뢰 매설) · 인텔리레온(SSR·맵 전역 조준 저격) · 카디나르마(SSR·응축 빔+폭발) · 딩루(SSR·현재 HP% 지진 균열) · 어래곤(SSR·선공/감속 2배 아가미물기) · 멜메탈(UR·2연타 철권 충격파 기절).'
@@ -1748,7 +1895,7 @@ function defaultSave(){
     opts:Object.assign({}, DEF_OPTS), pityUr:0,
     presets:[{ deck:['meowth','pikachu','simisear','greninja','whimsicott','charizard'], equip:{ charizard:'charizardite_y' } }, null, null],
     curPreset:0, limDeckR:null, limDeckRSR:null, traitUnlocked:{}, mastery:{}, traitTickets:0,
-    paradoxBoxes:0, azClears:{past:0,future:0}, enemyKills:{},
+    paradoxBoxes:0, azClears:{past:0,future:0}, gymBadges:{}, enemyKills:{},
     stats:{kills:0,waves:0,clears:0,gacha:0,placed:0,upgrades:0,maxLv:0,bossKills:0},
     begClaimed:{}, achClaimed:{},
     daily:{date:t,kills:0,waves:0,gacha:0,clears:0,claimed:{}},
@@ -1826,6 +1973,7 @@ function loadSave(){
       save.begClaimed = Object.assign({}, p.begClaimed || {});
       save.achClaimed = Object.assign({}, p.achClaimed || {});
       save.azClears = Object.assign({past:0,future:0}, p.azClears || {});
+      save.gymBadges = Object.assign({}, p.gymBadges || {});
       if (typeof save.pityUr !== 'number') save.pityUr = 0;
       if (typeof save.traitTickets !== 'number') save.traitTickets = 0;
       if (typeof save.paradoxBoxes !== 'number') save.paradoxBoxes = 0;
@@ -1896,7 +2044,7 @@ function getAwakenSpec(k){
 function addMastery(key, mType, amt){
   if(!key||!amt||amt<=0||save.traitUnlocked[key]) return;
   const tr=V24_TRAITS[key]; if(!tr||tr.mType!==mType) return;
-  const mMul=(typeof G!=='undefined'&&G&&G.restrictMode==='lim_r')?2.0:((typeof G!=='undefined'&&G&&G.restrictMode==='lim_rsr')?1.5:1.0);
+  const mMul=((typeof G!=='undefined'&&G&&G.restrictMode==='lim_r')?2.0:((typeof G!=='undefined'&&G&&G.restrictMode==='lim_rsr')?1.5:1.0))*(1+getGymBadgeCount()*0.05);
   save.mastery[key]=Math.min(tr.goal,(save.mastery[key]||0)+Math.round(amt*mMul));
   if(save.mastery[key]>=tr.goal){
     save.traitUnlocked[key]=true; persist(); SFX.mega();
@@ -1975,7 +2123,9 @@ const ACHIEVEMENTS = [
   { id:'a_night', title:'무한다이노 토벌', desc:'[나이트메어] 보스 격파', goal:1, get:()=>save.clears.nightmare||0, g:8500, gem:2600 },
   { id:'a_inf25', title:'무한의 한계', desc:'무한모드 25웨이브 도달', goal:25, get:()=>save.bestInf||0, g:5200, gem:1500 },
   { id:'a_lim_r', title:'저등급의 기적', desc:'[R 전용 리그] 20W 클리어', goal:1, get:()=>save.clears.lim_r||0, g:2500, gem:750 },
-  { id:'a_lim_rsr', title:'실속파 마스터', desc:'[R·SR 한정 리그] 25W 클리어', goal:1, get:()=>save.clears.lim_rsr||0, g:3600, gem:1050 }
+  { id:'a_lim_rsr', title:'실속파 마스터', desc:'[R·SR 한정 리그] 25W 클리어', goal:1, get:()=>save.clears.lim_rsr||0, g:3600, gem:1050 },
+  { id:'a_rogue', title:'유물 정복자', desc:'[로그라이크 증강 모드] 30W 클리어', goal:1, get:()=>save.clears.rogue||0, g:4200, gem:1200 },
+  { id:'a_gym6', title:'챔피언 배지 수집가', desc:'체육관 배지 6종 모두 획득', goal:6, get:()=>getGymBadgeCount(), g:5500, gem:1600 }
 ];
 function countClaimable(list, st){ return list.filter(q=>!st[q.id]&&q.get()>=q.goal).length; }
 function getTotalClaimable(){ return countClaimable(BEG_QUESTS,save.begClaimed)+countClaimable(DAILY_QUESTS,save.daily.claimed)+countClaimable(ACHIEVEMENTS,save.achClaimed); }
@@ -2147,7 +2297,7 @@ function matchSingleText(raw,q){
 function matchesQuery(query,fields){ const q=String(query||'').replace(/\s+/g,'').toLowerCase(); return !q||fields.some(f=>matchSingleText(f,q)); }
 
 const RAR_RANK={UR:0,SSR:1,SR:2,R:3};
-const BOSS_ORDER={boss_pidgeot:1,boss_onix:2,boss_gyarados:3,boss_mewtwo:4,boss_eternatus:5,boss_eternamax:6};
+const BOSS_ORDER={boss_pidgeot:1,boss_onix:2,boss_gengar:3,boss_gyarados:4,boss_aggron:5,boss_mewtwo:6,boss_rayquaza:7,boss_m_mewtwo:8,boss_eternatus:9,boss_eternamax:10};
 let towerSortMode='rar', enemySortMode='dex';
 const TOWER_SORT_LBL={rar:'등급순',dex:'도감순',cost:'코스트순',name:'가나다순'};
 const ENEMY_SORT_LBL={dex:'도감·보스순',hp:'체력순',spd:'이속순',name:'가나다순'};
@@ -2222,7 +2372,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.3 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.4 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -2244,7 +2394,8 @@ function drawStadium(now){
   requestAnimationFrame(drawStadium);
 }
 
-let curTab='play', selMapIdx=0, selDiffIdx=0, azSelected=false, azMode='past';
+let curTab='play', playSubTab='normal', selMapIdx=0, selDiffIdx=0, azSelected=false, azMode='past';
+let fRar='all', fType='all', fSpec='all';
 let inspectKey=null, swapPendingKey=null, dexMode='towers', dexFilter='all';
 let shopMode='gacha', itemSubCat='battle', setTab='opts', pnIdx=0;
 let edexRaf=null;
@@ -2294,7 +2445,7 @@ function fmtSupportBox(t){
   return html;
 }
 function fmtAtkLine(a,idx){
-  const stNm={single:'단일',cone:'부채꼴',line:'직선',full:'전체광역',splash:'스플래쉬',chain:'연쇄',web:'거미줄함정',mine:'지뢰매설',snipe:'전역저격',multihit:'다단연타',charge_nova:'응축폭발',rupture:'비율지진',double_bash:'2연타충격'}[a.style]||a.style;
+  const stNm={single:'단일',cone:'부채꼴',line:'직선',full:'전체광역',splash:'스플래쉬',chain:'연쇄',web:'거미줄함정',mine:'지뢰매설',snipe:'전역저격',multihit:'다단연타',charge_nova:'응축폭발',rupture:'비율지진',double_bash:'2연타충격',confuse:'혼란독사슬',glitch:'글리치빔'}[a.style]||a.style;
   const ex=[];
   if(a.slow) ex.push(`감속 ${Math.round(a.slow*100)}%`);
   if(a.burn) ex.push('화상');
@@ -2393,9 +2544,34 @@ function renderTowerInspector(t){
   </div>`;
 }
 
-function getFilteredOwnedTowers(){ return sortTowers(Object.keys(save.owned).map(k=>TOWERS[k]).filter(Boolean).filter(t=>matchesQuery(getQuery('deck'),[t.name,t.cat,t.stage,t.rar,...(t.types||[])])),towerSortMode); }
+function passMultiFilter(t){
+  if(fRar!=='all'&&t.rar!==fRar) return false;
+  if(fType!=='all'&&!(t.types||[]).includes(fType)) return false;
+  if(fSpec==='untrait'&&(hasTrait(t.key)||!V24_TRAITS[t.key])) return false;
+  if(fSpec==='awaken'&&!AWAKEN_INFO[t.key]) return false;
+  if(fSpec==='shiny'&&!save.shiny[t.key]) return false;
+  return true;
+}
+function makeMultiFilterHtml(){
+  const rars=['all','R','SR','SSR','UR'], specs=[['all','전체'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']];
+  const types=Object.keys(TYPE_COL);
+  return `<div class="flt-bar">
+    <div class="flt-row">
+      ${rars.map(r=>`<button class="flt-btn ${fRar===r?'on':''}" onclick="fRar='${r}';SFX.click();renderLobby();">${r==='all'?'전체등급':r}</button>`).join('')}
+      <select class="flt-sel" style="margin-left:auto;" onchange="fType=this.value;SFX.click();renderLobby();">
+        <option value="all" ${fType==='all'?'selected':''}>타입: 전체</option>
+        ${types.map(tp=>`<option value="${tp}" ${fType===tp?'selected':''}>${tp}</option>`).join('')}
+      </select>
+    </div>
+    <div class="flt-row">
+      ${specs.map(([k,l])=>`<button class="flt-btn ${fSpec===k?'on':''}" onclick="fSpec='${k}';SFX.click();renderLobby();">${l}</button>`).join('')}
+      ${(fRar!=='all'||fType!=='all'||fSpec!=='all')?`<button class="flt-btn" style="border-color:#ef4444;color:#fca5a5;margin-left:auto;" onclick="fRar='all';fType='all';fSpec='all';SFX.click();renderLobby();">필터 초기화</button>`:''}
+    </div>
+  </div>`;
+}
+function getFilteredOwnedTowers(){ return sortTowers(Object.keys(save.owned).map(k=>TOWERS[k]).filter(Boolean).filter(passMultiFilter).filter(t=>matchesQuery(getQuery('deck'),[t.name,t.cat,t.stage,t.rar,...(t.types||[])])),towerSortMode); }
 function getFilteredDexTowers(){
-  const base=Object.values(TOWERS).filter(t=>dexFilter==='all'?true:(dexFilter==='mega'?!!AWAKEN_INFO[t.key]:t.cat===dexFilter));
+  const base=Object.values(TOWERS).filter(passMultiFilter).filter(t=>dexFilter==='all'?true:(dexFilter==='mega'?!!AWAKEN_INFO[t.key]:t.cat===dexFilter));
   return sortTowers(base.filter(t=>matchesQuery(getQuery('dex_t'),[t.name,t.cat,t.stage,t.rar,...(t.types||[])])),towerSortMode);
 }
 function getFilteredDexEnemies(){
@@ -2453,69 +2629,126 @@ function renderLobby(){
   const body=document.getElementById('hubBody');
 
   if(curTab==='play'){
-    const mp=MAPS[selMapIdx], df=DIFFS[selDiffIdx], boss=ENEMIES[df.boss];
+    const mp=MAPS[selMapIdx];
+    const normalDiffs=DIFFS.filter(d=>d.key!=='infinite');
+    if(selDiffIdx>=normalDiffs.length) selDiffIdx=0;
+    const df=normalDiffs[selDiffIdx], boss=ENEMIES[df.boss];
     const claimCnt=getTotalClaimable(), spinCnt=(save.roulette.freeLeft||0)+(save.roulette.bonusLeft||0), dailyDone=save.dailyDeckDone===todayStr();
-    const diffSection = azSelected ? `
-      <div style="font-size:11px;color:#facc15;margin-top:2px;">2. 테라스탈 난이도 선택 (35W · 나이트메어급)</div>
-      <div class="az-mgrid">
-        <div class="az-mbtn past ${azMode==='past'?'on':''}" onclick="azMode='past';SFX.click();renderLobby();">
-          <strong style="color:#fb923c;">테라스탈 · 과거</strong>
-          <span style="font-size:8.5px;color:#cbd5e1;">과거 패러독스 출현</span>
-          <span style="font-size:8px;color:#fde047;">물량 + 고체력 특화</span>
-          <span style="font-size:7.5px;color:#94a3b8;">클리어 ${save.azClears?.past||0}회</span>
-        </div>
-        <div class="az-mbtn future ${azMode==='future'?'on':''}" onclick="azMode='future';SFX.click();renderLobby();">
-          <strong style="color:#38bdf8;">테라스탈 · 미래</strong>
-          <span style="font-size:8.5px;color:#cbd5e1;">미래 패러독스 출현</span>
-          <span style="font-size:8px;color:#67e8f9;">특수능력 + 고속 특화</span>
-          <span style="font-size:7.5px;color:#94a3b8;">클리어 ${save.azClears?.future||0}회</span>
-        </div>
-      </div>
-      <div class="px-sub" style="padding:6px;display:flex;align-items:center;gap:8px;">
-        <img width="44" height="44" src="${apiUrl(azMode==='past'?1007:1008,false)}" style="background:#060913;border:1.5px solid ${azMode==='past'?'#f97316':'#38bdf8'};flex-shrink:0;">
-        <div style="font-size:9.5px;line-height:1.45;color:#e2e8f0;">
-          <div><strong style="color:${azMode==='past'?'#fb923c':'#38bdf8'};">테라스탈 · ${azMode==='past'?'과거':'미래'} (35W)</strong></div>
-          <div style="font-size:8.5px;color:#cbd5e1;">특징: ${azMode==='past'?'높은 체력과 증원 물량 러시':'빠른 속도와 보호막·가속'}</div>
-          <div style="font-size:8.5px;color:#e879f9;">전용 속성: <strong>테라스탈</strong> (모든 피해 50% 반감)</div>
-          <div style="font-size:8.5px;color:#facc15;">보상: ${ico('pbox')} <strong>패러독스 상자 5개</strong> · 2,400G · 550젬</div>
-        </div>
-      </div>
-      <button class="px-btn cta" style="width:100%;" onclick="startAreaZero('${azMode}')">${ico('play')} 에리어 제로 출격! (테라스탈 · ${azMode==='past'?'과거':'미래'})</button>
-    ` : `
-      <div style="font-size:11px;color:#facc15;margin-top:2px;">2. 난이도 선택 (5단계 + 무한)</div>
-      <div class="grid-3">${DIFFS.map((d,i)=>{ const cl=save.clears[d.key]||0; return `<button class="px-btn ${selDiffIdx===i?'gold':'slate'}" style="padding:5px 3px;font-size:9px;flex-direction:column;border-color:${selDiffIdx===i?d.col:'#475569'};" onclick="selDiffIdx=${i};SFX.click();renderLobby();"><strong style="color:${d.col};">${d.name}</strong><span style="font-size:8px;color:#cbd5e1;">${d.key==='infinite'?'W'+save.bestInf:(d.waves+'W'+(cl?' ★':''))}</span></button>`; }).join('')}</div>
-      <div class="px-sub" style="padding:6px;display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="openEnemyDetail('${df.boss}')">
-        <img width="46" height="46" src="${apiUrl(boss.apiId)}" style="background:#090e1d;border:2px solid ${df.col};">
-        <div style="font-size:10px;line-height:1.45;">
-          <div style="color:${df.col};"><strong>${df.name}</strong> — ${df.desc}</div>
-          <div>특성: ${traitTags(boss.traits)}</div>
-          <div style="color:#4ade80;">${df.key==='infinite'?'웨이브마다 골드·젬 누적 보상!':`클리어 보상: ${df.rew[0]}G · ${df.rew[1]}젬`}</div>
-        </div>
-      </div>
-      <button class="px-btn cta" style="width:100%;" onclick="startGame(false)">${ico('play')} 디펜스 출격! (${mp.name} · ${df.name})</button>`;
+    const bCnt=getGymBadgeCount();
 
-    body.innerHTML=`
-      <div class="px-panel gold" style="padding:9px;display:flex;flex-direction:column;gap:7px;">
-        <div style="font-size:11px;color:#facc15;">1. 맵 선택 (5종)</div>
-        <div class="grid-4">
-          ${MAPS.map((m,i)=>`<button class="px-btn ${(!azSelected&&selMapIdx===i)?'gold':'slate'}" style="padding:5px 2px;font-size:9px;flex-direction:column;" onclick="azSelected=false;selMapIdx=${i};SFX.click();renderLobby();"><strong>${m.name}</strong></button>`).join('')}
-          <button class="px-btn az-btn ${azSelected?'active':''}" style="grid-column:1/-1;padding:6px 4px;font-size:10px;" onclick="azSelected=true;SFX.click();renderLobby();">에리어 제로</button>
-        </div>
-        <div style="font-size:9.5px;color:${azSelected?'#67e8f9':'#cbd5e1'};">${azSelected?'에리어 제로: 모든 적이 특성을 가지며, 전용 [테라스탈] 적은 모든 공격 50% 반감!':`${mp.name}: ${mp.desc}`}</div>
-        ${diffSection}
-        <div class="bar-2">
-          <button class="px-btn blue" style="padding:7px 4px;font-size:11px;" onclick="openMissionModal()">${ico('quest')} 미션/업적${claimCnt?`<span class="badge-n">${claimCnt}</span>`:''}</button>
-          <button class="px-btn gold" style="padding:7px 4px;font-size:11px;" onclick="openRouletteModal()">${ico('roulette')} 일일 룰렛${spinCnt?`<span class="badge-n gold">${spinCnt}</span>`:''}</button>
-        </div>
-        <div class="bar-2">
-          <button class="px-btn red" style="padding:7px 4px;font-size:10.5px;" onclick="openBossRushModal()">${ico('bossrush')} 보스 러시 (6W)</button>
-          <button class="px-btn purple" style="padding:7px 4px;font-size:10.5px;" onclick="openDailyDeckModal()">${ico('dice')} 오늘의 랜덤 덱${dailyDone?'':'<span class="badge-n gold">NEW</span>'}</button>
-        </div>
-        <button class="px-btn green" style="width:100%;padding:7px 6px;font-size:11px;border-color:#4ade80;" onclick="openRestrictModal()">고등급 금지 리그 (R 전용 / R·SR 한정) — 마스터리 최대 x2</button>
+    const quickStrip=`
+      <div class="qstrip">
+        <button class="px-btn blue" style="padding:6px 4px;font-size:10.5px;" onclick="openMissionModal()">${ico('quest')} 미션${claimCnt?`<span class="badge-n">${claimCnt}</span>`:''}</button>
+        <button class="px-btn gold" style="padding:6px 4px;font-size:10.5px;" onclick="openRouletteModal()">${ico('roulette')} 룰렛${spinCnt?`<span class="badge-n gold">${spinCnt}</span>`:''}</button>
+        <div class="badge-pill" onclick="openGymModal()" title="체육관 배지 영구 보너스">${ico('trophy')} 배지 ${bCnt}/6</div>
       </div>
-      <div class="px-sub" style="padding:8px;font-size:9.5px;color:#cbd5e1;line-height:1.55;">
-        • <strong>적 특성:</strong> ${traitTags(['지상'])} ${traitTags(['공중'])} ${traitTags(['수중'])} ${traitTags(['고스트'])} (전투 중 적 머리 위 표시)<br>
-        • <strong>파티 팁:</strong> 파티에서 포켓몬을 빼면 장착 중인 도구가 자동으로 가방으로 돌아옵니다.
+      <div class="play-tabs">
+        <button class="ptab ${playSubTab==='normal'?'active':''}" onclick="playSubTab='normal';SFX.click();renderLobby();">일반전</button>
+        <button class="ptab ${playSubTab==='infinite'?'active':''}" onclick="playSubTab='infinite';SFX.click();renderLobby();">무한모드★</button>
+        <button class="ptab ${playSubTab==='special'?'active':''}" onclick="playSubTab='special';SFX.click();renderLobby();">특수·챌린지</button>
+      </div>`;
+
+    let tabBody='';
+    if(playSubTab==='normal'){
+      tabBody=`
+      <div class="px-panel gold" style="padding:8px;display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;color:#facc15;">1. 전장 선택</span>
+          <span style="font-size:9px;color:#93c5fd;">${mp.desc}</span>
+        </div>
+        <div class="grid-4">
+          ${MAPS.map((m,i)=>`<button class="px-btn ${selMapIdx===i?'gold':'slate'}" style="padding:6px 2px;font-size:9.5px;" onclick="selMapIdx=${i};SFX.click();renderLobby();"><strong>${m.name}</strong></button>`).join('')}
+        </div>
+        <div style="font-size:11px;color:#facc15;">2. 난이도 선택 (5단계)</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
+          ${normalDiffs.map((d,i)=>{ const cl=save.clears[d.key]||0; return `<button class="px-btn ${selDiffIdx===i?'gold':'slate'}" style="padding:5px 2px;font-size:8.5px;flex-direction:column;border-color:${selDiffIdx===i?d.col:'#475569'};" onclick="selDiffIdx=${i};SFX.click();renderLobby();"><strong style="color:${d.col};">${d.name}</strong><span style="font-size:7.5px;color:#cbd5e1;">${d.waves}W${cl?' ★':''}</span></button>`; }).join('')}
+        </div>
+        <div class="px-sub" style="padding:6px;display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="openEnemyDetail('${df.boss}')">
+          <img width="44" height="44" src="${apiUrl(boss.apiId)}" style="background:#090e1d;border:2px solid ${df.col};flex-shrink:0;">
+          <div style="font-size:9.5px;line-height:1.45;min-width:0;flex:1;">
+            <div style="color:${df.col};"><strong>${df.name}</strong> — ${df.desc}</div>
+            <div>특성: ${traitTags(boss.traits)}</div>
+            <div style="color:#4ade80;">보상: ${df.rew[0].toLocaleString()}G · ${df.rew[1]}젬 ${bCnt?`<span style="color:#fef08a;">(배지 시작+${bCnt*25}G)</span>`:''}</div>
+          </div>
+        </div>
+        <button class="px-btn cta" style="width:100%;" onclick="startGame(false)">${ico('play')} 디펜스 출격! (${mp.name} · ${df.name})</button>
+      </div>`;
+    } else if(playSubTab==='infinite'){
+      const pct100=Math.min(100,Math.round((save.bestInf||0)));
+      tabBody=`
+      <div class="px-panel" style="border-color:#c084fc;padding:9px;display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:12px;color:#e879f9;">무한모드 리메이크 (ENDLESS)</strong>
+          <span class="pill" style="border-color:#c084fc;color:#f5d0fe;">최고 W${save.bestInf||0}</span>
+        </div>
+        <div class="px-sub" style="padding:6px 7px;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;">
+            <span>100W 달성 보상: <strong style="color:#f472b6;">무한다이노 해금</strong></span>
+            <span style="color:${save.bestInf>=100?'#4ade80':'#facc15'};">${save.bestInf>=100?'해금 완료!':`${save.bestInf||0} / 100W`}</span>
+          </div>
+          <div class="inf-bar"><div class="inf-fill" style="width:${pct100}%;"></div></div>
+        </div>
+        <div class="grid-4">
+          ${MAPS.map((m,i)=>`<button class="px-btn ${selMapIdx===i?'purple':'slate'}" style="padding:5px 2px;font-size:9px;" onclick="selMapIdx=${i};SFX.click();renderLobby();"><strong>${m.name}</strong></button>`).join('')}
+        </div>
+        <div class="px-sub" style="padding:6px 8px;font-size:9px;color:#cbd5e1;line-height:1.55;">
+          • <strong style="color:#facc15;">10W마다 무한 증강 3택1 + 마일스톤 즉시 지급!</strong> (10W 350G → 40W+ 1,500G/380젬)<br>
+          • <strong style="color:#38bdf8;">5W마다 변이 이벤트:</strong> 고속 습격 · 공중 강습 · 강철 행진 · 테라스탈 침공 · 50W+ 더블 보스!<br>
+          • <strong style="color:#fda4af;">10대 보스 총출동:</strong> 팬텀·보스로라·레쿠쟈·메가뮤츠Y 포함 전 보스 순환!
+        </div>
+        <button class="px-btn mega" style="width:100%;padding:10px;font-size:13px;" onclick="startInfiniteMode()">${ico('play')} 무한모드 출격! (${mp.name})</button>
+      </div>`;
+    } else {
+      tabBody=`
+      <div class="px-panel" style="border-color:#22d3ee;padding:8px;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:11px;color:#67e8f9;">에리어 제로 (테라스탈 · 35W)</strong>
+          <span style="font-size:8.5px;color:#facc15;">${ico('pbox')} 패러독스 상자 5개</span>
+        </div>
+        <div class="az-mgrid">
+          <div class="az-mbtn past ${azMode==='past'?'on':''}" onclick="azMode='past';SFX.click();renderLobby();">
+            <strong style="color:#fb923c;">과거 (물량·체력)</strong>
+            <span style="font-size:8px;color:#94a3b8;">클리어 ${save.azClears?.past||0}회</span>
+          </div>
+          <div class="az-mbtn future ${azMode==='future'?'on':''}" onclick="azMode='future';SFX.click();renderLobby();">
+            <strong style="color:#38bdf8;">미래 (고속·실드)</strong>
+            <span style="font-size:8px;color:#94a3b8;">클리어 ${save.azClears?.future||0}회</span>
+          </div>
+        </div>
+        <button class="px-btn blue" style="width:100%;padding:7px;font-size:11px;border-color:${azMode==='past'?'#f97316':'#38bdf8'};" onclick="startAreaZero('${azMode}')">${ico('play')} 에리어 제로(${azMode==='past'?'과거':'미래'}) 출격!</button>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" style="border-color:#c084fc;" onclick="openRogueModal()">
+          <div class="mt" style="color:#e879f9;"><span>로그라이크 증강</span><span class="rb" style="background:#7e22ce;">NEW</span></div>
+          <div class="md">30W · 5W마다 랜덤 유물 3택1! 사기 조합 만들기</div>
+          <div class="mr">3,800G · 950젬 (클리어 ${save.clears.rogue||0}회)</div>
+        </div>
+        <div class="mode-card" style="border-color:#facc15;" onclick="openGymModal()">
+          <div class="mt" style="color:#fef08a;"><span>체육관 챌린지</span><span class="rb" style="background:#ca8a04;">${bCnt}/6</span></div>
+          <div class="md">6대 테마 체육관 정복! 배지당 시작 +25G · 마스터리 +5%</div>
+          <div class="mr">영구 버프 + 최대 4,200G</div>
+        </div>
+        <div class="mode-card" style="border-color:#f43f5e;" onclick="openBossRushModal()">
+          <div class="mt" style="color:#fda4af;"><span>보스 러시 (6W)</span></div>
+          <div class="md">6대 보스 연속 토벌 · 시작 자금 2,400G 지급</div>
+          <div class="mr">3,200G · 800젬</div>
+        </div>
+        <div class="mode-card" style="border-color:#38bdf8;" onclick="openDailyDeckModal()">
+          <div class="mt" style="color:#7dd3fc;"><span>오늘의 랜덤 덱</span>${dailyDone?'':'<span class="badge-n gold">NEW</span>'}</div>
+          <div class="md">매일 바뀌는 6마리 랜덤 덱으로 15W 돌파!</div>
+          <div class="mr">2,500G · 650젬 · 룰렛+1</div>
+        </div>
+        <div class="mode-card" style="grid-column:1/-1;border-color:#4ade80;" onclick="openRestrictModal()">
+          <div class="mt" style="color:#86efac;"><span>고등급 금지 리그 (R 전용 / R·SR 한정)</span><span style="font-size:8.5px;color:#fef08a;">마스터리 최대 x2</span></div>
+          <div class="md">전용 6슬롯 덱으로 도전하는 저등급 챌린지! R 전용(20W) · R·SR 한정(25W)</div>
+        </div>
+      </div>`;
+    }
+
+    body.innerHTML=`${quickStrip}${tabBody}
+      <div class="px-sub" style="padding:6px 8px;font-size:9px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span>적 특성: ${traitTags(['지상'])} ${traitTags(['공중'])} ${traitTags(['수중'])} ${traitTags(['고스트'])}</span>
+        <span style="color:#38bdf8;">${bCnt?`배지 버프: +${bCnt*25}G · 마스터리+${bCnt*5}%`:'체육관 배지로 영구 강화!'}</span>
       </div>`;
   } else if(curTab==='deck'){
     const list=getFilteredOwnedTowers(), total=Object.keys(save.owned).filter(k=>TOWERS[k]).length;
@@ -2544,6 +2777,7 @@ function renderLobby(){
           <span style="color:#facc15;">보유 포켓몬 (${cntTxt})</span><span style="font-size:9px;color:#94a3b8;">클릭해 상세·편성</span>
         </div>
         ${makeSearchToolbarHtml('deck',TOWER_SORT_LBL[towerSortMode],'cycleTowerSort')}
+        ${makeMultiFilterHtml()}
         <div class="grid-4" id="ownedGrid">${buildTowerCardsHtml(list,'owned')}</div>
       </div>`;
   } else if(curTab==='shop'){
@@ -2631,6 +2865,7 @@ function renderLobby(){
       </div>
       ${!isT?`<div class="px-sub" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;font-size:9.5px;"><span style="color:#facc15;">발견한 적: <strong>${seenCnt} / ${Object.keys(ENEMIES).length}종</strong></span><span style="color:#94a3b8;">클릭 시 상세·카운터 확인</span></div>`:''}
       ${makeSearchToolbarHtml(isT?'dex_t':'dex_e',isT?TOWER_SORT_LBL[towerSortMode]:ENEMY_SORT_LBL[enemySortMode],isT?'cycleTowerSort':'cycleEnemySort')}
+      ${isT?makeMultiFilterHtml():''}
       <div style="display:flex;gap:3px;flex-wrap:wrap;">${cats.map(([k,l])=>`<button class="px-btn ${dexFilter===k?'gold':'slate'}" style="padding:3px 5px;font-size:8.5px;" onclick="dexFilter='${k}';SFX.click();renderLobby();">${l}</button>`).join('')}</div>
       <div class="${isT?'grid-4':'grid-3'}" id="dexGrid">${isT?buildTowerCardsHtml(list,'dex'):buildEnemyCardsHtml(list)}</div>`;
   }
@@ -2807,7 +3042,11 @@ const ENEMY_AB_INFO={
   boss_gyarados:'<strong>위협 포효 · 용의춤:</strong> 타워 1기 스턴 + 체력 50% 이하 시 영구 가속 및 호위 소환!',
   boss_mewtwo:'<strong>사이코 충격파 · 리플렉터:</strong> 광역 스턴 + 체력 50% 시 보호막 전개 및 체력 재생!',
   boss_eternatus:'<strong>다이맥스포 · 맹독 안개:</strong> 광역 스턴 + 주변 타워 공속 저하(치유 타워로 정화) + 호위 소환!',
-  boss_eternamax:'<strong>무한다이빔 · 다이맥스 실드 · 시공 균열:</strong> 초광역 스턴 + 체력 65%/30% 보호막 + 11초마다 소환!'
+  boss_eternamax:'<strong>무한다이빔 · 다이맥스 실드 · 시공 균열:</strong> 초광역 스턴 + 체력 65%/30% 보호막 + 11초마다 소환!',
+  boss_gengar:'<strong>저주 안개 · 분신 소환:</strong> 7초마다 주변 타워 공속 저하(맹독) + 체력 50%에 고우스트 3기 소환!',
+  boss_aggron:'<strong>강화 철벽 · 헤비실드:</strong> 주기적 철벽(피해 38% 감쇄) + 체력 60%/30%마다 단단한 보호막 전개!',
+  boss_rayquaza:'<strong>화룡의 순풍 · 광역 포효:</strong> 7초마다 자신·주변 공중 적 가속 + 광역 타워 스턴!',
+  boss_m_mewtwo:'<strong>초사이코 충격파 · 고속 실드 재생:</strong> 초광역 스턴 + 체력 65%/35% 보호막 전개 및 보호막 유지 중 체력 재생!'
 };
 window.openEnemyDetail=function(key){
   if(edexRaf){ cancelAnimationFrame(edexRaf); edexRaf=null; }
@@ -3066,6 +3305,7 @@ function getTowerRangeMult(t){
   if(t.key==='ironthorns'&&hasTrait('ironthorns')&&G?.env?.weather==='sand') m*=1.15;
   if(t.key==='decidueye'&&hasTrait('decidueye')) m*=1.12;
   if(t.key==='tatsugiri'&&hasTrait('tatsugiri')) m*=1.15;
+  if(hasAug('range24')) m*=1.24;
   return m;
 }
 const EARLY_CARRY=new Set(['fluttermane','ogerpon','marshadow','victini','zeraora','mew']);
@@ -3137,9 +3377,20 @@ function getTowerBuffs(t){
     if(a.key==='yveltal'&&hasTrait('yveltal')&&d<=130&&tps.some(x=>x==='악'||x==='고스트')) dmgB+=0.20;
     if(a.key==='tatsugiri'&&d<=118*getTowerRangeMult(a)&&tps.some(x=>x==='드래곤'||x==='물')){ dmgB+=0.10; spdB+=0.08; }
     if(a.key==='tatsugiri'&&t.key==='dondozo'&&d<=130*getTowerRangeMult(a)){ const ct=hasTrait('tatsugiri'); dmgB+=(ct?0.65:0.45); spdB+=(ct?0.45:0.35); }
+    if((a.key==='latias'&&t.key==='latios')||(a.key==='latios'&&t.key==='latias')){
+      if(d<=145*getTowerRangeMult(a)){ const ld=(t.key==='latios'&&hasTrait('latios')); dmgB+=(ld?0.38:0.25); spdB+=(ld?0.28:0.20); }
+    }
     if((env.weather==='sun'||env.weather==='har_sun')&&a.def.types.includes('풀')&&d<=85) spdB+=0.08*amp;
     if(eff==='rodCharge'&&a.def.types.includes('전기')&&d<=105) dmgB+=0.20;
   }
+  if(t.key==='kartana'){
+    const kt=hasTrait('kartana'), kills=t._kills||0, req=kt?20:25;
+    dmgB+=Math.min(kt?1.05:0.75, kills*(kt?0.035:0.025));
+    if(kills>=req) spdB+=0.25;
+  }
+  if(hasAug('haste25')) spdB+=0.25;
+  if(hasAug('atk28')) dmgB+=0.28;
+  if(hasAug('elite10')){ dmgB+=0.52; spdB+=0.18; }
   return {dmgB,spdB};
 }
 
@@ -3176,12 +3427,20 @@ function buildAreaZeroPath(){
   };
 }
 
+const INF_BOSS_POOL=['boss_pidgeot','boss_onix','boss_gengar','boss_gyarados','boss_aggron','boss_mewtwo','boss_rayquaza','boss_m_mewtwo','boss_eternatus','boss_eternamax'];
 function getScheduledBoss(wave,diff){
   if(diff.key==='infinite'){
-    if(BOSS_SCHEDULE[wave]) return BOSS_SCHEDULE[wave];
-    if(wave>=40&&wave%10===0) return ['boss_gyarados','boss_mewtwo','boss_eternatus','boss_eternamax'][Math.floor((wave-40)/10)%4];
+    if(wave%10===0) return INF_BOSS_POOL[Math.floor((wave/10)-1)%INF_BOSS_POOL.length];
     return null;
   }
+  if(diff.key==='rogue'){
+    if(wave===10) return 'boss_gengar';
+    if(wave===20) return 'boss_aggron';
+    if(wave===25) return 'boss_rayquaza';
+    if(wave===30) return 'boss_m_mewtwo';
+    return null;
+  }
+  if(diff.gymId){ return wave===diff.waves ? diff.boss : null; }
   return (wave<=diff.waves&&BOSS_SCHEDULE[wave])?BOSS_SCHEDULE[wave]:null;
 }
 function makeWaveQueue(wave,diff){
@@ -3196,6 +3455,22 @@ function makeWaveQueue(wave,diff){
     return q;
   }
   if(diff.key==='dailydeck'&&wave===15){ add(diff.boss,1,1.5); add('plusle_e',2,0.7); add('pidgeotto',4,0.65); return q; }
+  if(diff.gymId){
+    const gm=diff.gymId, w=wave;
+    if(w===diff.waves){ add(diff.boss,1,1.5); }
+    const pools={
+      ghost:['gastly','shuppet','duskull','haunter','banette','mismagius','chandelure','dusknoir','spiritomb','dragapult_e'],
+      steel:['magnemite','metang_e','skarmory','bastiodon_e','scizor_e','magnezone_e','steelix','aggron','corviknight','kingambit_e'],
+      sky:['pidgey','zubat','pidgeotto','golbat','ninjask_e','skarmory','crobat','staraptor','braviary','salamence_e','dragonite_e'],
+      deep:['magikarp','goldeen','tentacool','carvanha','barraskewda_e','sharpedo','toxapex_e','mantine','lapras_e','gyarados_e','milotic_e','dondozo'],
+      dragon:['flygon_e','goodra_e','salamence_e','garchomp_e','dragonite_e','hydreigon_e','baxcalibur','dragapult_e'],
+      champ:['bastiodon_e','oranguru_e','dragapult_e','magnezone_e','gyarados_e','salamence_e','garchomp_e','goodra_e','dusknoir','kingambit_e','corviknight','slaking']
+    }[gm]||['rattata'];
+    const maxI=Math.min(pools.length,Math.max(3,Math.ceil((w/diff.waves)*pools.length)+1));
+    const cnt=w===diff.waves?8:(10+Math.floor(w*0.9));
+    for(let i=0;i<cnt;i++) q.push({key:pools[(w*2+i*3)%maxI],gap:Math.max(0.35,0.68-w*0.02)});
+    return q;
+  }
   const bk=getScheduledBoss(wave,diff);
   if(bk){
     const isFin=(diff.key!=='infinite'&&wave===diff.waves);
@@ -3205,7 +3480,15 @@ function makeWaveQueue(wave,diff){
     else if(bk==='boss_gyarados'){ add('mantine',6,0.62); if(!isFin) add('milotic_e',2,0.74); }
     else if(bk==='boss_mewtwo'){ add('dusknoir',6,0.64); if(!isFin) add('chandelure',3,0.68); }
     else if(bk==='boss_eternatus'){ add('hydreigon_e',5,0.62); add('corviknight',3,0.66); }
+    else if(bk==='boss_gengar'){ add('haunter',5,0.62); add('mismagius',3,0.68); }
+    else if(bk==='boss_aggron'){ add('metang_e',4,0.64); add('magnezone_e',2,0.78); }
+    else if(bk==='boss_rayquaza'){ add('salamence_e',4,0.62); add('dragonite_e',3,0.68); }
+    else if(bk==='boss_m_mewtwo'){ add('dusknoir',4,0.62); add('garchomp_e',4,0.62); }
     else add('hydreigon_e',7,0.58);
+    if(diff.key==='infinite'&&wave>=50&&wave%10===0){
+      const bk2=INF_BOSS_POOL[(Math.floor(wave/10)+3)%INF_BOSS_POOL.length];
+      q.splice(1,0,{key:bk2,gap:1.8});
+    }
     return q;
   }
   if(wave===1){ add('rattata',6,0.78); add('zigzagoon',3,0.74); }
@@ -3233,7 +3516,7 @@ function makeWaveQueue(wave,diff){
     if(wave>=21&&wave%3===1) q.unshift({key:'celesteela_e',gap:0.8});
     if(wave>=21&&wave%3===2) q.push({key:'regieleki_e',gap:0.45},{key:'ampharos_e',gap:0.7});
   } else {
-    const end=['steelix','rhyperior','baxcalibur','kingambit_e','slaking','corviknight','hydreigon_e','wailord','dondozo','dusknoir','spiritomb','electivire','magmortar'];
+    const end=['steelix','rhyperior','baxcalibur','kingambit_e','slaking','corviknight','hydreigon_e','wailord','dondozo','dusknoir','spiritomb','electivire','magmortar','mismagius','dragapult_e','magnezone_e','scizor_e','gyarados_e','lapras_e','salamence_e','garchomp_e','goodra_e','dragonite_e'];
     const nG=Math.min(5,3+Math.floor((wave-20)/6));
     for(let g=0;g<nG;g++) add(end[(wave*3+g*5)%end.length],3+Math.floor(wave/10),Math.max(0.32,0.54-(wave-24)*0.014));
   }
@@ -3329,6 +3612,11 @@ function spawnEnemy(key,pathIdx=0,customPos=null){
   };
   G.enemies.push(e);
   if(G.isAreaZero&&!customPos) applyAreaZeroToEnemy(e);
+  if(G.infMut){
+    if(G.infMut.id==='fast'){ e.spd=Math.round(e.spd*1.20); e.baseSpd=e.spd; e.gold=Math.round(e.gold*1.20); }
+    else if(G.infMut.id==='iron'){ e.shield=Math.max(e.shield,Math.round(e.maxHp*0.12)); e.maxShield=Math.max(e.maxShield,e.shield); }
+    else if(G.infMut.id==='tera'&&!e.isBoss&&Math.random()<0.35){ e.isTera=true; e.gold=Math.round(e.gold*1.30); }
+  }
 }
 
 // Start / Mode Launchers
@@ -3347,7 +3635,7 @@ function initBattleCommon(map, diff, startCash, isTut=false){
   const {cells,worldPaths}=buildGridFromMap(map);
   G={
     active:true, ended:false, paused:false, isTut, tutStep:isTut?1:0,
-    map, diff, cells, worldPaths, wave:0, maxWaves:diff.waves, hp:20, maxHp:20, cash:startCash,
+    map, diff, cells, worldPaths, wave:0, maxWaves:diff.waves, hp:20, maxHp:20, cash:startCash+getGymBadgeCount()*25, augments:[], infMut:null, _autoCureT:8.0,
     speed:1, autoSkip:isTut?false:!!save.autoSkip, autoSkipT:1.2, waveGap:2.4, waveActive:false, spawnQ:[], spawnT:0,
     placed:[], enemies:[], projs:[], vfx:[], parts:[], floats:[], allies:[], walls:[],
     v24Zones:[], v24Waves:[], v24Beams:[], v24Homing:[], v24Bounce:[], v24Booms:[], v24Orbs:[], v24Clouds:[], v24Delays:[], v24Fx:[], v33Mines:[], v33Webs:[], v33Snipes:[], v33Charges:[],
@@ -3380,6 +3668,129 @@ window.startAreaZero=function(mode){
   buildAreaZeroPath(); updateNextWaveBanner();
   showBanner(`에리어 제로(${azMode==='past'?'과거':'미래'}) 출격! 초방 지원 포함 770G`);
 };
+
+window.startInfiniteMode=function(){
+  SFX.click(); restoreOrigDeck();
+  const map=MAPS[selMapIdx], inf=DIFFS.find(d=>d.key==='infinite');
+  initBattleCommon(map, inf, 560, false);
+  showBanner(`무한모드 리메이크 출격! (${map.name}) — 10W마다 증강 & 보상!`);
+};
+window.openRogueModal=function(){
+  SFX.click(); const mp=MAPS[selMapIdx], clr=save.clears.rogue||0;
+  openModal('로그라이크 증강 모드 (30W)', `
+    <div class="px-sub" style="padding:8px;font-size:10px;color:#cbd5e1;line-height:1.55;">
+      <strong style="color:#e879f9;">5웨이브마다 랜덤 유물(증강) 3개 중 1개 선택!</strong><br>
+      • 5W · 10W · 15W · 20W · 25W 클리어 시 총 5개의 증강 조합<br>
+      • 연쇄 +2, 화상 연쇄폭발, 소수 정예(공+52%), 철갑 관통 등 <strong>14종 증강</strong> 등장<br>
+      • 최종 보스: <strong style="color:#fda4af;">보스 레쿠쟈(25W) · 보스 메가뮤츠Y(30W)</strong><br>
+      • 보상: <strong style="color:#4ade80;">3,800G · 950젬</strong> + 룰렛 +1 (첫 클리어 2배 · 누적 ${clr}회)
+    </div>
+    <button class="px-btn mega" style="width:100%;padding:9px;font-size:12px;" onclick="closeModal();startRogueMode();">${ico('play')} 로그라이크 출격! (${mp.name})</button>`);
+};
+window.startRogueMode=function(){
+  SFX.click(); restoreOrigDeck();
+  const map=MAPS[selMapIdx];
+  const cDiff={ key:'rogue', name:'로그라이크', waves:30, boss:'boss_m_mewtwo', hpM:1.30, spdM:1.02, step:0.132, col:'#e879f9', rew:[3800,950] };
+  initBattleCommon(map, cDiff, 600, false);
+  showBanner('로그라이크 증강 모드! 5W마다 유물 3택1 선택!');
+};
+window.openGymModal=function(){
+  SFX.click(); const bCnt=getGymBadgeCount();
+  openModal(`타입 체육관 & 사천왕 챌린지 (배지 ${bCnt}/6)`, `
+    <div class="px-sub" style="padding:6px 8px;font-size:9.5px;color:#fef08a;line-height:1.45;">
+      배지 1개당 영구 보너스: <strong>전투 시작 골드 +25G · 마스터리 획득량 +5%</strong><br>
+      <span style="color:#4ade80;">현재 적용 중: 시작 골드 +${bCnt*25}G · 마스터리 +${bCnt*5}%</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      ${GYM_CHALLENGES.map(gm=>{
+        const got=!!(save.gymBadges&&save.gymBadges[gm.id]);
+        return `<div class="gym-card ${got?'done':''}" onclick="closeModal();startGymMode('${gm.id}');">
+          <img width="40" height="40" src="${apiUrl(gm.apiId)}" style="background:#060913;border:2px solid ${gm.col};flex-shrink:0;">
+          <div style="flex:1;min-width:0;font-size:9.5px;line-height:1.4;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:${gm.col};">${gm.name} (${gm.waves}W)</strong>
+              <span class="rb" style="background:${got?'#16a34a':'#334155'};color:#fff;">${got?gm.badge+' 보유':gm.badge}</span>
+            </div>
+            <div style="font-size:8.5px;color:#cbd5e1;">${gm.desc}</div>
+            <div style="font-size:8px;color:#facc15;">보상: ${gm.rew[0].toLocaleString()}G · ${gm.rew[1]}젬</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`);
+};
+window.startGymMode=function(gymId){
+  const gm=GYM_CHALLENGES.find(x=>x.id===gymId); if(!gm) return;
+  SFX.click(); restoreOrigDeck();
+  const map=MAPS[selMapIdx];
+  const cDiff={ key:'gym_'+gm.id, gymId:gm.id, name:gm.name, waves:gm.waves, boss:gm.boss, hpM:gm.hpM, spdM:gm.spdM, step:0.105, col:gm.col, rew:gm.rew };
+  initBattleCommon(map, cDiff, 620, false);
+  G.gymCfg=gm;
+  showBanner(`[${gm.name}] 도전 시작! (${gm.waves}W · 보스: ${ENEMIES[gm.boss].name})`);
+};
+function openAugmentPickerModal(title='증강(유물) 선택'){
+  if(!G||G.ended) return;
+  const pool=AUGMENTS.filter(a=>!(G.augments||[]).includes(a.id));
+  if(!pool.length) return;
+  const picks=[];
+  while(picks.length<3&&pool.length){ picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+  G._prevPaused=G.paused; G.paused=true; updatePauseQBtn();
+  SFX.mega();
+  openModal(title, `
+    <div style="font-size:9.5px;color:#cbd5e1;text-align:center;">이번 전투에 영구 적용될 증강 1개를 고르세요!</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      ${picks.map(a=>`<div class="aug-card" style="border-color:${a.col};" onclick="pickAugment('${a.id}')">
+        <strong style="color:${a.col};font-size:12px;">${a.name}</strong>
+        <div style="font-size:9.5px;color:#e2e8f0;line-height:1.45;">${a.desc}</div>
+      </div>`).join('')}
+    </div>`, false);
+}
+window.pickAugment=function(id){
+  if(!G) return;
+  const a=AUGMENTS.find(x=>x.id===id); if(!a) return;
+  if(!G.augments.includes(id)) G.augments.push(id);
+  if(id==='farm50') G.cash+=600;
+  G.paused=!!G._prevPaused; updatePauseQBtn(); closeModal(); SFX.up();
+  renderTowerBar(); renderInspector(); updateNextWaveBanner();
+  showBanner(`증강 획득: [${a.name}]!`);
+};
+window.openActiveAugmentsModal=function(){
+  if(!G) return; SFX.click();
+  const list=(G.augments||[]).map(id=>AUGMENTS.find(x=>x.id===id)).filter(Boolean);
+  openModal(`보유 증강 (${list.length}개)`, list.length?`<div style="display:flex;flex-direction:column;gap:5px;">${list.map(a=>`<div class="px-sub" style="padding:6px 8px;border-color:${a.col};"><strong style="color:${a.col};">${a.name}</strong><div style="font-size:9.5px;color:#cbd5e1;margin-top:2px;">${a.desc}</div></div>`).join('')}</div>`:'<div style="text-align:center;color:#94a3b8;padding:12px;">아직 획득한 증강이 없습니다.</div>');
+};
+window.openNextWaveDetailModal=function(){
+  if(!G||G.ended) return; SFX.click();
+  const nw=G.wave+1;
+  if(G.diff.key!=='infinite'&&nw>G.maxWaves) return showToast('현재 최종 웨이브입니다!');
+  const q=makeWaveQueue(nw,G.diff);
+  const grouped={};
+  q.forEach(item=>{ grouped[item.key]=(grouped[item.key]||0)+1; });
+  const mut=(G.diff.key==='infinite'&&nw>=15&&nw%5===0)?INF_MUTATIONS[Math.floor((nw-15)/5)%INF_MUTATIONS.length]:null;
+  const rows=Object.entries(grouped).map(([k,cnt])=>{
+    const e=ENEMIES[k]; if(!e) return '';
+    const isBoss=k.startsWith('boss_');
+    const step=G.diff.step||0.10, hpM=G.diff.hpM||0.72;
+    const estHp=isBoss?Math.round((BOSS_NATIVE[k]?.hp||e.hp)*(G.diff.key==='infinite'?0.9:1)):Math.round(e.hp*(1+(nw-1)*step+Math.max(0,nw-24)*(step*0.40))*hpM);
+    const ab=ENEMY_AB_INFO[isBoss?k:e.ab]||'';
+    return `<div class="px-sub" style="padding:5px 6px;display:flex;align-items:center;gap:7px;border-color:${isBoss?'#f43f5e':'#2b3a63'};">
+      <img width="32" height="32" src="${apiUrl(e.apiId)}" style="background:#060913;border:1px solid ${isBoss?'#f43f5e':'#334155'};flex-shrink:0;">
+      <div style="flex:1;min-width:0;font-size:9px;line-height:1.4;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:${isBoss?'#fda4af':'#facc15'};">${e.name} x${cnt}</strong>
+          <span style="color:#93c5fd;">예상 HP ${estHp.toLocaleString()}</span>
+        </div>
+        <div>${typeTags(e.types)} ${traitTags(e.traits)}</div>
+        ${ab?`<div style="font-size:8px;color:#fecdd3;margin-top:1px;">${ab}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  openModal(`다음 웨이브 상세 (W${nw} · 총 ${q.length}마리)`, `
+    ${mut?`<div class="px-sub" style="padding:6px;border-color:${mut.col};color:${mut.col};font-size:9.5px;"><strong>무한 변이 예고 — [${mut.name}]</strong><div style="color:#e2e8f0;font-size:8.5px;">${mut.desc}</div></div>`:''}
+    ${G.diff.key==='infinite'&&nw%10===0?'<div class="px-sub" style="padding:5px 7px;border-color:#c084fc;color:#f5d0fe;font-size:9px;">★ 10웨이브 보스전! 돌파 시 무한 증강 3택1 + 마일스톤 보상 지급!</div>':''}
+    ${G.diff.key==='rogue'&&nw%5===0&&nw<30?'<div class="px-sub" style="padding:5px 7px;border-color:#e879f9;color:#f5d0fe;font-size:9px;">★ 클리어 시 로그라이크 유물 증강 3택1!</div>':''}
+    <div style="display:flex;flex-direction:column;gap:4px;">${rows}</div>`);
+};
+
 window.startSpecialMode=function(mode){
   SFX.click(); restoreOrigDeck();
   const map=MAPS[selMapIdx], daily=mode==='dailydeck'?getDailyRandomDeck():null;
@@ -3397,7 +3808,7 @@ function countPlacedOf(k){ return G?G.placed.filter(t=>t.key===k).length:0; }
 function countPlacedFarms(){ return G?G.placed.filter(t=>t.def.cat==='농장').length:0; }
 function getLimitReason(k){
   if(!G||!TOWERS[k]) return null;
-  if(G.placed.length>=MAX_TOTAL_TOWERS) return `필드 전체 타워는 최대 ${MAX_TOTAL_TOWERS}기까지입니다!`;
+  const maxCap=getMaxTotalTowers(); if(G.placed.length>=maxCap) return `필드 전체 타워는 최대 ${maxCap}기까지입니다!`;
   if(TOWERS[k].cat==='농장'&&countPlacedFarms()>=MAX_FARM_TOWERS) return `농장 타워는 합계 최대 ${MAX_FARM_TOWERS}기까지입니다!`;
   const lim=getTowerLimit(k); if(countPlacedOf(k)>=lim) return `${TOWERS[k].name}은(는) 최대 ${lim}기까지입니다!`;
   return null;
@@ -3517,13 +3928,13 @@ window.openEnvInfoModal=function(){
 function payoutWave(w, isSkip=false){
   if(!G||w<=0||G._paidWave>=w) return;
   G._paidWave=w; G._waveT=0; G._waveKills=0;
-  const baseClr=G.diff.key==='bossrush'?([0,1800,2800,4400,6400,8400][w]||3000):(75+w*20);
+  const baseClr=Math.round((G.diff.key==='bossrush'?([0,1800,2800,4400,6400,8400][w]||3000):(75+w*20))*(hasAug('gold_rush')?1.30:1));
   const skipBonus=isSkip?(25+w*6):0;
   let farmTotal=0;
   G.placed.forEach(t=>{
     if(t.def.farm>0){
       const it=getEqItem(t.key);
-      let amt=Math.round(t.def.farm*getTowerStatMult(t)*(1+(it?.farm||0)));
+      let amt=Math.round(t.def.farm*getTowerStatMult(t)*(1+(it?.farm||0))*(hasAug('farm50')?1.50:1));
       if(getEff(t.key)==='cureFarm'&&t._blisBonus){ amt+=t._blisBonus; t._blisBonus=0; }
       if(t.key==='sandyshocks'&&hasTrait('sandyshocks')&&G.env?.weather==='sand') amt=Math.round(amt*1.25);
       if(t.key==='leafeon'&&hasTrait('leafeon')&&(G.env?.weather==='sun'||G.env?.weather==='har_sun')) amt=Math.round(amt*1.25);
@@ -3538,6 +3949,14 @@ function payoutWave(w, isSkip=false){
   if(w>G._countedWave){ G._countedWave=w; save.stats.waves++; save.daily.waves++; }
   if(G.diff.key==='infinite'&&w>save.bestInf) save.bestInf=w;
   persist();
+  if(G.diff.key==='infinite'&&w%10===0){
+    const mg=w>=40?1500:(w===30?1100:(w===20?700:350)), mgem=w>=40?380:(w===30?280:(w===20?180:90));
+    save.gold+=mg; save.gems+=mgem; persist();
+    showToast(`무한 W${w} 마일스톤! +${mg.toLocaleString()}G · +${mgem}젬!`);
+    setTimeout(()=>openAugmentPickerModal(`무한 W${w} 돌파 — 증강 선택`), 250);
+  } else if(G.diff.key==='rogue'&&w%5===0&&w<G.maxWaves){
+    setTimeout(()=>openAugmentPickerModal(`로그라이크 W${w} — 유물 선택`), 250);
+  }
   if(isSkip) showBanner(`W${w} 정산(+${baseClr+skipBonus}G${farmTotal?` · 농장 +${farmTotal}G`:''}) → W${w+1}`);
   else if(farmTotal>0||G.diff.key==='bossrush') showBanner(`W${w} 클리어! +${baseClr.toLocaleString()}G${farmTotal?` (농장 +${farmTotal}G)`:''}`);
 }
@@ -3548,18 +3967,22 @@ window.skipWave=function(isAuto=false){
   else if(!isAuto) showToast('현재 웨이브 적이 모두 등장한 뒤 스킵할 수 있습니다!','warn');
 };
 function startNextWave(){
-  G.wave++; G.waveActive=true; G.spawnQ=makeWaveQueue(G.wave,G.diff); G.spawnT=0.2; G.autoSkipT=1.2; G._waveT=0; G._waveKills=0;
+  G.wave++; G.waveActive=true; G.infMut=(G.diff.key==='infinite'&&G.wave>=15&&G.wave%5===0)?INF_MUTATIONS[Math.floor((G.wave-15)/5)%INF_MUTATIONS.length]:null;
+  G.spawnQ=makeWaveQueue(G.wave,G.diff);
+  if(G.infMut?.id==='air') G.spawnQ.push({key:'salamence_e',gap:0.5},{key:'dragonite_e',gap:0.5},{key:'dragapult_e',gap:0.45});
+  G.spawnT=0.2; G.autoSkipT=1.2; G._waveT=0; G._waveKills=0;
   updateNextWaveBanner();
   const bk=getScheduledBoss(G.wave,G.diff);
   if(bk&&ENEMIES[bk]){ SFX.stun(); showBanner(bk==='boss_eternatus'?'34W 전초전 보스: 무한다이노!':`W${G.wave} 보스 출현: ${ENEMIES[bk].name}!`); }
   else if(G.wave===3) showBanner('W3: [공중] 러시! 공중 대응 타워를 배치하세요!');
   else if(G.wave===4) showBanner('W4: [수중] 러시! 수중 대응 타워가 필요합니다!');
   else if(G.wave===5) showBanner('W5: [고스트] 러시! 원거리 공격으로 막으세요!');
+  else if(G.infMut) showBanner(`무한 변이 W${G.wave}: [${G.infMut.name}] ${G.infMut.desc}`);
 }
 function updateNextWaveBanner(){
   const bar=document.getElementById('nextWaveBar'); if(!bar||!G) return;
   const nw=G.wave+1;
-  const envChip=`<span id="envChip" class="w-chip hidden" onclick="openEnvInfoModal()"></span>`;
+  const envChip=`<span id="envChip" class="w-chip hidden" onclick="event.stopPropagation();openEnvInfoModal()"></span>`;
   if(G.diff.key!=='infinite'&&nw>G.maxWaves){ bar.innerHTML=`${envChip}<span style="color:#facc15;">최종 웨이브 진행 중!</span><span style="color:#94a3b8;">끝까지 방어하세요</span>`; return; }
   const q=makeWaveQueue(nw,G.diff), bosses=new Set(), traits=new Set(), roles=new Set();
   q.forEach(item=>{
@@ -3577,7 +4000,10 @@ function updateNextWaveBanner(){
   if(roles.has('fast')) badges.push('<span class="rtag r-fast">고속</span>');
   if(roles.has('buff')) badges.push('<span class="rtag r-buff">버프</span>');
   if(roles.has('stun')) badges.push('<span class="rtag" style="background:#7e22ce;color:#fef08a;">스턴</span>');
-  bar.innerHTML=`${envChip}<span><strong style="color:#38bdf8;">NEXT W${nw}</strong> (${q.length}마리)</span><span style="display:flex;align-items:center;gap:2px;">${badges.join('')}</span>`;
+  const augCnt=(G.augments||[]).length, augChip=augCnt?`<span class="aug-chip" onclick="event.stopPropagation();openActiveAugmentsModal();">유물 ${augCnt}</span>`:'';
+  bar.classList.add('nw-click');
+  bar.onclick=()=>openNextWaveDetailModal();
+  bar.innerHTML=`<span style="display:flex;align-items:center;gap:3px;">${envChip}${augChip}<strong style="color:#38bdf8;">NEXT W${nw}</strong> (${q.length})</span><span style="display:flex;align-items:center;gap:2px;">${badges.join('')}<span style="color:#64748b;font-size:8px;margin-left:2px;">▼</span></span>`;
 }
 
 // Damage, Stun, Knockback, Targeting, Attacks
@@ -3609,7 +4035,7 @@ function pickEnemyTarget(t,atk,rng){
 function killEnemy(e){
   if(e.dead) return;
   e.dead=true; G.kills++; G._waveKills++;
-  const extraG=Math.max(1,Math.round((e.gold||5)*0.20));
+  const extraG=Math.max(1,Math.round((e.gold||5)*(hasAug('gold_rush')?0.65:0.20)));
   G.cash+=e.gold+extraG+(e._coinBonus?Math.max(1,Math.round(e.gold*e._coinBonus)):0);
   save.stats.kills++; save.daily.kills++; save.enemyKills[e.key]=(save.enemyKills[e.key]||0)+1;
   if(e.isBoss){ save.stats.bossKills++; G._bossKills++; }
@@ -3736,11 +4162,24 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(key==='armarouge'&&trOn&&e.burnT>0) dmg*=1.28;
   if(key==='dracovish'){ if(a.name==='아가미물기'&&(e.hp>=e.maxHp*0.70||e.slowT>0||e.eStunT>0)) dmg*=(trOn?2.25:2.00); if(a.name==='역린'&&trOn&&e.isBoss) dmg*=1.18; }
   if(key==='melmetal'&&trOn&&a.name==='더블펀처'&&(e.isBoss||e.shield>0)) dmg*=1.25;
+  if(key==='pecharunt'&&a.name==='섀도볼'&&(e.burnT>0||e.confuseT>0)) dmg*=1.30;
+  if(key==='latios'&&a.name==='러스터퍼지'){ e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,trOn?0.20:0.14); }
+  if(key==='latias'&&a.name==='용의숨결'&&Math.random()<0.25) miniStun(e,0.45);
+  if(key==='toxapex'&&a.name==='베놈쇼크'&&(e.burnT>0||e.saltT>0)) dmg*=(trOn?1.85:1.50);
+  if(key==='kartana'&&a.name==='리프블레이드'&&Math.random()<0.25) dmg*=1.50;
+  if(key==='porygon_z'){
+    const stCnt=(e.burnT>0?1:0)+(e.slowT>0?1:0)+(e.eStunT>0?1:0)+(e.confuseT>0?1:0);
+    if(stCnt>=2) dmg*=(trOn?1.85:1.55);
+  }
+  if(hasAug('crit22')&&Math.random()<0.22) dmg*=1.60;
+  if(hasAug('frost_brk')&&(e.slowT>0||e.eStunT>0||e.confuseT>0)) dmg*=1.35;
+  if(hasAug('boss_slayer')&&e.isBoss) dmg*=1.35;
+  if(hasAug('armor_pierce')&&e.shield>0) dmg*=1.45;
   if(key==='screamtail'&&trOn){ e.vulnT=Math.max(e.vulnT||0,3.0); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); }
   if(a._critMult) dmg*=a._critMult;
 
   // Defense Reduction & Piercing
-  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn)||key==='melmetal'||a.style==='snipe');
+  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn)||key==='melmetal'||a.style==='snipe'||(key==='kartana'&&a.name==='성스러운칼')||hasAug('armor_pierce'));
   if(e.ironDefT>0 && !pierce) dmg*=0.62;
   if(e.shield>0 && e.key==='boss_eternamax' && !pierce) dmg*=0.85;
   // Area Zero Terastal 50% Halving (applied once)
@@ -3764,6 +4203,16 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(e.hp<=0) killEnemy(e);
 
   if(wasAlive&&e.dead&&srcTower){
+    if(srcTower.key==='kartana'){
+      srcTower._kills=(srcTower._kills||0)+1;
+      const req=hasTrait('kartana')?20:25;
+      if(srcTower._kills===req){ SFX.mega(); spawnParts(srcTower.x,srcTower.y,'#4ade80',16,85); showBanner('종이신도 비스트부스트 각성! (공속+25% · 검기 관통)'); }
+    }
+    if(hasAug('burn_pop')&&e.burnT>0&&!a._noBurnPop){
+      G.vfx.push({kind:'splash',type:'불꽃',skill:'화염폭발',x:e.x,y:e.y,r:46,life:0.36,max:0.36,seed:Math.random()*6});
+      const bDmg=Math.min(3500,Math.round(e.maxHp*0.14));
+      G.enemies.forEach(o=>{ if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=46) hitEnemy(o,bDmg,{type:'불꽃',hit:HGAW,melee:false,_noBurnPop:true},srcTower); });
+    }
     if(eff==='execReset'&&a.name==='원념의칼'&&srcTower.cds) srcTower.cds[0]*=0.35;
     if(eff==='grimNeigh') srcTower.v24RampDmg=Math.min(0.40,(srcTower.v24RampDmg||0)+0.04);
     if(key==='ironthorns'&&trOn&&e.traits.includes('공중')){ srcTower.v24SpdT=2.5; srcTower.v24SpdAmt=0.35; }
@@ -3788,6 +4237,10 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
   if(G.env){
     if(atk.style==='chain'&&(G.env.weather==='rain'||G.env.weather==='har_rain')) atk.chains=(atk.chains||3)+1;
     if(atk.splashR&&G.env.field==='psy') atk.splashR=Math.round(atk.splashR*1.15);
+  }
+  if(atk.style==='chain'&&hasAug('chain2')) atk.chains=(atk.chains||3)+2;
+  if(atk.splashR&&hasAug('splash30')) atk.splashR=Math.round(atk.splashR*1.30);
+  if(false){
   }
   const key=t.key, eff=getEff(key), trOn=hasTrait(key), dmg=Math.round(atk.dmg*statM), ang=Math.atan2(tgt.y-t.y,tgt.x-t.x);
 
@@ -3958,6 +4411,19 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
     else if(key==='brutebonnet'&&atk.name==='버섯포자') G.v24Zones.push({kind:'spore_zone',src:t,atk,x:tgt.x,y:tgt.y,r:46,life:3.2,max:3.2,tick:0,dps:Math.round(dmg*0.24),col:'#22c55e'});
   }
 
+  if(key==='latios'&&atk.name==='러스터퍼지'){
+    const sis=G.placed.find(a=>a.key==='latias'&&a.stunT<=0&&Math.hypot(a.x-t.x,a.y-t.y)<=145*getTowerRangeMult(t));
+    if(sis){
+      const ex=tgt.x, ey=tgt.y, mul=hasTrait('latias')?0.85:0.65;
+      G.v24Fx.push({kind:'soul_beam',x1:sis.x,y1:sis.y,x2:ex,y2:ey,life:0.38,max:0.38});
+      G.enemies.forEach(e=>{ if(!e.dead&&canAtkHit(atk,e)&&distSeg(e.x,e.y,sis.x,sis.y,ex,ey)<=16) hitEnemy(e,Math.round(dmg*mul),atk,t); });
+    }
+  }
+  if(key==='kartana'&&atk.name==='리프블레이드'&&(t._kills||0)>=(hasTrait('kartana')?20:25)){
+    const ex=t.x+Math.cos(ang)*(rng+45), ey=t.y+Math.sin(ang)*(rng+45);
+    G.vfx.push({kind:'line',type:'풀',x1:t.x,y1:t.y,x2:ex,y2:ey,life:0.24,max:0.24});
+    G.enemies.forEach(e=>{ if(!e.dead&&e!==tgt&&canAtkHit(atk,e)&&distSeg(e.x,e.y,t.x,t.y,ex,ey)<=15) hitEnemy(e,Math.round(dmg*0.65),atk,t); });
+  }
   // Standard Attack Styles
   if(atk.style==='single'){
     if(atk.melee){ hitEnemy(tgt,dmg,atk,t); G.vfx.push({kind:'slash',type:atk.type,x:tgt.x,y:tgt.y,ang,r:20,life:0.24,max:0.24}); }
@@ -4050,6 +4516,30 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
         });
       }});
     }
+  } else if(atk.style==='confuse'){
+    const cDur=trOn?2.2:1.5, spR=trOn?56:44;
+    G.v24Fx.push({kind:'pecha_chain',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,r:spR,life:0.46,max:0.46});
+    G.enemies.forEach(e=>{
+      if(e.dead||Math.hypot(e.x-tgt.x,e.y-tgt.y)>spR) return;
+      e.burnT=Math.max(e.burnT,3.0); e.burnDmg=Math.max(e.burnDmg,Math.round(dmg*0.24)); e.burnSrc=t;
+      e.vulnT=Math.max(e.vulnT||0,3.0); e.vulnAmt=Math.max(e.vulnAmt||0,0.14);
+      if(e===tgt){
+        if(e.isBoss) miniStun(e,0.60);
+        else { e.confuseT=Math.max(e.confuseT||0,cDur); e.confuseSrc=t; addMastery('pecharunt','c',1); }
+      }
+      hitEnemy(e,e===tgt?dmg:Math.round(dmg*0.58),atk,t);
+    });
+  } else if(atk.style==='glitch'){
+    const cnt=trOn?2:1, pool=['burn','freeze','para'];
+    for(let i=0;i<cnt;i++){
+      const pk=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+      if(pk==='burn'){ tgt.burnT=Math.max(tgt.burnT,3.0); tgt.burnDmg=Math.max(tgt.burnDmg,Math.round(dmg*0.26)); tgt.burnSrc=t; }
+      else if(pk==='freeze'){ miniStun(tgt,0.75); }
+      else { tgt.slowT=Math.max(tgt.slowT,2.5); tgt.slowAmt=Math.max(tgt.slowAmt,0.35); }
+    }
+    tgt.glitchT=0.75;
+    G.v24Fx.push({kind:'glitch_beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,life:0.34,max:0.34});
+    hitEnemy(tgt,dmg,atk,t);
   }
 }
 
@@ -4075,6 +4565,10 @@ function gameTick(now){
 function updateTD(dt){
   if(!G||G.ended||G.paused) return;
   G._waveT+=dt; G.env=computeEnv();
+  if(hasAug('auto_cure')){
+    G._autoCureT-=dt;
+    if(G._autoCureT<=0){ G._autoCureT=8.0; G.placed.forEach(t=>{t.stunT=0;t.poisonDebuffT=0;}); SFX.cure(); }
+  }
   if(!G.waveActive){
     G.waveGap-=dt*(G.autoSkip?4:1); if(G.waveGap<=0) startNextWave();
   } else {
@@ -4106,6 +4600,11 @@ function updateTD(dt){
     if(G.env.weather==='sand'&&!e.types.some(x=>['바위','땅','강철'].includes(x))){ e.hp-=Math.max(1,e.maxHp*0.006*G.env.wAmp)*dt; if(e.hp<=0){killEnemy(e);return;} }
     if(e.burnT>0){ e.burnT-=dt; const ba=Math.min(Math.max(0,e.hp),e.burnDmg*dt); e.hp-=e.burnDmg*dt; creditDamage(e.burnSrc,ba); if(e.hp<=0){killEnemy(e);return;} }
     if(e.saltT>0){ e.saltT-=dt; const sd=Math.min(e.saltCap||450,Math.max(12,e.maxHp*(e.saltPct||0.016)))*dt; const sa=Math.min(Math.max(0,e.hp),sd); e.hp-=sd; creditDamage(e.saltSrc,sa); if(e.hp<=0){killEnemy(e);return;} }
+    if(e.glitchT>0) e.glitchT-=dt;
+    if(e.confuseT>0){
+      e.confuseT-=dt;
+      if(e.confuseSrc&&hasTrait('pecharunt')){ const cd=Math.min(550,Math.max(12,e.maxHp*0.015))*dt; const ca=Math.min(Math.max(0,e.hp),cd); e.hp-=cd; creditDamage(e.confuseSrc,ca); if(e.hp<=0){killEnemy(e);return;} }
+    }
     if(e.timeMarkT>0){
       e.timeMarkT-=dt;
       if(e.timeMarkT<=0&&(e.timeMarkPool||0)>10){ const bm=Math.round(e.timeMarkPool); e.timeMarkPool=0; G.vfx.push({kind:'timemark',type:'드래곤',x:e.x,y:e.y,r:52,life:0.48,max:0.48,seed:Math.random()*6}); hitEnemy(e,bm,{type:'드래곤',hit:HGAW,melee:false,_noTimeMark:true},e.timeMarkSrc); if(e.dead) return; }
@@ -4157,6 +4656,21 @@ function updateTD(dt){
         if(!e.phase30&&hpPct<=0.30){ e.phase30=true; e.shield=Math.round(e.maxHp*0.12); e.maxShield=e.shield; SFX.mega(); showBanner('무한다이맥스: [다이맥스 실드 2단계]!'); }
         if(e.summonCnt<3){ e.summonCd-=dt; if(e.summonCd<=0){ e.summonCd=11.0; e.summonCnt++; toSpawn.push({key:e.summonCnt%2?'hydreigon_e':'dondozo',e,cnt:1}); } }
       }
+      else if(e.key==='boss_gengar'){
+        e.skillCd-=dt; if(e.skillCd<=0){ e.skillCd=7.0; G.placed.forEach(t=>{if(Math.hypot(t.x-e.x,t.y-e.y)<=120&&!isStunImmune(t)) t.poisonDebuffT=Math.max(t.poisonDebuffT||0,3.4);}); showBanner('보스 팬텀: [저주 안개]!'); }
+        if(!e.phase50&&hpPct<=0.50){ e.phase50=true; toSpawn.push({key:'haunter',e,cnt:3}); }
+      } else if(e.key==='boss_aggron'){
+        e.skillCd-=dt; if(e.skillCd<=0){ e.skillCd=8.5; e.ironDefT=3.8; showBanner('보스 보스로라: [강화 철벽]!'); }
+        if(!e.phase65&&hpPct<=0.60){ e.phase65=true; e.shield=Math.round(e.maxHp*0.14); e.maxShield=e.shield; SFX.mega(); showBanner('보스 보스로라: [헤비실드 1단계]!'); }
+        if(!e.phase30&&hpPct<=0.30){ e.phase30=true; e.shield=Math.round(e.maxHp*0.14); e.maxShield=e.shield; SFX.mega(); showBanner('보스 보스로라: [헤비실드 2단계]!'); }
+      } else if(e.key==='boss_rayquaza'){
+        e.skillCd-=dt; if(e.skillCd<=0){ e.skillCd=7.0; e.tailwindT=2.8; G.enemies.forEach(a=>{if(!a.dead&&a.traits.includes('공중')&&Math.hypot(a.x-e.x,a.y-e.y)<=125) a.tailwindT=2.8;}); G.placed.forEach(t=>{if(Math.hypot(t.x-e.x,t.y-e.y)<=110&&!isStunImmune(t)) t.stunT=Math.max(t.stunT,2.2);}); SFX.stun(); showBanner('보스 레쿠쟈: [화룡의 순풍 · 포효]!'); }
+      } else if(e.key==='boss_m_mewtwo'){
+        if(!e.phase65&&hpPct<=0.65){ e.phase65=true; e.shield=Math.round(e.maxHp*0.14); e.maxShield=e.shield; SFX.mega(); showBanner('보스 메가뮤츠Y: [초실드 1단계]!'); }
+        if(!e.phase30&&hpPct<=0.35){ e.phase30=true; e.shield=Math.round(e.maxHp*0.14); e.maxShield=e.shield; SFX.mega(); showBanner('보스 메가뮤츠Y: [초실드 2단계]!'); }
+        if(e.shield>0) e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.010*dt);
+        e.abCd-=dt; if(e.abCd<=0){ e.abCd=7.2; G.vfx.push({kind:'estun',type:'에스퍼',x:e.x,y:e.y,r:120,life:0.52,max:0.52,seed:1}); G.placed.forEach(t=>{if(Math.hypot(t.x-e.x,t.y-e.y)<=120&&!isStunImmune(t)) t.stunT=Math.max(t.stunT,2.5);}); SFX.stun(); }
+      }
     }
 
     // Wall Collision
@@ -4165,11 +4679,34 @@ function updateTD(dt){
       const wDps=e.isBoss?Math.max(240,blockedBy.maxHp*0.42):Math.max(38,Math.min(220,e.maxHp*0.16));
       blockedBy.hp-=wDps*dt; blockedBy.flashT=0.08;
       if(blockedBy.thorns>0){ const rd=blockedBy.thorns*dt; e.hp-=rd; creditDamage(blockedBy.src,rd); if(e.hp<=0){killEnemy(e);return;} }
-      if(blockedBy.hp<=0){ blockedBy.dead=true; spawnParts(blockedBy.x,blockedBy.y,'#94a3b8',8,60); }
+      if(blockedBy.toxic){ e.slowT=Math.max(e.slowT,1.0); e.slowAmt=Math.max(e.slowAmt,0.30); e.saltT=Math.max(e.saltT||0,3.5); e.saltPct=Math.max(e.saltPct||0,0.014); e.saltSrc=blockedBy.src; e.saltCap=360; }
+      if(blockedBy.bombR&&!blockedBy._bombed&&blockedBy.hp<=blockedBy.maxHp*0.35){
+        blockedBy._bombed=true;
+        const tOn=blockedBy.src&&hasTrait('turtonator'), bR=tOn?84:blockedBy.bombR, bD=Math.round((blockedBy.bombDmg||260)*getTowerStatMult(blockedBy.src)*(tOn?1.45:1));
+        G.vfx.push({kind:'splash',type:'불꽃',skill:'트랩셸',x:blockedBy.x,y:blockedBy.y,r:bR,life:0.48,max:0.48,seed:Math.random()*6});
+        spawnParts(blockedBy.x,blockedBy.y,'#f97316',14,95); SFX.mega();
+        G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=bR) hitEnemy(o,bD,{type:'불꽃',burn:1,knock:28,hit:HGAW,melee:false},blockedBy.src); });
+      }
+      if(blockedBy.hp<=0){
+        blockedBy.dead=true; spawnParts(blockedBy.x,blockedBy.y,'#94a3b8',8,60);
+        if(blockedBy.toxic){
+          G.vfx.push({kind:'splash',type:'독',skill:'토치카',x:blockedBy.x,y:blockedBy.y,r:58,life:0.44,max:0.44,seed:Math.random()*6});
+          const td=Math.round(140*getTowerStatMult(blockedBy.src));
+          G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=58){ o.slowT=Math.max(o.slowT,2.5); o.slowAmt=Math.max(o.slowAmt,0.30); hitEnemy(o,td,{type:'독',burn:1,hit:HGAWG,melee:false},blockedBy.src); } });
+        }
+      }
       return;
     }
 
-    const wp=G.worldPaths[e.pathIdx], target=wp[e.wpIdx];
+    const wp=G.worldPaths[e.pathIdx];
+    if(e.confuseT>0&&!e.isBoss){
+      const revIdx=Math.max(0,e.wpIdx-1), back=wp[revIdx];
+      const dx=back.x-e.x, dy=back.y-e.y, d=Math.hypot(dx,dy), bSp=sp*0.72;
+      if(d<=bSp*dt+1){ e.x=back.x; e.y=back.y; if(e.wpIdx>1) e.wpIdx--; }
+      else { e.ang=Math.atan2(dy,dx); e.x+=(dx/d)*bSp*dt; e.y+=(dy/d)*bSp*dt; e.distTraveled=Math.max(0,e.distTraveled-bSp*dt); e.phase+=dt*7; }
+      return;
+    }
+    const target=wp[e.wpIdx];
     if(!target){ e.dead=true; G.hp=Math.max(0,G.hp-(e.isBoss?20:1)); if(!save.opts.noShake) G.shake=6; if(G.hp<=0){finishGame(false);return;} return; }
     const dx=target.x-e.x, dy=target.y-e.y, d=Math.hypot(dx,dy);
     if(d<=sp*dt+1){ e.x=target.x; e.y=target.y; e.wpIdx++; e.distTraveled+=d; }
@@ -4192,7 +4729,7 @@ function updateTD(dt){
         else {
           let cut=(it?.stunRes||0)+(G.env.field==='elec'?0.5:0);
           if(eff==='innerExec') cut+=0.6; if(eff==='bossFocus'||eff==='heavyQuake'||eff==='thickFat'||eff==='glisToxic') cut+=0.5;
-          if(t.key==='hydreigon'&&hasTrait('hydreigon')) cut+=0.4; if((t.key==='solgaleo'||t.key==='lunala')&&hasTrait(t.key)) cut+=0.5; if((t.key==='espeon'||t.key==='miltank')&&hasTrait(t.key)) cut+=0.5; if(t.key==='donphan'&&hasTrait('donphan')) cut+=0.4; if(t.key==='ting_lu'&&hasTrait('ting_lu')) cut+=0.45; if(t.key==='heracross'&&hasTrait('heracross')){t.v24AtkT=5.0;t.v24AtkAmt=0.30;}
+          if(t.key==='hydreigon'&&hasTrait('hydreigon')) cut+=0.4; if((t.key==='solgaleo'||t.key==='lunala')&&hasTrait(t.key)) cut+=0.5; if((t.key==='espeon'||t.key==='miltank')&&hasTrait(t.key)) cut+=0.5; if(t.key==='donphan'&&hasTrait('donphan')) cut+=0.4; if(t.key==='ting_lu'&&hasTrait('ting_lu')) cut+=0.45; if(t.key==='turtonator'&&hasTrait('turtonator')) cut+=0.50; if(t.key==='heracross'&&hasTrait('heracross')){t.v24AtkT=5.0;t.v24AtkAmt=0.30;}
           t.stunT=Math.max(0,t.stunT-dt*(1+cut));
           if(t.key==='ursaluna'&&hasTrait('ursaluna')){ t.v24AtkT=5.0; t.v24AtkAmt=0.35; }
           if(t.key==='annihilape'&&hasTrait('annihilape')){ t.v24AtkT=6.0; t.v24AtkAmt=0.35; }
@@ -4207,7 +4744,7 @@ function updateTD(dt){
         const cR=t.def.sup.rng*rngM, need=G.placed.filter(a=>(a.stunT>0||a.poisonDebuffT>0)&&Math.hypot(a.x-t.x,a.y-t.y)<=cR);
         if(need.length){
           t.cureT=t.def.sup.cureCd; addMastery(t.key,'w',2);
-          need.forEach(a=>{ a.stunT=0; a.poisonDebuffT=0; if(eff==='cureHaste'||eff==='tailAura'||eff==='vapHeal'){a.v24SpdT=3.0;a.v24SpdAmt=eff==='vapHeal'?0.14:0.16;} if(eff==='cureAtk'){a.v24AtkT=3.5;a.v24AtkAmt=0.22;} });
+          need.forEach(a=>{ a.stunT=0; a.poisonDebuffT=0; if(eff==='cureHaste'||eff==='tailAura'||eff==='vapHeal'){a.v24SpdT=3.0;a.v24SpdAmt=eff==='vapHeal'?0.14:0.16;} if(eff==='cureAtk'||eff==='latiasDew'){a.v24AtkT=3.5;a.v24AtkAmt=eff==='latiasDew'?0.18:0.22;} });
           if(eff==='cureFarm') t._blisBonus=Math.min(75,(t._blisBonus||0)+15);
           G.vfx.push({kind:'cure',type:'풀',x:t.x,y:t.y,r:cR,life:0.56,max:0.56,seed:Math.random()*6}); SFX.cure();
         }
@@ -4248,7 +4785,7 @@ function updateTD(dt){
           if(spot){
             t.wallT=wl.cd; const cmdHp=(t.key==='dondozo'&&G.placed.some(a=>a.key==='tatsugiri'&&a.stunT<=0&&Math.hypot(a.x-t.x,a.y-t.y)<=130*getTowerRangeMult(a)))?1.40:1;
             const hp=Math.round(wl.hp*statM*(t.awakened?1.45:1)*(1+(it?.wallHp||0))*cmdHp);
-            G.walls.push({src:t,name:wl.name,apiId:wl.apiId,pmd:wl.pmd,x:spot.x,y:spot.y,hp,maxHp:hp,block:wl.block,thorns:Math.round((wl.thorns||0)*statM*(1+(it?.thorns||0)+(t.key==='skarmory_t'&&hasTrait('skarmory_t')?0.35:0)+(t.key==='ferrothorn'&&hasTrait('ferrothorn')?0.50:0))),size:wl.size||24,col:wl.col||'#38bdf8',flashT:0,dead:false});
+            G.walls.push({src:t,name:wl.name,apiId:wl.apiId,pmd:wl.pmd,x:spot.x,y:spot.y,hp,maxHp:hp,block:wl.block,thorns:Math.round((wl.thorns||0)*statM*(1+(it?.thorns||0)+(t.key==='skarmory_t'&&hasTrait('skarmory_t')?0.35:0)+(t.key==='ferrothorn'&&hasTrait('ferrothorn')?0.50:0))),size:wl.size||24,col:wl.col||'#38bdf8',bombR:wl.bombR||0,bombDmg:wl.bombDmg||0,toxic:!!wl.toxic,flashT:0,dead:false});
             addMastery(t.key,'b',2); SFX.place();
           } else t.wallT=1.5;
         }
@@ -4274,7 +4811,7 @@ function updateTD(dt){
     const dx=tgt.x-a.x, dy=tgt.y-a.y, d=Math.hypot(dx,dy);
     if(d<=a.spd*dt+1){ a.x=tgt.x; a.y=tgt.y; a.wpIdx--; if(a.wpIdx<0) a.dead=true; } else { a.ang=Math.atan2(dy,dx); a.x+=(dx/d)*a.spd*dt; a.y+=(dy/d)*a.spd*dt; a.phase+=dt*7; }
   });
-  G.walls.forEach(w=>{ if(w.flashT>0) w.flashT-=dt; const it=w.src&&getEqItem(w.src.key); let rg=it?.wallRegen||0; if(w.src?.key==='miltank') rg+=(hasTrait('miltank')?0.05:0.03); if(rg>0) w.hp=Math.min(w.maxHp,w.hp+w.maxHp*rg*dt); });
+  G.walls.forEach(w=>{ if(w.flashT>0) w.flashT-=dt; const it=w.src&&getEqItem(w.src.key); let rg=it?.wallRegen||0; if(w.src?.key==='miltank') rg+=(hasTrait('miltank')?0.05:0.03); if(w.src?.key==='toxapex'&&hasTrait('toxapex')) rg+=0.035; if(rg>0) w.hp=Math.min(w.maxHp,w.hp+w.maxHp*rg*dt); });
   G.v24Delays=G.v24Delays.filter(d=>{ d.t-=dt; if(d.t<=0){try{d.fn();}catch(e){} return false;} return true; });
   G.v24Beams=G.v24Beams.filter(b=>{ b.life-=dt; b.tick-=dt; if(!b.src||b.src.stunT>0||b.life<=0) return false; if(!b.tgt||b.tgt.dead) b.tgt=G.enemies.find(e=>!e.dead&&Math.hypot(e.x-b.src.x,e.y-b.src.y)<=b.rng); if(!b.tgt) return false; b.ramp=Math.min(b.maxRamp,b.ramp+dt*0.55); if(b.tick<=0){b.tick=0.22;hitEnemy(b.tgt,Math.round(b.baseDmg*b.ramp),b.atk,b.src);} return true; });
   G.v24Homing=G.v24Homing.filter(h=>{ h.life-=dt; if(h.life<=0) return false; h.trail.push({x:h.x,y:h.y}); if(h.trail.length>7) h.trail.shift(); if(!h.tgt||h.tgt.dead) h.tgt=G.enemies.find(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<=180)||null; if(h.tgt){ const dx=h.tgt.x-h.x,dy=h.tgt.y-h.y,d=Math.hypot(dx,dy)||1; h.vx+=(dx/d*h.sp-h.vx)*Math.min(1,dt*8.5); h.vy+=(dy/d*h.sp-h.vy)*Math.min(1,dt*8.5); if(d<=12){hitEnemy(h.tgt,h.dmg,h.atk,h.src);return false;} } h.x+=h.vx*dt; h.y+=h.vy*dt; return true; });
@@ -4508,12 +5045,36 @@ function drawTD(now){
       drawMon(g,pmd,api,t.ang,t.phase,t.x+Math.cos(t.ang)*t.lunge*5,t.y+Math.sin(t.ang)*t.lunge*5,t.size===1?22:(t.size===2?32:46),t.shiny);
       g.fillStyle='#060913'; g.fillRect(t.x-10,t.y+t.size*TILE/2-9,20,9); g.fillStyle=t.lv===5?'#f472b6':'#facc15'; g.font='8px DungGeunMo,monospace'; g.textAlign='center';
       g.fillText('L'+t.lv,t.x,t.y+t.size*TILE/2-1);
+      if(t.key==='kartana'&&(t._kills||0)>0){ const aw=t._kills>=(hasTrait('kartana')?20:25); g.fillStyle=aw?'#4ade80':'#bae6fd'; g.fillText(aw?'★'+t._kills+'K':t._kills+'K',t.x,t.y-t.size*TILE/2+7); }
       if(t.stunT>0) for(let i=0;i<3;i++){ const ca=now*0.008+i*Math.PI*2/3; g.fillStyle='#facc15'; g.fillRect(t.x+Math.cos(ca)*10-2,t.y-16+Math.sin(ca)*4-2,4,4); }
     } else {
       const e=it.o, flyOff=e.traits.includes('공중')?-6:0;
+      // v3.4 Enemy Role & Boss Pixel Modeling Overlays
+      if(e.isBoss){
+        g.save(); g.strokeStyle='rgba(244,63,94,0.65)'; g.lineWidth=1.5; g.setLineDash([4,3]);
+        g.beginPath(); g.ellipse(e.x,e.y+6,e.size*0.52,e.size*0.22,0,0,Math.PI*2); g.stroke(); g.setLineDash([]); g.restore();
+      } else if(e.def?.role==='buff'){
+        g.strokeStyle='rgba(251,113,133,0.7)'; g.lineWidth=1.5; g.beginPath(); g.ellipse(e.x,e.y+5,e.size*0.48+Math.sin(now*0.01)*2,e.size*0.20,0,0,Math.PI*2); g.stroke();
+      } else if(e.def?.role==='fast'){
+        g.strokeStyle='rgba(56,189,248,0.65)'; g.lineWidth=1.5;
+        for(let k=-1;k<=1;k++){ const ox=-Math.cos(e.ang)*11, oy=-Math.sin(e.ang)*11+k*4; g.beginPath(); g.moveTo(e.x+ox*0.4,e.y+flyOff+oy*0.4); g.lineTo(e.x+ox,e.y+flyOff+oy); g.stroke(); }
+      }
       g.fillStyle='rgba(0,0,0,0.42)'; g.beginPath(); g.ellipse(e.x,e.y+5,e.size*0.35,e.size*0.14,0,0,Math.PI*2); g.fill();
       g.save(); if(e.traits.includes('고스트')) g.globalAlpha=0.78;
+      if(e.flashT>0) g.filter='brightness(1.75)';
       drawMon(g,e.pmd,e.apiId,e.ang,e.phase,e.x,e.y+flyOff,e.size,false); g.restore();
+      if(e.def?.role==='taunt'){
+        const fx=e.x+Math.cos(e.ang)*10, fy=e.y+flyOff+Math.sin(e.ang)*6;
+        g.strokeStyle='#facc15'; g.fillStyle='rgba(250,204,21,0.22)'; g.lineWidth=1.5;
+        g.beginPath(); g.arc(fx,fy,6,0,Math.PI*2); g.fill(); g.stroke();
+      }
+      if(e.confuseT>0){
+        for(let i=0;i<3;i++){ const ca=now*0.012+i*Math.PI*2/3; g.fillStyle=i%2?'#f472b6':'#c084fc'; g.fillRect(e.x+Math.cos(ca)*9-1.5,e.y+flyOff-14+Math.sin(ca)*3-1.5,3,3); }
+      }
+      if(e.glitchT>0){
+        g.fillStyle='#22d3ee'; g.fillRect(e.x-10+(fr%5),e.y+flyOff-6,8,2);
+        g.fillStyle='#ec4899'; g.fillRect(e.x+2-(fr%4),e.y+flyOff+1,8,2);
+      }
       const bw=e.isBoss?40:24, barY=e.y-e.size*0.62+flyOff;
       g.fillStyle='#060913'; g.fillRect(e.x-bw/2,barY,bw,4);
       g.fillStyle=e.slowT>0?'#38bdf8':(e.burnT>0?'#f97316':'#ef4444'); g.fillRect(e.x-bw/2+1,barY+1,(bw-2)*Math.max(0,e.hp/e.maxHp),2);
@@ -4564,7 +5125,12 @@ function drawTD(now){
       else { pDither(zx,zy,zr,z.col||'#f97316',fr%4); pRing(zx,zy,zr,z.col||'#f97316',true,fr); }
     });
     G.placed.forEach(t=>{ if(t.stunT<=0&&t.key==='miraidon'&&t._tethers) t._tethers.forEach(a=>pBolt(t.x/2,t.y/2,a.x/2,a.y/2,'#38bdf8',5)); });
-    // Tatsugiri -> Dondozo golden Commander link
+    // Latios <-> Latias Soul Link
+    G.placed.forEach(t=>{
+      if(t.stunT>0||t.key!=='latios') return;
+      G.placed.forEach(s=>{ if(s.key==='latias'&&s.stunT<=0&&Math.hypot(s.x-t.x,s.y-t.y)<=145*getTowerRangeMult(t)){ pLine(t.x/2,t.y/2,s.x/2,s.y/2,'#38bdf8',2); pLine(t.x/2,t.y/2,s.x/2,s.y/2,'#f472b6',1); } });
+    });
+        // Tatsugiri -> Dondozo golden Commander link
     G.placed.forEach(t=>{
       if(t.stunT>0||t.key!=='tatsugiri') return;
       G.placed.forEach(d=>{ if(d.key==='dondozo'&&Math.hypot(d.x-t.x,d.y-t.y)<=130*getTowerRangeMult(t)){ pLine(t.x/2,t.y/2,d.x/2,d.y/2,'#facc15',2); pLine(t.x/2,t.y/2,d.x/2,d.y/2,'#ffffff',1); } });
@@ -4603,7 +5169,17 @@ function drawTD(now){
     G.v24Beams.forEach(b=>{ if(b.tgt&&!b.tgt.dead) pBeam(b.src.x/2,b.src.y/2,b.tgt.x/2,b.tgt.y/2,'#ec4899',3+b.ramp*2); });
     G.v24Fx.forEach(f=>{
       const a=Math.max(0,f.life/f.max), t=1-a;
-      if(f.kind==='snipe_shot'){
+      if(f.kind==='soul_beam'){
+        pBeam(f.x1/2,f.y1/2,f.x2/2,f.y2/2,'#f472b6',Math.max(2,Math.round(5*a)));
+        pRing(f.x2/2,f.y2/2,9*t,'#bae6fd',false,0);
+      } else if(f.kind==='pecha_chain'){
+        pBolt(f.x1/2,f.y1/2,f.x2/2,f.y2/2,'#c084fc',5);
+        pRing(f.x2/2,f.y2/2,(f.r/2)*(0.3+t*0.75),'#ec4899',true,fr);
+        pDither(f.x2/2,f.y2/2,(f.r/2)*0.55,'rgba(168,85,247,0.55)',fr%4);
+      } else if(f.kind==='glitch_beam'){
+        pBeam(f.x1/2,f.y1/2,f.x2/2,f.y2/2,fr%2?'#22d3ee':'#ec4899',Math.max(2,Math.round(5*a)));
+        for(let i=0;i<5;i++){ px.fillStyle=i%2?'#22d3ee':'#facc15'; px.fillRect(Math.round(f.x2/2+(Math.random()-0.5)*14),Math.round(f.y2/2+(Math.random()-0.5)*14),3,1); }
+      } else if(f.kind==='snipe_shot'){
         pBeam(f.x1/2,f.y1/2,f.x2/2,f.y2/2,'#38bdf8',Math.max(2,Math.round(5*a)));
         pRing(f.x2/2,f.y2/2,11*t,'#e0f2fe',false,0);
       } else if(f.kind==='charge_blast'){
@@ -4835,7 +5411,7 @@ function renderTowerBar(){
   if(!G) return; const farmCnt=countPlacedFarms();
   document.getElementById('towerBar').innerHTML=save.deck.map((k,i)=>{
     const t=TOWERS[k], sh=isShiny(k), cnt=countPlacedOf(k), lim=getTowerLimit(k);
-    const isMax=(cnt>=lim)||(G.placed.length>=MAX_TOTAL_TOWERS)||(t.cat==='농장'&&farmCnt>=MAX_FARM_TOWERS);
+    const isMax=(cnt>=lim)||(G.placed.length>=getMaxTotalTowers())||(t.cat==='농장'&&farmCnt>=MAX_FARM_TOWERS);
     return `<button class="tb-slot rar-${t.rar} ${G.selHand===i?'sel':''} ${(G.cash<t.cost||isMax)?'cant':''}" id="tb_${i}" onclick="selectHandTower(${i})"><span class="sz-badge">${t.size}x${t.size}</span><span class="lim-badge ${isMax?'max':''}" id="tbLim_${i}">${cnt}/${lim}</span><img src="${apiUrl(t.apiId,sh)}"><div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</div><div style="color:#fef08a;">${t.cost}G</div></button>`;
   }).join('');
 }
@@ -4863,7 +5439,7 @@ function updateTDHUD(){
   document.getElementById('bWave').textContent=G.diff.key==='infinite'?`무한 W${G.wave}`:`W${G.wave}/${G.maxWaves}`;
   document.getElementById('bHp').innerHTML=`${ico('heart')} ${G.hp}`;
   document.getElementById('bCash').innerHTML=`${ico('gold')} ${G.cash}`;
-  const cap=document.getElementById('bCap'); if(cap){ cap.textContent=`${G.placed.length}/${MAX_TOTAL_TOWERS}`; cap.classList.toggle('max',G.placed.length>=MAX_TOTAL_TOWERS); }
+  const cap=document.getElementById('bCap'); if(cap){ cap.textContent=`${G.placed.length}/${getMaxTotalTowers()}`; cap.classList.toggle('max',G.placed.length>=getMaxTotalTowers()); }
   const chip=document.getElementById('envChip');
   if(chip&&G.env){ const w=G.env.weather?WEATHERS[G.env.weather]:null, f=G.env.field?FIELDS[G.env.field]:null; if(!w&&!f) chip.classList.add('hidden'); else { chip.classList.remove('hidden'); chip.textContent=[w?.name,f?.name.replace('필드','')].filter(Boolean).join('+'); chip.style.borderColor=w?w.col:f.col; chip.style.color=w?w.col:f.col; } }
   const bosses=G.enemies.filter(e=>!e.dead&&e.isBoss), bw=document.getElementById('bossBarWrap'), sf=document.getElementById('bossShieldFill');
@@ -4875,7 +5451,7 @@ function updateTDHUD(){
     if(sf) sf.style.width=top.shield>0?Math.min(100,top.shield/Math.max(1,top.maxHp)*100)+'%':'0%';
   } else { bw.classList.add('hidden'); if(sf) sf.style.width='0%'; }
   const farmCnt=countPlacedFarms();
-  save.deck.forEach((k,i)=>{ const el=document.getElementById('tb_'+i), lb=document.getElementById('tbLim_'+i), t=TOWERS[k]; if(!el||!t) return; const cnt=countPlacedOf(k), lim=getTowerLimit(k), isMax=(cnt>=lim)||(G.placed.length>=MAX_TOTAL_TOWERS)||(t.cat==='농장'&&farmCnt>=MAX_FARM_TOWERS); el.classList.toggle('cant',G.cash<t.cost||isMax); if(lb){lb.textContent=`${cnt}/${lim}`;lb.classList.toggle('max',isMax);} });
+  save.deck.forEach((k,i)=>{ const el=document.getElementById('tb_'+i), lb=document.getElementById('tbLim_'+i), t=TOWERS[k]; if(!el||!t) return; const cnt=countPlacedOf(k), lim=getTowerLimit(k), isMax=(cnt>=lim)||(G.placed.length>=getMaxTotalTowers())||(t.cat==='농장'&&farmCnt>=MAX_FARM_TOWERS); el.classList.toggle('cant',G.cash<t.cost||isMax); if(lb){lb.textContent=`${cnt}/${lim}`;lb.classList.toggle('max',isMax);} });
   if(G.selPlaced){
     const t=G.selPlaced, {spdB}=getTowerBuffs(t), cdSpd=(1+(t.lv-1)*0.07)*(1+spdB);
     getTowerAtks(t).forEach((a,i)=>{ const rem=Math.max(0,(t.cds[i]||0)/cdSpd), pct=Math.max(0,Math.min(100,(1-rem/Math.max(0.01,a.cd/cdSpd))*100)); const tx=document.getElementById('cdTxt_'+i), fl=document.getElementById('cdFill_'+i); if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비'; if(fl){fl.style.width=pct+'%';fl.style.background=rem>0.05?'#facc15':'#4ade80';} });
@@ -4917,13 +5493,31 @@ function finishGame(won){
       save.roulette.bonusLeft++; notes.push('고등급 금지 클리어! 룰렛 +1회');
       SFX.win();
     } else { gRew=Math.round((G.wave*75+bG)*1.55); gemRew=Math.round(G.wave*22+bGem); }
+  } else if(G.diff.key==='rogue'){
+    if(won){
+      const fc=!(save.clears.rogue>0);
+      gRew=Math.round((G.diff.rew[0]*(fc?2:1)+bG)*1.55); gemRew=G.diff.rew[1]*(fc?2:1)+bGem;
+      if(fc) notes.push('로그라이크 첫 클리어 2배!');
+      save.clears.rogue=(save.clears.rogue||0)+1; save.stats.clears++; save.daily.clears++;
+      save.roulette.bonusLeft++; notes.push('유물 모드 클리어! 룰렛 +1회');
+      SFX.win();
+    } else { gRew=Math.round((G.wave*90+bG)*1.55); gemRew=G.wave*24+bGem; }
+  } else if(G.diff.gymId){
+    const gm=G.gymCfg;
+    if(won){
+      const fc=!(save.gymBadges&&save.gymBadges[gm.id]);
+      save.gymBadges[gm.id]=true;
+      gRew=Math.round((gm.rew[0]*(fc?1.6:1)+bG)*1.4); gemRew=Math.round(gm.rew[1]*(fc?1.5:1)+bGem);
+      if(fc) notes.push(`★ [${gm.badge}] 획득! (영구 시작 +25G · 마스터리 +5%)`);
+      save.stats.clears++; save.daily.clears++; SFX.win();
+    } else { gRew=Math.round((G.wave*80+bG)*1.4); gemRew=G.wave*20+bGem; }
   } else if(G.diff.key==='dailydeck'){
     const t=todayStr();
     if(won){ if(save.dailyDeckDone!==t){save.dailyDeckDone=t;gRew=3875;gemRew=650;save.roulette.bonusLeft++;notes.push('일일 랜덤 덱 첫 클리어! 룰렛 +1회');} else {gRew=1085;gemRew=180;} save.stats.clears++; save.daily.clears++; SFX.win(); }
     else { gRew=G.wave*85; gemRew=G.wave*15; }
   } else if(G.diff.key==='infinite'){
-    gRew=Math.round((G.wave*95+bG)*1.55); gemRew=G.wave*28+bGem;
-    if(G.wave>save.bestInf) save.bestInf=G.wave;
+    gRew=Math.round((G.wave*105+bG)*1.55); gemRew=G.wave*30+bGem;
+    if(G.wave>save.bestInf){ const diffW=G.wave-save.bestInf; save.bestInf=G.wave; gRew+=diffW*120; gemRew+=diffW*35; notes.push(`신기록 갱신! (W${G.wave})`); }
     if(G.wave>=10){ save.stats.clears++; save.daily.clears++; }
     if(save.bestInf>=100&&!save.owned.eternatus){ save.owned.eternatus={lv:1,cnt:0}; save.v282EternaGranted=true; notes.push('무한 100W 달성! 무한다이노 해금!'); }
   } else if(won){
