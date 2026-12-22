@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.4</title>
+<title>포켓몬 타워 디펜스 DX v3.4.1</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -331,6 +331,10 @@
   .gym-card.done { border-color: #4ade80; background: #0f241f; }
   .inf-bar { width: 100%; height: 8px; background: #060913; border: 1px solid #a855f7; overflow: hidden; }
   .inf-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #ec4899, #facc15); }
+
+  .eff-row { background: #0a1226; border: 1px solid #263861; padding: 2px 5px; font-size: 8px; color: #cbd5e1; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .buff-pill { background: #0f2922; border: 1px solid #4ade80; color: #86efac; padding: 0 3px; font-size: 7.5px; }
+  .eff-tag { display: inline-block; padding: 0 3px; font-size: 7.5px; border: 1px solid #000; color: #fff; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -408,9 +412,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.4 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.4.1 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.4';
+const VERSION = 'v3.4.1';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -1819,6 +1823,11 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return hasAug('elite10') ? 10 : MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v3.4.1', title:'전투 시인성 · 소환수 체력 · 배치 유닛 효과 표시 · 버프 연결선 복구', items:[
+    '<strong>소환수 & 방벽 체력 표시 복구:</strong> 모든 기지 소환수(대여르·세꿀버리·환영·레지3인방) 머리 위에 초록 체력바와 남은 체력 수치가 표시되며, 도로 방벽에도 남은 체력 수치가 함께 표시됩니다.',
+    '<strong>설치한 유닛 인스펙터 효과 표시:</strong> 배치된 타워를 터치하면 공격 목록뿐 아니라 <strong>농장 수익 · 지원 오라/치유 쿨타임 · 소환/방벽 쿨타임 · 현재 받는 버프(공/속) · 장착 도구 · 특수 효과 및 특성</strong>이 한눈에 표시되고, [상세] 버튼으로 도감 정보를 바로 열 수 있습니다.',
+    '<strong>연한 버프 연결선 복구 & 이펙트 투명도 최적화:</strong> 지원/오라 타워와 아군을 잇는 연한 버프 연결선을 복구(선택 시 선명하게 강조)했고, 미라이돈·라티오스/라티아스·싸리용/어써러셔 연결선과 코라이돈·레시라무 불길 및 모든 바닥 장판을 유닛 아래층 + 은은한 반투명 연출로 다듬어 전장 시인성을 크게 높였습니다.'
+  ]},
   { ver:'v3.4', title:'신규 7종(혼란·글리치·링크·카운터·킬진화) · 신규모드 2종 · 무한 리메이크 · 출전창 & 필터 개편 · 적 모델링 16종 추가', items:[
     '<strong>색다른 공격방식 신규 7종 추가 (총 170종):</strong> 복숭악동(UR·혼란 역주행 독사슬), 라티오스·라티아스(SSR·쌍둥이 소울링크 합동광선), 폴리곤Z(SSR·랜덤 상태이상 글리치 빔), 폭거북스·더시마사리(SR·트랩셸 자폭 / 토치카 맹독 카운터 방벽), 종이신도(SSR·1x1 킬 수 성장 자동 각성).',
     '<strong>신규모드 2종:</strong> ① <strong>로그라이크 증강 모드(30W)</strong> — 5W마다 14종 증강 유물 3택1 조합! ② <strong>체육관 배지 챌린지(6관)</strong> — 배지당 영구 시작 골드 +25G · 마스터리 +5%!',
@@ -2372,7 +2381,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.4 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.4.1 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -5027,15 +5036,163 @@ function drawTD(now){
     g.strokeStyle=G.selPlaced===t?'#facc15':(t.awakened?'#f472b6':'#3b4f82'); g.lineWidth=G.selPlaced===t?2:1; g.strokeRect(x+1,y+1,w-2,w-2);
   });
 
-  // Walls & Allies
+  // Soft Ground Zones, Road Traps & Translucent Buff/Synergy Links (DRAWN BELOW UNITS!)
+  if(mode!=='off'){
+    // 1) Soft Ground Zones (Koraidon/Reshiram lava trail, poison, mud, acid, spore, sanctuary, nightmare, blackhole)
+    G.v24Zones.forEach(z=>{
+      const fade=Math.min(1,z.life/Math.min(0.75,z.max||1));
+      g.save();
+      if(z.kind==='lava_line'){
+        const isBlue=(z.col==='#38bdf8');
+        g.lineCap='round';
+        g.strokeStyle=isBlue?`rgba(56,189,248,${(0.18*fade).toFixed(3)})`:`rgba(239,68,68,${(0.18*fade).toFixed(3)})`;
+        g.lineWidth=10; g.beginPath(); g.moveTo(z.x1,z.y1); g.lineTo(z.x2,z.y2); g.stroke();
+        g.strokeStyle=isBlue?`rgba(125,211,252,${(0.32*fade).toFixed(3)})`:`rgba(251,146,60,${(0.32*fade).toFixed(3)})`;
+        g.lineWidth=4; g.setLineDash([5,5]); g.lineDashOffset=-now*0.025;
+        g.beginPath(); g.moveTo(z.x1,z.y1); g.lineTo(z.x2,z.y2); g.stroke(); g.setLineDash([]);
+        // Tiny subtle ember pixels along trail
+        const segs=5;
+        for(let i=1;i<=segs;i++){
+          const f=(i/(segs+1)+((now*0.0005+i*0.19)%0.12));
+          const ex=z.x1+(z.x2-z.x1)*Math.min(0.95,f)+Math.sin(now*0.01+i*2)*2;
+          const ey=z.y1+(z.y2-z.y1)*Math.min(0.95,f)+Math.cos(now*0.01+i*3)*2;
+          g.fillStyle=isBlue?`rgba(224,242,254,${(0.45*fade).toFixed(3)})`:`rgba(254,240,138,${(0.45*fade).toFixed(3)})`;
+          g.fillRect(Math.round(ex)-1,Math.round(ey)-1,2,2);
+        }
+      } else if(z.kind==='blackhole'){
+        g.globalAlpha=0.58*fade;
+        const grad=g.createRadialGradient(z.x,z.y,4,z.x,z.y,z.r);
+        grad.addColorStop(0,'rgba(5,2,13,0.92)');
+        grad.addColorStop(0.42,'rgba(126,34,206,0.55)');
+        grad.addColorStop(0.8,'rgba(232,121,249,0.28)');
+        grad.addColorStop(1,'rgba(56,189,248,0)');
+        g.fillStyle=grad; g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.fill();
+        g.strokeStyle='rgba(56,189,248,0.45)'; g.lineWidth=1.2; g.setLineDash([4,4]); g.lineDashOffset=-now*0.03;
+        g.beginPath(); g.arc(z.x,z.y,z.r*0.92,0,Math.PI*2); g.stroke();
+        g.strokeStyle='rgba(240,171,252,0.55)'; g.lineWidth=1;
+        g.beginPath(); g.arc(z.x,z.y,z.r*0.42,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+        for(let arm=0;arm<3;arm++){
+          const ba=now*0.0055+arm*(Math.PI*2/3);
+          for(let s=8;s<=z.r*0.9;s+=5){
+            const sa=ba+s*0.08;
+            g.fillStyle=s<z.r*0.45?'#fdf4ff':(s<z.r*0.7?'#f0abfc':'#7dd3fc');
+            g.fillRect(Math.round(z.x+Math.cos(sa)*s),Math.round(z.y+Math.sin(sa)*s),2,2);
+          }
+        }
+      } else {
+        const col=z.col||'#f97316';
+        g.globalAlpha=0.22*fade; g.fillStyle=col;
+        g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.fill();
+        g.globalAlpha=0.40*fade; g.strokeStyle=col; g.lineWidth=1.2; g.setLineDash([4,4]); g.lineDashOffset=-now*0.015;
+        g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+      }
+      g.restore();
+    });
+
+    // 2) Sticky Webs & Toxic Mines on ground
+    G.v33Webs.forEach(w=>{
+      const fade=Math.min(1,w.life/Math.min(0.8,w.max||1));
+      g.save(); g.globalAlpha=0.45*fade; g.strokeStyle='#e2e8f0'; g.lineWidth=1;
+      for(let i=0;i<6;i++){ const a=i*(Math.PI/3); g.beginPath(); g.moveTo(w.x,w.y); g.lineTo(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r); g.stroke(); }
+      g.beginPath(); g.arc(w.x,w.y,w.r*0.52,0,Math.PI*2); g.stroke();
+      g.strokeStyle='#a3e635'; g.setLineDash([3,3]); g.beginPath(); g.arc(w.x,w.y,w.r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+      g.restore();
+    });
+    G.v33Mines.forEach(m=>{
+      const mx=Math.round(m.x), my=Math.round(m.y), blink=(fr%4===0);
+      g.fillStyle='rgba(88,28,135,0.85)'; g.fillRect(mx-5,my-3,10,6);
+      g.fillStyle=blink?'#facc15':'#c084fc'; g.fillRect(mx-3,my-5,6,3);
+      g.fillStyle='#38bdf8'; g.fillRect(mx-1,my-2,2,2);
+    });
+
+    // 3) Subtle Support Buff Connection Lines (restored soft & clean!)
+    g.save();
+    G.placed.forEach(a=>{
+      if(a.stunT>0) return;
+      const sup=a.def.sup, hasSupBuff=sup&&(sup.dmgBuff||sup.spdBuff||sup.cureCd);
+      if(!hasSupBuff) return;
+      const rng=sup.rng*getTowerRangeMult(a);
+      const isDmg=!!sup.dmgBuff, isSpd=!!sup.spdBuff;
+      G.placed.forEach(b=>{
+        if(a===b) return;
+        if(Math.hypot(b.x-a.x,b.y-a.y)>rng) return;
+        const hi=(G.selPlaced===a||G.selPlaced===b);
+        const al=hi?0.46:0.18;
+        g.strokeStyle=isDmg&&isSpd?`rgba(250,204,21,${al})`:(isDmg?`rgba(251,191,36,${al})`:(isSpd?`rgba(56,189,248,${al})`:`rgba(74,222,128,${al})`));
+        g.lineWidth=hi?1.4:1; g.setLineDash([3,4]); g.lineDashOffset=-now*0.012;
+        g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+      });
+    });
+    // 4) Softened Special Links: Miraidon electric wire, Latios-Latias soul link, Tatsugiri-Dondozo commander link
+    G.placed.forEach(t=>{
+      if(t.stunT>0) return;
+      if(t.key==='miraidon'&&t._tethers){
+        const hi=(G.selPlaced===t);
+        t._tethers.forEach(a=>{
+          if(a.stunT>0) return;
+          const al=hi?0.52:0.30;
+          g.setLineDash([]); g.strokeStyle=`rgba(56,189,248,${al})`; g.lineWidth=1.5;
+          g.beginPath(); g.moveTo(t.x,t.y);
+          for(let s=1;s<4;s++){
+            const f=s/4, jx=(Math.sin(now*0.025+s*4+a.uid)*3.5), jy=(Math.cos(now*0.025+s*5+t.uid)*3.5);
+            g.lineTo(t.x+(a.x-t.x)*f+jx, t.y+(a.y-t.y)*f+jy);
+          }
+          g.lineTo(a.x,a.y); g.stroke();
+          g.strokeStyle=`rgba(224,242,254,${(al*0.75).toFixed(2)})`; g.lineWidth=0.7; g.stroke();
+        });
+      }
+      if(t.key==='latios'){
+        G.placed.forEach(s=>{
+          if(s.key!=='latias'||s.stunT>0||Math.hypot(s.x-t.x,s.y-t.y)>145*getTowerRangeMult(t)) return;
+          const hi=(G.selPlaced===t||G.selPlaced===s), al=hi?0.52:0.30;
+          g.setLineDash([4,4]); g.lineDashOffset=-now*0.018;
+          g.strokeStyle=`rgba(56,189,248,${al})`; g.lineWidth=1.4;
+          g.beginPath(); g.moveTo(t.x,t.y); g.lineTo(s.x,s.y); g.stroke();
+          g.lineDashOffset=now*0.018; g.strokeStyle=`rgba(244,114,182,${al})`; g.lineWidth=1;
+          g.beginPath(); g.moveTo(t.x,t.y); g.lineTo(s.x,s.y); g.stroke();
+          const ph=(now*0.0008)%1;
+          g.fillStyle=`rgba(255,255,255,${hi?0.75:0.45})`;
+          g.fillRect(Math.round(t.x+(s.x-t.x)*ph)-1,Math.round(t.y+(s.y-t.y)*ph)-1,2,2);
+        });
+      }
+      if(t.key==='tatsugiri'){
+        G.placed.forEach(d=>{
+          if(d.key!=='dondozo'||Math.hypot(d.x-t.x,d.y-t.y)>130*getTowerRangeMult(t)) return;
+          const hi=(G.selPlaced===t||G.selPlaced===d), al=hi?0.55:0.32;
+          g.setLineDash([4,3]); g.lineDashOffset=-now*0.015;
+          g.strokeStyle=`rgba(250,204,21,${al})`; g.lineWidth=1.4;
+          g.beginPath(); g.moveTo(t.x,t.y); g.lineTo(d.x,d.y); g.stroke();
+          const ph=(now*0.0009)%1;
+          g.fillStyle=`rgba(254,249,195,${hi?0.8:0.48})`;
+          g.fillRect(Math.round(t.x+(d.x-t.x)*ph)-1,Math.round(t.y+(d.y-t.y)*ph)-1,2,2);
+        });
+      }
+    });
+    g.setLineDash([]); g.restore();
+  }
+
+  // Walls & Allies (with clear HP bars & HP numbers!)
   G.walls.forEach(w=>{
     g.fillStyle='rgba(15,23,42,0.75)'; g.fillRect(w.x-11,w.y-10,22,20); g.strokeStyle=w.col; g.lineWidth=2; g.strokeRect(w.x-11,w.y-10,22,20);
     drawMon(g,w.pmd,w.apiId,Math.PI/2,now*0.003,w.x,w.y,w.size,false);
-    g.fillStyle='#060913'; g.fillRect(w.x-13,w.y-16,26,4); g.fillStyle='#38bdf8'; g.fillRect(w.x-12,w.y-15,24*Math.max(0,w.hp/Math.max(1,w.maxHp)),2);
+    const pct=Math.max(0,Math.min(1,w.hp/Math.max(1,w.maxHp)));
+    g.fillStyle='#060913'; g.fillRect(w.x-13,w.y-16,26,4);
+    g.fillStyle=pct>0.35?'#38bdf8':'#f97316'; g.fillRect(w.x-12,w.y-15,24*pct,2);
+    g.font='7px DungGeunMo,monospace'; g.textAlign='center';
+    const ht=Math.max(1,Math.ceil(w.hp)).toLocaleString();
+    g.fillStyle='#060913'; g.fillText(ht,w.x+1,w.y-17); g.fillStyle='#bae6fd'; g.fillText(ht,w.x,w.y-18);
   });
   G.allies.forEach(a=>{
-    g.strokeStyle='#4ade80'; g.lineWidth=1.5; g.beginPath(); g.ellipse(a.x,a.y+4,9,3.5,0,0,Math.PI*2); g.stroke();
-    drawMon(g,a.pmd,a.apiId,a.ang,a.phase,a.x,a.fly?a.y-5:a.y,a.size,false);
+    const ay=a.fly?a.y-5:a.y, pct=Math.max(0,Math.min(1,a.hp/Math.max(1,a.maxHp)));
+    g.strokeStyle='rgba(74,222,128,0.75)'; g.lineWidth=1.5; g.beginPath(); g.ellipse(a.x,a.y+4,9,3.5,0,0,Math.PI*2); g.stroke();
+    drawMon(g,a.pmd,a.apiId,a.ang,a.phase,a.x,ay,a.size,false);
+    const bw=Math.max(20,Math.round(a.size*0.95)), barY=Math.round(ay-a.size*0.56-4);
+    g.fillStyle='#060913'; g.fillRect(a.x-bw/2,barY,bw,4);
+    g.fillStyle=pct>0.5?'#4ade80':(pct>0.25?'#facc15':'#f87171');
+    g.fillRect(a.x-bw/2+1,barY+1,(bw-2)*pct,2);
+    g.font='7px DungGeunMo,monospace'; g.textAlign='center';
+    const ht=Math.max(1,Math.ceil(a.hp)).toLocaleString();
+    g.fillStyle='#060913'; g.fillText(ht,a.x+1,barY-1); g.fillStyle='#86efac'; g.fillText(ht,a.x,barY-2);
   });
 
   // Depth-sorted Towers & Enemies
@@ -5098,59 +5255,9 @@ function drawTD(now){
   // 16-bit Dot VFX Buffer (180x180 -> 360x360)
   if(mode!=='off'){
     px.clearRect(0,0,180,180); const spDraws=[];
-    G.v24Zones.forEach(z=>{
-      const zx=z.x/2, zy=z.y/2, zr=z.r/2;
-      if(z.kind==='blackhole'){
-        // Pretty Cosmic Accretion Disk + Event Horizon + Infalling Starlight
-        pDither(zx,zy,zr,'rgba(46,16,101,0.75)',fr%4);
-        pRing(zx,zy,zr,'#38bdf8',true,fr);
-        pRing(zx,zy,zr*0.78,'#e879f9',true,(fr+1)%2);
-        for(let arm=0;arm<3;arm++){
-          const ba=now*0.0065+arm*(Math.PI*2/3);
-          for(let s=4;s<=zr;s+=1.5){
-            const sa=ba+s*0.16;
-            const col=s<zr*0.42?'#ffffff':(s<zr*0.72?'#f0abfc':'#38bdf8');
-            pDot(zx+Math.cos(sa)*s,zy+Math.sin(sa)*s,col,s<zr*0.55?2:1);
-          }
-        }
-        // Dark Event Horizon Core + White Photon Ring
-        pDither(zx,zy,zr*0.36,'#05020d',0);
-        pRing(zx,zy,zr*0.38,'#fdf4ff',false,0);
-        // Starlight particles being pulled inward
-        for(let k=0;k<6;k++){
-          const ph=((now*0.002+k*0.17)%1), rr=zr*(1.15-ph*0.78), pa=k*1.05+ph*2.2;
-          pDot(zx+Math.cos(pa)*rr,zy+Math.sin(pa)*rr,k%2?'#bae6fd':'#f5d0fe',1);
-        }
-      } else if(z.kind==='lava_line'){ pBeam(z.x1/2,z.y1/2,z.x2/2,z.y2/2,z.col||'#ef4444',5); }
-      else { pDither(zx,zy,zr,z.col||'#f97316',fr%4); pRing(zx,zy,zr,z.col||'#f97316',true,fr); }
-    });
-    G.placed.forEach(t=>{ if(t.stunT<=0&&t.key==='miraidon'&&t._tethers) t._tethers.forEach(a=>pBolt(t.x/2,t.y/2,a.x/2,a.y/2,'#38bdf8',5)); });
-    // Latios <-> Latias Soul Link
-    G.placed.forEach(t=>{
-      if(t.stunT>0||t.key!=='latios') return;
-      G.placed.forEach(s=>{ if(s.key==='latias'&&s.stunT<=0&&Math.hypot(s.x-t.x,s.y-t.y)<=145*getTowerRangeMult(t)){ pLine(t.x/2,t.y/2,s.x/2,s.y/2,'#38bdf8',2); pLine(t.x/2,t.y/2,s.x/2,s.y/2,'#f472b6',1); } });
-    });
-        // Tatsugiri -> Dondozo golden Commander link
-    G.placed.forEach(t=>{
-      if(t.stunT>0||t.key!=='tatsugiri') return;
-      G.placed.forEach(d=>{ if(d.key==='dondozo'&&Math.hypot(d.x-t.x,d.y-t.y)<=130*getTowerRangeMult(t)){ pLine(t.x/2,t.y/2,d.x/2,d.y/2,'#facc15',2); pLine(t.x/2,t.y/2,d.x/2,d.y/2,'#ffffff',1); } });
-    });
     // Salt Cure crystals on enemies
     G.enemies.forEach(e=>{
       if(!e.dead&&e.saltT>0){ const ex=e.x/2, ey=e.y/2; pDot(ex-4,ey-2,'#f8fafc',2); pDot(ex+3,ey-4,'#fbcfe8',2); pDot(ex+1,ey+2,'#f1f5f9',1); }
-    });
-    // Sticky Web traps on road
-    G.v33Webs.forEach(w=>{
-      const wx=w.x/2, wy=w.y/2, wr=w.r/2;
-      for(let i=0;i<6;i++){ const a=i*(Math.PI/3); pLine(wx,wy,wx+Math.cos(a)*wr,wy+Math.sin(a)*wr,'#e2e8f0',1); }
-      pRing(wx,wy,wr*0.52,'#cbd5e1',true,fr); pRing(wx,wy,wr,'#a3e635',true,fr);
-    });
-    // Glimmora Toxic Rock Mines on road
-    G.v33Mines.forEach(m=>{
-      const mx=Math.round(m.x/2), my=Math.round(m.y/2), blink=(fr%4===0);
-      px.fillStyle='#581c87'; px.fillRect(mx-3,my-2,6,4);
-      px.fillStyle=blink?'#facc15':'#c084fc'; px.fillRect(mx-2,my-3,4,2);
-      px.fillStyle='#38bdf8'; px.fillRect(mx-1,my-1,2,2);
     });
     // Inteleon Sniper lock-on sight
     G.v33Snipes.forEach(s=>{
@@ -5420,19 +5527,67 @@ function renderInspector(){
   if(!G||!t){ bar.classList.add('hidden'); return; }
   bar.classList.remove('hidden');
   const upCost=getUpgradeCost(t), canUp=t.lv<5&&G.cash>=upCost, nm=(t.awakened&&t.megaSpec)?t.megaSpec.name:t.def.name;
-  const atks=getTowerAtks(t), rngM=getTowerRangeMult(t), {dmgB,spdB}=getTowerBuffs(t), statM=getTowerStatMult(t)*(1+dmgB), cdSpd=(1+(t.lv-1)*0.07)*(1+spdB);
+  const atks=getTowerAtks(t), rngM=getTowerRangeMult(t), {dmgB,spdB}=getTowerBuffs(t), baseStatM=getTowerStatMult(t), statM=baseStatM*(1+dmgB);
   const ms=t.lv===4?getAwakenSpec(t.key):null, tModeNm={first:'선두',strong:'최강',last:'후방',air:'공중'}[t.targetMode];
+  const eqIk=save.equip?.[t.key], eqIt=eqIk?TD_ITEMS[eqIk]:null;
+  const buffParts=[];
+  if(Math.abs(dmgB)>=0.005) buffParts.push(`공${dmgB>0?'+':''}${Math.round(dmgB*100)}%`);
+  if(Math.abs(spdB)>=0.005) buffParts.push(`속${spdB>0?'+':''}${Math.round(spdB*100)}%`);
+  const buffHtml=`<span id="liveBuffPill" class="buff-pill ${buffParts.length?'':'hidden'}">${buffParts.join(' ')}</span>`;
+
+  // Special / Support / Farm / Summon / Wall rows
+  const extraRows=[];
+  if(t.def.farm>0){
+    const perW=Math.round(t.def.farm*baseStatM*(1+(eqIt?.farm||0))*(hasAug('farm50')?1.5:1));
+    extraRows.push(`<div class="cd-row" style="border-color:#ca8a04;"><span style="color:#fef08a;"><span class="eff-tag" style="background:#a16207;">농장</span> 웨이브당 <strong>+${perW.toLocaleString()}G</strong></span><span id="liveFarmTxt" style="color:#4ade80;flex-shrink:0;">누적 +${Math.round(t.totalFarm||0).toLocaleString()}G</span></div>`);
+  }
+  if(t.def.sup){
+    const s=t.def.sup, sR=Math.round(s.rng*rngM), sp=[];
+    if(s.dmgBuff) sp.push(`공+${Math.round(s.dmgBuff*100)}%`);
+    if(s.spdBuff) sp.push(`속+${Math.round(s.spdBuff*100)}%`);
+    if(s.slowAura) sp.push(`적감속${Math.round(s.slowAura*100)}%`);
+    if(s.cureCd) sp.push(`치유·스턴면역`);
+    if(sp.length){
+      extraRows.push(`<div class="cd-row" style="border-color:#22c55e;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#86efac;"><span class="eff-tag" style="background:#15803d;">지원</span> ${sp.join(' · ')} (사${sR})</span>${s.cureCd?`<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdCureFill" style="width:100%;"></div></div><span id="cdCureTxt" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div>`:''}</div>`);
+    }
+    if(s.summon){
+      const sm=s.summon, sNm=sm.cycle?'레지3인방':(sm.name+(sm.count>1?'x'+sm.count:''));
+      const sHp=sm.cycle?Math.round(1150*baseStatM):Math.round(sm.hp*baseStatM*(1+(eqIt?.wallHp||0)));
+      extraRows.push(`<div class="cd-row" style="border-color:#38bdf8;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bae6fd;"><span class="eff-tag" style="background:#0369a1;">소환</span> ${sNm} HP ${sHp.toLocaleString()}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdSumFill" style="width:100%;"></div></div><span id="cdSumTxt" style="min-width:26px;text-align:right;color:#4ade80;">대기</span></div></div>`);
+    }
+    if(s.wall){
+      const wl=s.wall, wHp=Math.round(wl.hp*baseStatM*(t.awakened?1.45:1)*(1+(eqIt?.wallHp||0)));
+      extraRows.push(`<div class="cd-row" style="border-color:#38bdf8;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bae6fd;"><span class="eff-tag" style="background:#0e7490;">방벽</span> ${wl.name} HP ${wHp.toLocaleString()}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdWallFill" style="width:100%;"></div></div><span id="cdWallTxt" style="min-width:34px;text-align:right;color:#38bdf8;">준비</span></div></div>`);
+    }
+  }
+
+  // Passive / Special Effect / Trait / Equipped Item summary line
+  const mech=V24_MECHS[t.key], tr=V24_TRAITS[t.key], trOn=hasTrait(t.key);
+  const effParts=[];
+  if(mech) effParts.push(`<span class="eff-tag" style="background:#1d4ed8;">효과</span><span style="color:#e2e8f0;"><strong>${mech.title}:</strong> ${mech.desc}</span>`);
+  else if(t.def.desc) effParts.push(`<span class="eff-tag" style="background:#1d4ed8;">효과</span><span style="color:#e2e8f0;">${t.def.desc}</span>`);
+  if(tr&&trOn) effParts.push(`<span class="eff-tag" style="background:#ca8a04;color:#090e1d;">특성:${tr.name}</span>`);
+  if(t.key==='kartana'){ const req=trOn?20:25; effParts.push(`<span class="eff-tag" style="background:#15803d;">킬 ${t._kills||0}/${req}</span>`); }
+  if(eqIt) effParts.push(`<span class="eff-tag" style="background:#4c1d95;">도구:${eqIt.name}</span>`);
+
   bar.innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-      <span style="color:#facc15;"><strong>${nm}</strong> L${t.lv}/5 <span id="liveDmgPill" class="dmg-pill">딜 ${Math.round(t.totalDmg||0).toLocaleString()}</span></span>
-      <div style="display:flex;gap:3px;">
-        <button class="px-btn slate" style="padding:2px 5px;font-size:8.5px;" onclick="cycleTargetMode()">타겟:${tModeNm}</button>
-        <button id="btnUpPlaced" class="px-btn ${ms?'mega':'green'}" style="padding:2px 6px;font-size:8.5px;" ${canUp?'':'disabled'} onclick="upgradePlacedTower()">${t.lv>=5?'MAX':(ms?`5강각성 ${upCost}G`:`강화 ${upCost}G`)}</button>
-        <button class="px-btn blue" style="padding:2px 5px;font-size:8.5px;" onclick="startMoveTower()">이동(${getMoveCost(t)}G)</button>
-        <button class="px-btn red" style="padding:2px 5px;font-size:8.5px;" onclick="sellPlacedTower()">판매</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:3px;">
+      <span style="color:#facc15;display:flex;align-items:center;gap:3px;min-width:0;overflow:hidden;white-space:nowrap;">
+        <strong>${nm}</strong> L${t.lv}/5
+        <span id="liveDmgPill" class="dmg-pill">${(t.def.farm&&!atks.length)?`+${Math.round(t.totalFarm||0).toLocaleString()}G`:`딜 ${Math.round(t.totalDmg||0).toLocaleString()}`}</span>
+        ${buffHtml}
+      </span>
+      <div style="display:flex;gap:2.5px;flex-shrink:0;">
+        <button class="px-btn slate" style="padding:2px 4px;font-size:8px;" onclick="openTowerDetail('${t.key}')">상세</button>
+        ${atks.length?`<button class="px-btn slate" style="padding:2px 4px;font-size:8px;" onclick="cycleTargetMode()">타겟:${tModeNm}</button>`:''}
+        <button id="btnUpPlaced" class="px-btn ${ms?'mega':'green'}" style="padding:2px 5px;font-size:8px;" ${canUp?'':'disabled'} onclick="upgradePlacedTower()">${t.lv>=5?'MAX':(ms?`5강각성 ${upCost}G`:`강화 ${upCost}G`)}</button>
+        <button class="px-btn blue" style="padding:2px 4px;font-size:8px;" onclick="startMoveTower()">이동(${getMoveCost(t)}G)</button>
+        <button class="px-btn red" style="padding:2px 4px;font-size:8px;" onclick="sellPlacedTower()">판매</button>
       </div>
     </div>
-    ${atks.map((a,i)=>`<div class="cd-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#facc15;">${i+1}.</strong><span class="type-tag" style="background:${TYPE_COL[a.type]}">${a.type}</span> ${a.name} ${Math.round(a.dmg*statM)}·사${Math.round(a.rng*rngM)}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdFill_${i}" style="width:100%;"></div></div><span id="cdTxt_${i}" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div></div>`).join('')}`;
+    ${atks.map((a,i)=>`<div class="cd-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#facc15;">${i+1}.</strong><span class="type-tag" style="background:${TYPE_COL[a.type]}">${a.type}</span> ${a.name} ${Math.round(a.dmg*statM)}·사${Math.round(a.rng*rngM)}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdFill_${i}" style="width:100%;"></div></div><span id="cdTxt_${i}" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div></div>`).join('')}
+    ${extraRows.join('')}
+    ${effParts.length?`<div class="eff-row">${effParts.join(' ')}</div>`:''}`;
 }
 function updateTDHUD(){
   if(!G) return;
@@ -5453,8 +5608,36 @@ function updateTDHUD(){
   const farmCnt=countPlacedFarms();
   save.deck.forEach((k,i)=>{ const el=document.getElementById('tb_'+i), lb=document.getElementById('tbLim_'+i), t=TOWERS[k]; if(!el||!t) return; const cnt=countPlacedOf(k), lim=getTowerLimit(k), isMax=(cnt>=lim)||(G.placed.length>=getMaxTotalTowers())||(t.cat==='농장'&&farmCnt>=MAX_FARM_TOWERS); el.classList.toggle('cant',G.cash<t.cost||isMax); if(lb){lb.textContent=`${cnt}/${lim}`;lb.classList.toggle('max',isMax);} });
   if(G.selPlaced){
-    const t=G.selPlaced, {spdB}=getTowerBuffs(t), cdSpd=(1+(t.lv-1)*0.07)*(1+spdB);
+    const t=G.selPlaced, {dmgB,spdB}=getTowerBuffs(t), cdSpd=Math.max(0.45,(1+(t.lv-1)*0.07)*(1+spdB));
     getTowerAtks(t).forEach((a,i)=>{ const rem=Math.max(0,(t.cds[i]||0)/cdSpd), pct=Math.max(0,Math.min(100,(1-rem/Math.max(0.01,a.cd/cdSpd))*100)); const tx=document.getElementById('cdTxt_'+i), fl=document.getElementById('cdFill_'+i); if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비'; if(fl){fl.style.width=pct+'%';fl.style.background=rem>0.05?'#facc15':'#4ade80';} });
+    const bp=document.getElementById('liveBuffPill');
+    if(bp){ const ps=[]; if(Math.abs(dmgB)>=0.005) ps.push(`공${dmgB>0?'+':''}${Math.round(dmgB*100)}%`); if(Math.abs(spdB)>=0.005) ps.push(`속${spdB>0?'+':''}${Math.round(spdB*100)}%`); bp.classList.toggle('hidden',!ps.length); if(ps.length) bp.textContent=ps.join(' '); }
+    const ft=document.getElementById('liveFarmTxt'); if(ft) ft.textContent=`누적 +${Math.round(t.totalFarm||0).toLocaleString()}G`;
+    if(t.def.sup?.cureCd){
+      const rem=Math.max(0,t.cureT||0), pct=Math.max(0,Math.min(100,(1-rem/t.def.sup.cureCd)*100));
+      const tx=document.getElementById('cdCureTxt'), fl=document.getElementById('cdCureFill');
+      if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비';
+      if(fl){ fl.style.width=pct+'%'; fl.style.background=rem>0.05?'#facc15':'#4ade80'; }
+    }
+    if(t.def.sup?.summon){
+      const rem=Math.max(0,t.summonT||0), pct=Math.max(0,Math.min(100,(1-rem/t.def.sup.summon.cd)*100));
+      const tx=document.getElementById('cdSumTxt'), fl=document.getElementById('cdSumFill');
+      if(tx) tx.textContent=G.waveActive?(rem>0.05?`${rem.toFixed(1)}s`:'출격'):'대기';
+      if(fl){ fl.style.width=G.waveActive?pct+'%':'100%'; fl.style.background=G.waveActive?(rem>0.05?'#38bdf8':'#4ade80'):'#64748b'; }
+    }
+    if(t.def.sup?.wall){
+      const activeW=G.walls.find(w=>!w.dead&&w.src===t);
+      const tx=document.getElementById('cdWallTxt'), fl=document.getElementById('cdWallFill');
+      if(activeW){
+        const pct=Math.max(0,Math.min(100,(activeW.hp/Math.max(1,activeW.maxHp))*100));
+        if(tx) tx.textContent=Math.ceil(activeW.hp).toLocaleString();
+        if(fl){ fl.style.width=pct+'%'; fl.style.background='#38bdf8'; }
+      } else {
+        const rem=Math.max(0,t.wallT||0), pct=Math.max(0,Math.min(100,(1-rem/t.def.sup.wall.cd)*100));
+        if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비';
+        if(fl){ fl.style.width=pct+'%'; fl.style.background=rem>0.05?'#facc15':'#4ade80'; }
+      }
+    }
     const dp=document.getElementById('liveDmgPill'); if(dp) dp.textContent=(t.def.farm&&!getTowerAtks(t).length)?`+${Math.round(t.totalFarm||0).toLocaleString()}G`:`딜 ${Math.round(t.totalDmg||0).toLocaleString()}`;
     const ub=document.getElementById('btnUpPlaced'); if(ub&&t.lv<5) ub.disabled=G.cash<getUpgradeCost(t);
   }
