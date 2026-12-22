@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.4.1</title>
+<title>포켓몬 타워 디펜스 DX v3.5</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -332,9 +332,15 @@
   .inf-bar { width: 100%; height: 8px; background: #060913; border: 1px solid #a855f7; overflow: hidden; }
   .inf-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #ec4899, #facc15); }
 
-  .eff-row { background: #0a1226; border: 1px solid #263861; padding: 2px 5px; font-size: 8px; color: #cbd5e1; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
-  .buff-pill { background: #0f2922; border: 1px solid #4ade80; color: #86efac; padding: 0 3px; font-size: 7.5px; }
-  .eff-tag { display: inline-block; padding: 0 3px; font-size: 7.5px; border: 1px solid #000; color: #fff; flex-shrink: 0; }
+  /* v3.5 In-game Type Picker, Inspector Effect/Buff Strip, Role Pills */
+  .type-pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .type-pick-btn { padding: 7px 4px; font-size: 10.5px; color: #fff; border: 2px solid #090e1d; text-shadow: 1px 1px 0 #000; display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .type-pick-btn.on { border-color: #facc15 !important; box-shadow: 0 0 8px rgba(250,204,21,0.6); }
+  .insp-eff { background: #090e1d; border: 1px solid #2b3a63; padding: 3px 5px; font-size: 8px; color: #cbd5e1; line-height: 1.38; display: flex; flex-direction: column; gap: 2px; }
+  .buff-chip { display: inline-block; padding: 0 3.5px; font-size: 7.5px; border: 1px solid #000; background: #14532d; color: #86efac; margin-left: 2px; }
+  .buff-chip.atk { background: #713f12; color: #fef08a; }
+  .buff-chip.link { background: #1e3a8a; color: #7dd3fc; border-color: #38bdf8; }
+  .erole-pill { display: inline-block; padding: 0 4px; font-size: 8px; border: 1px solid #38bdf8; background: #0c2340; color: #7dd3fc; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -412,9 +418,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.4.1 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.5 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.4.1';
+const VERSION = 'v3.5';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -1190,6 +1196,19 @@ regT('pecharunt', 1025, '복숭악동', 'UR', '지원', '후반', 2, 840, ['독'
   desc:'악독사슬로 일반 적에게 1.5초(특성 2.2초) 혼란(길 역주행)을 걸고, 반경 44(특성 56) 적에게 3초 독과 받는 피해 +14%를 퍼뜨립니다 (보스 0.6초 기절)'
 });
 
+
+// [v3.5 전기쥐 쌍둥이 링크 타워 — 플러시 & 마이농]
+regT('plusle', 311, '플러시', 'R', '지원', '초반', 1, 195, ['전기'], {
+  pmd:'', sup:{ rng:112, dmgBuff:0.14 },
+  atks:[A('방전','전기','chain',24,0.92,102,HGAW,0,{chains:3}), A('스파크','전기','single',32,1.18,108,HGAW,0)],
+  desc:'1x1 칸에서 범위 112 아군 공 +14%를 주고, 135px 안 마이농과 연결되면 서로 공 +20% · 공속 +25% 및 4연쇄 합동 스파크를 발동합니다'
+});
+regT('minun', 312, '마이농', 'R', '지원', '초반', 1, 195, ['전기'], {
+  pmd:'', sup:{ rng:112, spdBuff:0.14, cureCd:5.2 },
+  atks:[A('일렉트로볼','전기','single',26,0.96,104,HGAW,0,{slow:0.25,slowT:2.0}), A('쇼크웨이브','전기','chain',22,1.25,98,HGAW,0,{chains:3})],
+  desc:'1x1 칸에서 범위 112 아군 공속 +14% · 5.2초 치유를 주고, 135px 안 플러시와 연결되면 서로 공 +20% · 공속 +25% 및 적 20% 감속 오라가 켜집니다'
+});
+
 // 붐볼(히스이) 일반폼(0101) 덮어쓰기 영구 차단
 (function(){
   let _elPmd = '';
@@ -1425,7 +1444,9 @@ const V24_MECHS = {
   latias:{ title:'쌍둥이 소울링크(지원)', desc:'145px 안 라티오스와 빛의 링크로 연결되어 서로 공격 +25% · 공속 +20%를 얻고, 용의숨결 25% 확률 0.45초 마비를 겁니다.' },
   latios:{ title:'쌍둥이 소울링크(합동광선)', desc:'145px 안 라티아스와 연결된 상태에서 러스터퍼지를 쓰면 라티아스 위치에서도 합동 빛줄기(위력 65%, 특성 85%)가 추가 발사됩니다.' },
   kartana:{ title:'비스트부스트 킬 각성', desc:'직접 처치할 때마다 공격력 +2.5%(특성 +3.5%)가 쌓이고, 25킬(특성 20킬) 달성 시 공속 +25%와 45px 관통 검기 각성이 발동됩니다.' },
-  pecharunt:{ title:'악독사슬 혼란 역주행', desc:'맞춘 일반 적을 1.5초(특성 2.2초) 동안 길을 거꾸로 되돌아가게 만들고, 반경 44px(특성 56px)에 3초 독과 받는 피해 +14%를 전파합니다.' }
+  pecharunt:{ title:'악독사슬 혼란 역주행', desc:'맞춘 일반 적을 1.5초(특성 2.2초) 동안 길을 거꾸로 되돌아가게 만들고, 반경 44px(특성 56px)에 3초 독과 받는 피해 +14%를 전파합니다.' },
+  plusle:{ title:'전기쥐 플러스 링크', desc:'135px 안 마이농과 전기 링크로 연결되어 서로 공 +20% · 공속 +25%(특성 +30%/+35%)를 얻고, 방전 시 추가 4연쇄 합동 스파크가 나갑니다.' },
+  minun:{ title:'전기쥐 마이너스 링크', desc:'135px 안 플러시와 전기 링크로 연결되어 서로 공 +20% · 공속 +25%(특성 +30%/+35%)를 얻고, 범위 112 적에게 20% 둔화 오라를 겁니다.' }
 };
 
 const M_LABEL = { d:'누적 피해', f:'누적 수금(G)', w:'방어/지원 웨이브', s:'아군 소환', b:'장벽 전개/방어', c:'기절·넉백 발동' };
@@ -1599,6 +1620,8 @@ const TRAIT_ROWS = [
   ['latios','마음의물방울(남)','d',2600000,'latiosDew','라티아스 링크 공+38%/속+28% · 러스터퍼지 방어력 감소 +20%'],
   ['kartana','비스트부스트','d',2500000,'kartBeast','킬당 공격력 +3.5%(최대 +105%) · 20킬 조기 각성'],
   ['pecharunt','독조종','c',700,'pechaCtrl','혼란 지속 1.5s→2.2s · 독 전파 반경 56px · 혼란 적 초당 1.5% 피해'],
+  ['plusle','플러스','w',90,'plusleLink','마이농 링크 시 서로 공+30%/속+35% · 합동 스파크 15% 확률 0.45초 마비'],
+  ['minun','마이너스','w',90,'minunLink','플러시 링크 시 서로 공+30%/속+35% · 둔화 오라 20%→30% 강화'],
   ['arceus','멀티타입','d',6500000,'multiType','빛기둥이 각 적의 최대 약점 속성으로 자동 변화']
 ];
 const V24_TRAITS = {};
@@ -1635,7 +1658,7 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       gallade:'0475', corviknight:'0823', dondozo:'0977', annihilape:'0979', baxcalibur:'0998', archaludon:'1018', eternatus:'0890',
       kleavor:'0900', ursaluna:'0901', basculegion:'0902', sneasler:'0903', overqwil:'0904', kingambit:'0983',
       chi_yu:'1004', chien_pao:'1002', wo_chien:'1001', decidueye:'0724', chandelure:'0609', gliscor:'0472',
-      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025'
+      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025', plusle:'0311', minun:'0312'
     };
     Object.entries(DIRECT_DEX).forEach(([k,dex])=>{
       const e=tr[dex];
@@ -1823,10 +1846,12 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return hasAug('elite10') ? 10 : MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
-  { ver:'v3.4.1', title:'전투 시인성 · 소환수 체력 · 배치 유닛 효과 표시 · 버프 연결선 복구', items:[
-    '<strong>소환수 & 방벽 체력 표시 복구:</strong> 모든 기지 소환수(대여르·세꿀버리·환영·레지3인방) 머리 위에 초록 체력바와 남은 체력 수치가 표시되며, 도로 방벽에도 남은 체력 수치가 함께 표시됩니다.',
-    '<strong>설치한 유닛 인스펙터 효과 표시:</strong> 배치된 타워를 터치하면 공격 목록뿐 아니라 <strong>농장 수익 · 지원 오라/치유 쿨타임 · 소환/방벽 쿨타임 · 현재 받는 버프(공/속) · 장착 도구 · 특수 효과 및 특성</strong>이 한눈에 표시되고, [상세] 버튼으로 도감 정보를 바로 열 수 있습니다.',
-    '<strong>연한 버프 연결선 복구 & 이펙트 투명도 최적화:</strong> 지원/오라 타워와 아군을 잇는 연한 버프 연결선을 복구(선택 시 선명하게 강조)했고, 미라이돈·라티오스/라티아스·싸리용/어써러셔 연결선과 코라이돈·레시라무 불길 및 모든 바닥 장판을 유닛 아래층 + 은은한 반투명 연출로 다듬어 전장 시인성을 크게 높였습니다.'
+  { ver:'v3.5', title:'소환수 체력바 · 설치 유닛 효과 표시 · 연한 버프선/장판 개선 · 인게임 타입창 · 도감 역할군 & 전기쥐 추가', items:[
+    '<strong>소환수 체력바 표시:</strong> 대여르·세꿀버리·환영·레지3인방 등 모든 아군 소환수 머리 위에 실시간 체력바(초록/노랑/빨강)가 표시됩니다.',
+    '<strong>설치 유닛 효과·버프 표시:</strong> 전투 중 배치한 타워를 누르면 공격 쿨타임뿐 아니라 현재 적용 중인 버프(공/속/스턴면역/킬 수), 농장·지원·치유·방벽 HP·소환 쿨타임, 특수 공격/특성 설명과 [정보] 버튼이 함께 표시됩니다.',
+    '<strong>연한 버프 연결선 복구 & 시각 효과 순화:</strong> 지원 타워의 연한 점선 버프 연결선을 복구했고, 코라이돈·레시라무 불길과 바닥 장판·미라이돈/라티남매/싸리용/전기쥐 링크선을 포켓몬 아래로 내리고 반투명·연한 톤으로 조정해 시인성을 높였습니다.',
+    '<strong>타입 필터 인게임화:</strong> 외부 OS 드롭다운을 제거하고 18개 타입을 컬러 버튼으로 고르는 인게임 픽셀 팝업으로 교체했습니다.',
+    '<strong>도감 역할군 확장 & 전기쥐 쌍둥이 추가:</strong> 도감 필터에 [연계]·[함정]·[디버프] 역할군을 신설하고 상세창에 특수 역할 태그를 추가했으며, 전기쥐 쌍둥이 타워 <strong>플러시(R) · 마이농(R)</strong>을 정식 추가했습니다 (총 172종).'
   ]},
   { ver:'v3.4', title:'신규 7종(혼란·글리치·링크·카운터·킬진화) · 신규모드 2종 · 무한 리메이크 · 출전창 & 필터 개편 · 적 모델링 16종 추가', items:[
     '<strong>색다른 공격방식 신규 7종 추가 (총 170종):</strong> 복숭악동(UR·혼란 역주행 독사슬), 라티오스·라티아스(SSR·쌍둥이 소울링크 합동광선), 폴리곤Z(SSR·랜덤 상태이상 글리치 빔), 폭거북스·더시마사리(SR·트랩셸 자폭 / 토치카 맹독 카운터 방벽), 종이신도(SSR·1x1 킬 수 성장 자동 각성).',
@@ -2381,7 +2406,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.4.1 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.5 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -2419,6 +2444,20 @@ function closeModal(){ if(edexRaf){ cancelAnimationFrame(edexRaf); edexRaf=null;
 function renderAudioBtn(){ document.getElementById('btnMute').innerHTML=SFX.muted?ico('soundOff'):ico('soundOn'); }
 function switchTab(t){ SFX.click(); curTab=t; swapPendingKey=null; KB.open=false; renderKeyboard(); renderLobby(); }
 
+
+const EXTRA_ROLES = {
+  연계: new Set(['latias','latios','tatsugiri','dondozo','miraidon','plusle','minun']),
+  함정: new Set(['galvantula','glimmora','turtonator','toxapex']),
+  디버프: new Set(['pecharunt','porygon_z','chi_yu','wo_chien','darkrai','sneasler','overqwil','garganacl','maushold','umbreon','gliscor','ironmoth'])
+};
+function getTowerExtraRoles(t){
+  const out=[];
+  if(!t) return out;
+  Object.entries(EXTRA_ROLES).forEach(([rk,set])=>{ if(set.has(t.key)) out.push(rk); });
+  return out;
+}
+function getTowerAllRoles(t){ return t ? [t.cat, ...getTowerExtraRoles(t)] : []; }
+
 function getTowerLimit(key){
   const t=TOWERS[key]; if(!t) return 3;
   if(t.cat==='농장') return t.rar==='UR'?1:(t.rar==='R'?3:2);
@@ -2451,6 +2490,17 @@ function fmtSupportBox(t){
     ex.push(`도로 장벽: ${w.name} HP ${w.hp} · ${isAllBlockList(w.block)?'<strong style="color:#facc15;">전특성 저지</strong>':`저지[${(w.block||[]).join('/')}]`} (쿨 ${w.cd}s)`);
   }
   if(ex.length) html+=`<div class="px-sub" style="padding:3px 6px;border-color:#38bdf8;font-size:9px;color:#bae6fd;"><strong>[특수 소환]</strong> ${ex.join(' · ')}</div>`;
+  const er=getTowerExtraRoles(t);
+  if(er.length){
+    const rNotes=[];
+    if(er.includes('연계')){
+      const mapL={latias:'라티오스(145px) 소울링크 공+25%/속+20%',latios:'라티아스(145px) 소울링크 공+25%/속+20% + 합동광선',tatsugiri:'어써러셔(130px) 사령탑 공+45%/속+35%/방벽+40%',dondozo:'싸리용(130px)과 함께 배치 시 대폭 강화',miraidon:'주변 아군 최대 3기 전류선 감전 링크',plusle:'마이농(135px) 전기쥐 링크 공+20%/속+25% + 합동스파크',minun:'플러시(135px) 전기쥐 링크 공+20%/속+25% + 둔화오라'};
+      if(mapL[t.key]) rNotes.push(`연계: ${mapL[t.key]}`);
+    }
+    if(er.includes('함정')) rNotes.push(`함정: ${V24_MECHS[t.key]?.title||'경로 함정/카운터'}`);
+    if(er.includes('디버프')) rNotes.push(`디버프: ${V24_MECHS[t.key]?.title||'약화/상태이상'}`);
+    if(rNotes.length) html+=`<div class="px-sub" style="padding:3px 6px;border-color:#c084fc;font-size:9px;color:#e9d5ff;"><strong>[특수 역할: ${er.join('·')}]</strong> ${rNotes.join(' / ')}</div>`;
+  }
   return html;
 }
 function fmtAtkLine(a,idx){
@@ -2529,7 +2579,7 @@ function renderTowerInspector(t){
       <img width="48" height="48" src="${apiUrl(t.apiId,shOn)}" style="background:#090e1d;border:2px solid #3b4f82;">
       <div style="flex:1;min-width:0;">
         <div style="font-size:12px;color:#facc15;">${shOn?'★':''}${t.name} <span class="rb rb-${t.rar}">${t.rar}</span> 기본Lv.${ow.lv}</div>
-        <div style="margin:2px 0;">${typeTags(t.types)} <span class="pill" style="font-size:8px;color:#38bdf8;">${t.size}x${t.size}칸 · ${t.cost}G · ${t.cat}/${t.stage}</span> <span class="pill" style="font-size:8px;color:#facc15;border-color:#ca8a04;">최대 ${lim}기</span></div>
+        <div style="margin:2px 0;">${typeTags(t.types)} <span class="pill" style="font-size:8px;color:#38bdf8;">${t.size}x${t.size}칸 · ${t.cost}G · ${t.cat}/${t.stage}</span>${getTowerExtraRoles(t).map(r=>`<span class="erole-pill">${r}</span>`).join('')} <span class="pill" style="font-size:8px;color:#facc15;border-color:#ca8a04;">최대 ${lim}기</span></div>
         <div style="font-size:9px;color:#cbd5e1;">${t.desc}</div>
       </div>
     </div>
@@ -2563,14 +2613,11 @@ function passMultiFilter(t){
 }
 function makeMultiFilterHtml(){
   const rars=['all','R','SR','SSR','UR'], specs=[['all','전체'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']];
-  const types=Object.keys(TYPE_COL);
+  const tStyle=fType!=='all'?`background:${TYPE_COL[fType]||'#223057'};color:#fff;border-color:#facc15;text-shadow:1px 1px 0 #000;`:'';
   return `<div class="flt-bar">
     <div class="flt-row">
       ${rars.map(r=>`<button class="flt-btn ${fRar===r?'on':''}" onclick="fRar='${r}';SFX.click();renderLobby();">${r==='all'?'전체등급':r}</button>`).join('')}
-      <select class="flt-sel" style="margin-left:auto;" onchange="fType=this.value;SFX.click();renderLobby();">
-        <option value="all" ${fType==='all'?'selected':''}>타입: 전체</option>
-        ${types.map(tp=>`<option value="${tp}" ${fType===tp?'selected':''}>${tp}</option>`).join('')}
-      </select>
+      <button class="flt-btn ${fType!=='all'?'on':''}" style="margin-left:auto;${tStyle}" onclick="openTypeFilterModal()">타입: ${fType==='all'?'전체':fType} ▼</button>
     </div>
     <div class="flt-row">
       ${specs.map(([k,l])=>`<button class="flt-btn ${fSpec===k?'on':''}" onclick="fSpec='${k}';SFX.click();renderLobby();">${l}</button>`).join('')}
@@ -2578,10 +2625,20 @@ function makeMultiFilterHtml(){
     </div>
   </div>`;
 }
-function getFilteredOwnedTowers(){ return sortTowers(Object.keys(save.owned).map(k=>TOWERS[k]).filter(Boolean).filter(passMultiFilter).filter(t=>matchesQuery(getQuery('deck'),[t.name,t.cat,t.stage,t.rar,...(t.types||[])])),towerSortMode); }
+window.openTypeFilterModal=function(){
+  SFX.click(); KB.open=false; renderKeyboard();
+  const types=Object.keys(TYPE_COL);
+  openModal('타입 필터 선택', `
+    <button class="px-btn ${fType==='all'?'gold':'slate'}" style="width:100%;padding:7px;" onclick="pickTypeFilter('all')">전체 타입 보기</button>
+    <div class="type-pick-grid">
+      ${types.map(tp=>`<button class="type-pick-btn ${fType===tp?'on':''}" style="background:${TYPE_COL[tp]};" onclick="pickTypeFilter('${tp}')">${tp}</button>`).join('')}
+    </div>`);
+};
+window.pickTypeFilter=function(tp){ fType=tp; SFX.click(); closeModal(); renderLobby(); };
+function getFilteredOwnedTowers(){ return sortTowers(Object.keys(save.owned).map(k=>TOWERS[k]).filter(Boolean).filter(passMultiFilter).filter(t=>matchesQuery(getQuery('deck'),[t.name,t.cat,...getTowerExtraRoles(t),t.stage,t.rar,...(t.types||[])])),towerSortMode); }
 function getFilteredDexTowers(){
-  const base=Object.values(TOWERS).filter(passMultiFilter).filter(t=>dexFilter==='all'?true:(dexFilter==='mega'?!!AWAKEN_INFO[t.key]:t.cat===dexFilter));
-  return sortTowers(base.filter(t=>matchesQuery(getQuery('dex_t'),[t.name,t.cat,t.stage,t.rar,...(t.types||[])])),towerSortMode);
+  const base=Object.values(TOWERS).filter(passMultiFilter).filter(t=>dexFilter==='all'?true:(dexFilter==='mega'?!!AWAKEN_INFO[t.key]:getTowerAllRoles(t).includes(dexFilter)));
+  return sortTowers(base.filter(t=>matchesQuery(getQuery('dex_t'),[t.name,t.cat,...getTowerExtraRoles(t),t.stage,t.rar,...(t.types||[])])),towerSortMode);
 }
 function getFilteredDexEnemies(){
   const base=Object.values(ENEMIES).filter(e=>dexFilter==='all'?true:(dexFilter==='boss'?e.key.startsWith('boss_'):(['taunt','fast','buff'].includes(dexFilter)?e.role===dexFilter:e.traits.includes(dexFilter))));
@@ -2863,7 +2920,7 @@ function renderLobby(){
     }
   } else if(curTab==='dex'){
     const isT=dexMode==='towers';
-    const cats=isT?[['all','전체'],['농장','농장'],['광역','광역'],['스플래쉬','스플'],['연쇄','연쇄'],['단일','단일'],['지원','지원'],['소환','소환'],['스턴','스턴'],['장벽','장벽'],['넉백','넉백'],['mega',`각성(${Object.keys(AWAKEN_INFO).length})`]]
+    const cats=isT?[['all','전체'],['농장','농장'],['광역','광역'],['스플래쉬','스플'],['연쇄','연쇄'],['단일','단일'],['지원','지원'],['소환','소환'],['스턴','스턴'],['장벽','장벽'],['넉백','넉백'],['연계','연계'],['함정','함정'],['디버프','디버프'],['mega',`각성(${Object.keys(AWAKEN_INFO).length})`]]
       :[['all','전체'],['지상','지상'],['공중','공중'],['수중','수중'],['고스트','고스트'],['taunt','방패'],['fast','고속'],['buff','버프'],['boss','보스']];
     const list=isT?getFilteredDexTowers():getFilteredDexEnemies();
     const seenCnt=!isT?Object.values(ENEMIES).filter(e=>(save.enemyKills[e.key]||0)>0).length:0;
@@ -3024,7 +3081,7 @@ window.openTowerDetail=function(k){
   openModal(`${t.name} (${t.rar})`, `
     <div style="display:flex;gap:8px;align-items:center;">
       <img width="54" height="54" src="${apiUrl(t.apiId,isShiny(k))}" style="background:#090e1d;border:2px solid #facc15;">
-      <div><div>${typeTags(t.types)} · <strong>${t.size}x${t.size}칸</strong> · ${t.cost}G · ${t.cat}/${t.stage}</div><div style="color:#cbd5e1;margin-top:3px;font-size:10px;">${t.desc}</div></div>
+      <div><div>${typeTags(t.types)} · <strong>${t.size}x${t.size}칸</strong> · ${t.cost}G · ${t.cat}/${t.stage}${getTowerExtraRoles(t).map(r=>`<span class="erole-pill">${r}</span>`).join('')}</div><div style="color:#cbd5e1;margin-top:3px;font-size:10px;">${t.desc}</div></div>
     </div>
     <div class="px-sub" style="padding:4px 6px;border-color:#ca8a04;font-size:9.5px;color:#fef08a;">배치 제한: 최대 ${lim}기${t.unlockCond?` · 해금: ${t.unlockCond}`:''}</div>
     ${buildTraitPanelHtml(k,true)}
@@ -3388,6 +3445,9 @@ function getTowerBuffs(t){
     if(a.key==='tatsugiri'&&t.key==='dondozo'&&d<=130*getTowerRangeMult(a)){ const ct=hasTrait('tatsugiri'); dmgB+=(ct?0.65:0.45); spdB+=(ct?0.45:0.35); }
     if((a.key==='latias'&&t.key==='latios')||(a.key==='latios'&&t.key==='latias')){
       if(d<=145*getTowerRangeMult(a)){ const ld=(t.key==='latios'&&hasTrait('latios')); dmgB+=(ld?0.38:0.25); spdB+=(ld?0.28:0.20); }
+    }
+    if((a.key==='plusle'&&t.key==='minun')||(a.key==='minun'&&t.key==='plusle')){
+      if(d<=135*getTowerRangeMult(a)){ const pt=hasTrait('plusle')||hasTrait('minun'); dmgB+=(pt?0.30:0.20); spdB+=(pt?0.35:0.25); }
     }
     if((env.weather==='sun'||env.weather==='har_sun')&&a.def.types.includes('풀')&&d<=85) spdB+=0.08*amp;
     if(eff==='rodCharge'&&a.def.types.includes('전기')&&d<=105) dmgB+=0.20;
@@ -4420,7 +4480,19 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
     else if(key==='brutebonnet'&&atk.name==='버섯포자') G.v24Zones.push({kind:'spore_zone',src:t,atk,x:tgt.x,y:tgt.y,r:46,life:3.2,max:3.2,tick:0,dps:Math.round(dmg*0.24),col:'#22c55e'});
   }
 
-  if(key==='latios'&&atk.name==='러스터퍼지'){
+  if(key==='plusle'&&atk.name==='방전'){
+    const twin=G.placed.find(a=>a.key==='minun'&&a.stunT<=0&&Math.hypot(a.x-t.x,a.y-t.y)<=135*getTowerRangeMult(t));
+    if(twin){
+      let cur=tgt, px0=twin.x, py0=twin.y, sd=Math.round(dmg*0.65); const hs=new Set();
+      for(let j=0;j<4&&cur;j++){
+        hs.add(cur); G.vfx.push({kind:'chain',type:'전기',x1:px0,y1:py0,x2:cur.x,y2:cur.y,life:0.22,max:0.22});
+        hitEnemy(cur,sd,atk,t); if(trOn&&Math.random()<0.15) miniStun(cur,0.45);
+        px0=cur.x; py0=cur.y; sd=Math.round(sd*0.85);
+        cur=G.enemies.find(e=>!e.dead&&!hs.has(e)&&Math.hypot(e.x-px0,e.y-py0)<=72)||null;
+      }
+    }
+  }
+    if(key==='latios'&&atk.name==='러스터퍼지'){
     const sis=G.placed.find(a=>a.key==='latias'&&a.stunT<=0&&Math.hypot(a.x-t.x,a.y-t.y)<=145*getTowerRangeMult(t));
     if(sis){
       const ex=tgt.x, ey=tgt.y, mul=hasTrait('latias')?0.85:0.65;
@@ -4636,6 +4708,7 @@ function updateTD(dt){
     e.buffed=(eSpdB>1||stAcc>1);
     let auraSlow=0;
     for(const t of G.placed) if(t.stunT<=0&&t.def.sup?.slowAura&&Math.hypot(t.x-e.x,t.y-e.y)<=t.def.sup.rng*getTowerRangeMult(t)) auraSlow=Math.max(auraSlow,t.def.sup.slowAura);
+    for(const t of G.placed) if(t.stunT<=0&&t.key==='minun'&&Math.hypot(t.x-e.x,t.y-e.y)<=112*getTowerRangeMult(t)&&G.placed.some(p=>p.key==='plusle'&&p.stunT<=0&&Math.hypot(p.x-t.x,p.y-t.y)<=135*getTowerRangeMult(t))) auraSlow=Math.max(auraSlow,hasTrait('minun')?0.30:0.20);
     const sp=e.baseSpd*eSpdB*(e.tailwindT>0?1.38:1)*(e.ddActive?1.22:1)*(1-Math.min(0.55,Math.max(e.slowAmt,auraSlow)));
 
     // Enemy/Boss Stun Ability
@@ -5036,163 +5109,94 @@ function drawTD(now){
     g.strokeStyle=G.selPlaced===t?'#facc15':(t.awakened?'#f472b6':'#3b4f82'); g.lineWidth=G.selPlaced===t?2:1; g.strokeRect(x+1,y+1,w-2,w-2);
   });
 
-  // Soft Ground Zones, Road Traps & Translucent Buff/Synergy Links (DRAWN BELOW UNITS!)
+  // v3.5 Under-layer: Soft Ground Zones (Koraidon/Reshiram lava_line, puddles, webs, mines) + Subtle Buff & Synergy Link Lines
   if(mode!=='off'){
-    // 1) Soft Ground Zones (Koraidon/Reshiram lava trail, poison, mud, acid, spore, sanctuary, nightmare, blackhole)
+    g.save();
     G.v24Zones.forEach(z=>{
-      const fade=Math.min(1,z.life/Math.min(0.75,z.max||1));
-      g.save();
+      if(z.kind==='blackhole') return;
+      const fade=Math.max(0.25,Math.min(1,(z.life||1)/Math.max(0.1,z.max||1)));
       if(z.kind==='lava_line'){
         const isBlue=(z.col==='#38bdf8');
         g.lineCap='round';
-        g.strokeStyle=isBlue?`rgba(56,189,248,${(0.18*fade).toFixed(3)})`:`rgba(239,68,68,${(0.18*fade).toFixed(3)})`;
+        g.strokeStyle=isBlue?`rgba(56,189,248,${(0.24*fade).toFixed(2)})`:`rgba(239,68,68,${(0.24*fade).toFixed(2)})`;
         g.lineWidth=10; g.beginPath(); g.moveTo(z.x1,z.y1); g.lineTo(z.x2,z.y2); g.stroke();
-        g.strokeStyle=isBlue?`rgba(125,211,252,${(0.32*fade).toFixed(3)})`:`rgba(251,146,60,${(0.32*fade).toFixed(3)})`;
-        g.lineWidth=4; g.setLineDash([5,5]); g.lineDashOffset=-now*0.025;
-        g.beginPath(); g.moveTo(z.x1,z.y1); g.lineTo(z.x2,z.y2); g.stroke(); g.setLineDash([]);
-        // Tiny subtle ember pixels along trail
-        const segs=5;
-        for(let i=1;i<=segs;i++){
-          const f=(i/(segs+1)+((now*0.0005+i*0.19)%0.12));
-          const ex=z.x1+(z.x2-z.x1)*Math.min(0.95,f)+Math.sin(now*0.01+i*2)*2;
-          const ey=z.y1+(z.y2-z.y1)*Math.min(0.95,f)+Math.cos(now*0.01+i*3)*2;
-          g.fillStyle=isBlue?`rgba(224,242,254,${(0.45*fade).toFixed(3)})`:`rgba(254,240,138,${(0.45*fade).toFixed(3)})`;
-          g.fillRect(Math.round(ex)-1,Math.round(ey)-1,2,2);
-        }
-      } else if(z.kind==='blackhole'){
-        g.globalAlpha=0.58*fade;
-        const grad=g.createRadialGradient(z.x,z.y,4,z.x,z.y,z.r);
-        grad.addColorStop(0,'rgba(5,2,13,0.92)');
-        grad.addColorStop(0.42,'rgba(126,34,206,0.55)');
-        grad.addColorStop(0.8,'rgba(232,121,249,0.28)');
-        grad.addColorStop(1,'rgba(56,189,248,0)');
-        g.fillStyle=grad; g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.fill();
-        g.strokeStyle='rgba(56,189,248,0.45)'; g.lineWidth=1.2; g.setLineDash([4,4]); g.lineDashOffset=-now*0.03;
-        g.beginPath(); g.arc(z.x,z.y,z.r*0.92,0,Math.PI*2); g.stroke();
-        g.strokeStyle='rgba(240,171,252,0.55)'; g.lineWidth=1;
-        g.beginPath(); g.arc(z.x,z.y,z.r*0.42,0,Math.PI*2); g.stroke(); g.setLineDash([]);
-        for(let arm=0;arm<3;arm++){
-          const ba=now*0.0055+arm*(Math.PI*2/3);
-          for(let s=8;s<=z.r*0.9;s+=5){
-            const sa=ba+s*0.08;
-            g.fillStyle=s<z.r*0.45?'#fdf4ff':(s<z.r*0.7?'#f0abfc':'#7dd3fc');
-            g.fillRect(Math.round(z.x+Math.cos(sa)*s),Math.round(z.y+Math.sin(sa)*s),2,2);
-          }
-        }
+        g.strokeStyle=isBlue?`rgba(186,230,253,${(0.32*fade).toFixed(2)})`:`rgba(251,146,60,${(0.32*fade).toFixed(2)})`;
+        g.lineWidth=4; g.setLineDash([4,4]); g.beginPath(); g.moveTo(z.x1,z.y1); g.lineTo(z.x2,z.y2); g.stroke(); g.setLineDash([]);
       } else {
-        const col=z.col||'#f97316';
-        g.globalAlpha=0.22*fade; g.fillStyle=col;
-        g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.fill();
-        g.globalAlpha=0.40*fade; g.strokeStyle=col; g.lineWidth=1.2; g.setLineDash([4,4]); g.lineDashOffset=-now*0.015;
+        g.globalAlpha=0.26*fade;
+        g.fillStyle=z.col||'#f97316'; g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.fill();
+        g.globalAlpha=0.42*fade;
+        g.strokeStyle=z.col||'#f97316'; g.lineWidth=1.2; g.setLineDash([3,3]);
         g.beginPath(); g.arc(z.x,z.y,z.r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
       }
-      g.restore();
     });
-
-    // 2) Sticky Webs & Toxic Mines on ground
-    G.v33Webs.forEach(w=>{
-      const fade=Math.min(1,w.life/Math.min(0.8,w.max||1));
-      g.save(); g.globalAlpha=0.45*fade; g.strokeStyle='#e2e8f0'; g.lineWidth=1;
-      for(let i=0;i<6;i++){ const a=i*(Math.PI/3); g.beginPath(); g.moveTo(w.x,w.y); g.lineTo(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r); g.stroke(); }
-      g.beginPath(); g.arc(w.x,w.y,w.r*0.52,0,Math.PI*2); g.stroke();
-      g.strokeStyle='#a3e635'; g.setLineDash([3,3]); g.beginPath(); g.arc(w.x,w.y,w.r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
-      g.restore();
-    });
-    G.v33Mines.forEach(m=>{
-      const mx=Math.round(m.x), my=Math.round(m.y), blink=(fr%4===0);
-      g.fillStyle='rgba(88,28,135,0.85)'; g.fillRect(mx-5,my-3,10,6);
-      g.fillStyle=blink?'#facc15':'#c084fc'; g.fillRect(mx-3,my-5,6,3);
-      g.fillStyle='#38bdf8'; g.fillRect(mx-1,my-2,2,2);
-    });
-
-    // 3) Subtle Support Buff Connection Lines (restored soft & clean!)
-    g.save();
-    G.placed.forEach(a=>{
-      if(a.stunT>0) return;
-      const sup=a.def.sup, hasSupBuff=sup&&(sup.dmgBuff||sup.spdBuff||sup.cureCd);
-      if(!hasSupBuff) return;
-      const rng=sup.rng*getTowerRangeMult(a);
-      const isDmg=!!sup.dmgBuff, isSpd=!!sup.spdBuff;
-      G.placed.forEach(b=>{
-        if(a===b) return;
-        if(Math.hypot(b.x-a.x,b.y-a.y)>rng) return;
-        const hi=(G.selPlaced===a||G.selPlaced===b);
-        const al=hi?0.46:0.18;
-        g.strokeStyle=isDmg&&isSpd?`rgba(250,204,21,${al})`:(isDmg?`rgba(251,191,36,${al})`:(isSpd?`rgba(56,189,248,${al})`:`rgba(74,222,128,${al})`));
-        g.lineWidth=hi?1.4:1; g.setLineDash([3,4]); g.lineDashOffset=-now*0.012;
-        g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+    g.globalAlpha=1;
+    // Soft Support Buff Connection Lines (restored & unobtrusive!)
+    G.placed.forEach(s=>{
+      if(s.stunT>0||!s.def.sup) return;
+      if(!(s.def.sup.dmgBuff||s.def.sup.spdBuff||s.def.sup.cureCd)) return;
+      const sr=s.def.sup.rng*getTowerRangeMult(s), isSelSrc=(G.selPlaced===s);
+      G.placed.forEach(a=>{
+        if(a===s||Math.hypot(a.x-s.x,a.y-s.y)>sr) return;
+        const hi=(isSelSrc||G.selPlaced===a);
+        const col=s.def.sup.dmgBuff?(hi?'rgba(250,204,21,0.48)':'rgba(250,204,21,0.20)'):(hi?'rgba(74,222,128,0.48)':'rgba(74,222,128,0.20)');
+        g.strokeStyle=col; g.lineWidth=hi?1.6:1.0; g.setLineDash([3,4]);
+        g.beginPath(); g.moveTo(s.x,s.y); g.lineTo(a.x,a.y); g.stroke();
       });
     });
-    // 4) Softened Special Links: Miraidon electric wire, Latios-Latias soul link, Tatsugiri-Dondozo commander link
+    g.setLineDash([]);
+    // Soft Synergy Link Lines (Miraidon tether, Latios<->Latias, Tatsugiri->Dondozo, Plusle<->Minun)
+    const drawSoftLink=(x1,y1,x2,y2,c1,c2,hi=false)=>{
+      g.strokeStyle=c1; g.lineWidth=hi?2.2:1.5; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
+      const ph=(now*0.0014)%1, px1=x1+(x2-x1)*ph, py1=y1+(y2-y1)*ph;
+      g.fillStyle=c2; g.fillRect(Math.round(px1-1.5),Math.round(py1-1.5),3,3);
+    };
     G.placed.forEach(t=>{
       if(t.stunT>0) return;
       if(t.key==='miraidon'&&t._tethers){
-        const hi=(G.selPlaced===t);
         t._tethers.forEach(a=>{
-          if(a.stunT>0) return;
-          const al=hi?0.52:0.30;
-          g.setLineDash([]); g.strokeStyle=`rgba(56,189,248,${al})`; g.lineWidth=1.5;
-          g.beginPath(); g.moveTo(t.x,t.y);
-          for(let s=1;s<4;s++){
-            const f=s/4, jx=(Math.sin(now*0.025+s*4+a.uid)*3.5), jy=(Math.cos(now*0.025+s*5+t.uid)*3.5);
-            g.lineTo(t.x+(a.x-t.x)*f+jx, t.y+(a.y-t.y)*f+jy);
-          }
-          g.lineTo(a.x,a.y); g.stroke();
-          g.strokeStyle=`rgba(224,242,254,${(al*0.75).toFixed(2)})`; g.lineWidth=0.7; g.stroke();
+          const hi=(G.selPlaced===t||G.selPlaced===a);
+          drawSoftLink(t.x,t.y,a.x,a.y,hi?'rgba(56,189,248,0.55)':'rgba(56,189,248,0.32)','rgba(224,242,254,0.8)',hi);
         });
       }
       if(t.key==='latios'){
-        G.placed.forEach(s=>{
-          if(s.key!=='latias'||s.stunT>0||Math.hypot(s.x-t.x,s.y-t.y)>145*getTowerRangeMult(t)) return;
-          const hi=(G.selPlaced===t||G.selPlaced===s), al=hi?0.52:0.30;
-          g.setLineDash([4,4]); g.lineDashOffset=-now*0.018;
-          g.strokeStyle=`rgba(56,189,248,${al})`; g.lineWidth=1.4;
-          g.beginPath(); g.moveTo(t.x,t.y); g.lineTo(s.x,s.y); g.stroke();
-          g.lineDashOffset=now*0.018; g.strokeStyle=`rgba(244,114,182,${al})`; g.lineWidth=1;
-          g.beginPath(); g.moveTo(t.x,t.y); g.lineTo(s.x,s.y); g.stroke();
-          const ph=(now*0.0008)%1;
-          g.fillStyle=`rgba(255,255,255,${hi?0.75:0.45})`;
-          g.fillRect(Math.round(t.x+(s.x-t.x)*ph)-1,Math.round(t.y+(s.y-t.y)*ph)-1,2,2);
-        });
+        G.placed.forEach(s=>{ if(s.key==='latias'&&s.stunT<=0&&Math.hypot(s.x-t.x,s.y-t.y)<=145*getTowerRangeMult(t)){
+          const hi=(G.selPlaced===t||G.selPlaced===s);
+          drawSoftLink(t.x,t.y,s.x,s.y,hi?'rgba(244,114,182,0.58)':'rgba(244,114,182,0.34)','rgba(186,230,253,0.85)',hi);
+        }});
       }
       if(t.key==='tatsugiri'){
-        G.placed.forEach(d=>{
-          if(d.key!=='dondozo'||Math.hypot(d.x-t.x,d.y-t.y)>130*getTowerRangeMult(t)) return;
-          const hi=(G.selPlaced===t||G.selPlaced===d), al=hi?0.55:0.32;
-          g.setLineDash([4,3]); g.lineDashOffset=-now*0.015;
-          g.strokeStyle=`rgba(250,204,21,${al})`; g.lineWidth=1.4;
-          g.beginPath(); g.moveTo(t.x,t.y); g.lineTo(d.x,d.y); g.stroke();
-          const ph=(now*0.0009)%1;
-          g.fillStyle=`rgba(254,249,195,${hi?0.8:0.48})`;
-          g.fillRect(Math.round(t.x+(d.x-t.x)*ph)-1,Math.round(t.y+(d.y-t.y)*ph)-1,2,2);
-        });
+        G.placed.forEach(d=>{ if(d.key==='dondozo'&&Math.hypot(d.x-t.x,d.y-t.y)<=130*getTowerRangeMult(t)){
+          const hi=(G.selPlaced===t||G.selPlaced===d);
+          drawSoftLink(t.x,t.y,d.x,d.y,hi?'rgba(250,204,21,0.58)':'rgba(250,204,21,0.34)','rgba(254,249,195,0.85)',hi);
+        }});
+      }
+      if(t.key==='plusle'){
+        G.placed.forEach(m=>{ if(m.key==='minun'&&m.stunT<=0&&Math.hypot(m.x-t.x,m.y-t.y)<=135*getTowerRangeMult(t)){
+          const hi=(G.selPlaced===t||G.selPlaced===m);
+          drawSoftLink(t.x,t.y,m.x,m.y,hi?'rgba(250,204,21,0.55)':'rgba(250,204,21,0.32)','rgba(56,189,248,0.85)',hi);
+        }});
       }
     });
-    g.setLineDash([]); g.restore();
+    g.restore();
   }
 
-  // Walls & Allies (with clear HP bars & HP numbers!)
+  // Walls & Allies (with HP bars!)
   G.walls.forEach(w=>{
     g.fillStyle='rgba(15,23,42,0.75)'; g.fillRect(w.x-11,w.y-10,22,20); g.strokeStyle=w.col; g.lineWidth=2; g.strokeRect(w.x-11,w.y-10,22,20);
     drawMon(g,w.pmd,w.apiId,Math.PI/2,now*0.003,w.x,w.y,w.size,false);
-    const pct=Math.max(0,Math.min(1,w.hp/Math.max(1,w.maxHp)));
+    const pct=Math.max(0,w.hp/Math.max(1,w.maxHp));
     g.fillStyle='#060913'; g.fillRect(w.x-13,w.y-16,26,4);
-    g.fillStyle=pct>0.35?'#38bdf8':'#f97316'; g.fillRect(w.x-12,w.y-15,24*pct,2);
-    g.font='7px DungGeunMo,monospace'; g.textAlign='center';
-    const ht=Math.max(1,Math.ceil(w.hp)).toLocaleString();
-    g.fillStyle='#060913'; g.fillText(ht,w.x+1,w.y-17); g.fillStyle='#bae6fd'; g.fillText(ht,w.x,w.y-18);
+    g.fillStyle=pct>0.5?'#38bdf8':(pct>0.25?'#facc15':'#ef4444'); g.fillRect(w.x-12,w.y-15,24*pct,2);
   });
   G.allies.forEach(a=>{
-    const ay=a.fly?a.y-5:a.y, pct=Math.max(0,Math.min(1,a.hp/Math.max(1,a.maxHp)));
-    g.strokeStyle='rgba(74,222,128,0.75)'; g.lineWidth=1.5; g.beginPath(); g.ellipse(a.x,a.y+4,9,3.5,0,0,Math.PI*2); g.stroke();
-    drawMon(g,a.pmd,a.apiId,a.ang,a.phase,a.x,ay,a.size,false);
-    const bw=Math.max(20,Math.round(a.size*0.95)), barY=Math.round(ay-a.size*0.56-4);
+    const fy=a.fly?a.y-5:a.y;
+    g.strokeStyle='#4ade80'; g.lineWidth=1.5; g.beginPath(); g.ellipse(a.x,a.y+4,9,3.5,0,0,Math.PI*2); g.stroke();
+    drawMon(g,a.pmd,a.apiId,a.ang,a.phase,a.x,fy,a.size,false);
+    const bw=22, barY=fy-(a.size||20)*0.62-3, pct=Math.max(0,a.hp/Math.max(1,a.maxHp));
     g.fillStyle='#060913'; g.fillRect(a.x-bw/2,barY,bw,4);
-    g.fillStyle=pct>0.5?'#4ade80':(pct>0.25?'#facc15':'#f87171');
+    g.fillStyle=pct>0.5?'#4ade80':(pct>0.25?'#facc15':'#ef4444');
     g.fillRect(a.x-bw/2+1,barY+1,(bw-2)*pct,2);
-    g.font='7px DungGeunMo,monospace'; g.textAlign='center';
-    const ht=Math.max(1,Math.ceil(a.hp)).toLocaleString();
-    g.fillStyle='#060913'; g.fillText(ht,a.x+1,barY-1); g.fillStyle='#86efac'; g.fillText(ht,a.x,barY-2);
   });
 
   // Depth-sorted Towers & Enemies
@@ -5255,9 +5259,47 @@ function drawTD(now){
   // 16-bit Dot VFX Buffer (180x180 -> 360x360)
   if(mode!=='off'){
     px.clearRect(0,0,180,180); const spDraws=[];
+    G.v24Zones.forEach(z=>{
+      const zx=z.x/2, zy=z.y/2, zr=z.r/2;
+      if(z.kind==='blackhole'){
+        // Pretty Cosmic Accretion Disk + Event Horizon + Infalling Starlight
+        pDither(zx,zy,zr,'rgba(46,16,101,0.75)',fr%4);
+        pRing(zx,zy,zr,'#38bdf8',true,fr);
+        pRing(zx,zy,zr*0.78,'#e879f9',true,(fr+1)%2);
+        for(let arm=0;arm<3;arm++){
+          const ba=now*0.0065+arm*(Math.PI*2/3);
+          for(let s=4;s<=zr;s+=1.5){
+            const sa=ba+s*0.16;
+            const col=s<zr*0.42?'#ffffff':(s<zr*0.72?'#f0abfc':'#38bdf8');
+            pDot(zx+Math.cos(sa)*s,zy+Math.sin(sa)*s,col,s<zr*0.55?2:1);
+          }
+        }
+        // Dark Event Horizon Core + White Photon Ring
+        pDither(zx,zy,zr*0.36,'#05020d',0);
+        pRing(zx,zy,zr*0.38,'#fdf4ff',false,0);
+        // Starlight particles being pulled inward
+        for(let k=0;k<6;k++){
+          const ph=((now*0.002+k*0.17)%1), rr=zr*(1.15-ph*0.78), pa=k*1.05+ph*2.2;
+          pDot(zx+Math.cos(pa)*rr,zy+Math.sin(pa)*rr,k%2?'#bae6fd':'#f5d0fe',1);
+        }
+      }
+    });
     // Salt Cure crystals on enemies
     G.enemies.forEach(e=>{
       if(!e.dead&&e.saltT>0){ const ex=e.x/2, ey=e.y/2; pDot(ex-4,ey-2,'#f8fafc',2); pDot(ex+3,ey-4,'#fbcfe8',2); pDot(ex+1,ey+2,'#f1f5f9',1); }
+    });
+    // Sticky Web traps on road
+    G.v33Webs.forEach(w=>{
+      const wx=w.x/2, wy=w.y/2, wr=w.r/2;
+      for(let i=0;i<6;i++){ const a=i*(Math.PI/3); pLine(wx,wy,wx+Math.cos(a)*wr,wy+Math.sin(a)*wr,'#e2e8f0',1); }
+      pRing(wx,wy,wr*0.52,'#cbd5e1',true,fr); pRing(wx,wy,wr,'#a3e635',true,fr);
+    });
+    // Glimmora Toxic Rock Mines on road
+    G.v33Mines.forEach(m=>{
+      const mx=Math.round(m.x/2), my=Math.round(m.y/2), blink=(fr%4===0);
+      px.fillStyle='#581c87'; px.fillRect(mx-3,my-2,6,4);
+      px.fillStyle=blink?'#facc15':'#c084fc'; px.fillRect(mx-2,my-3,4,2);
+      px.fillStyle='#38bdf8'; px.fillRect(mx-1,my-1,2,2);
     });
     // Inteleon Sniper lock-on sight
     G.v33Snipes.forEach(s=>{
@@ -5522,72 +5564,58 @@ function renderTowerBar(){
     return `<button class="tb-slot rar-${t.rar} ${G.selHand===i?'sel':''} ${(G.cash<t.cost||isMax)?'cant':''}" id="tb_${i}" onclick="selectHandTower(${i})"><span class="sz-badge">${t.size}x${t.size}</span><span class="lim-badge ${isMax?'max':''}" id="tbLim_${i}">${cnt}/${lim}</span><img src="${apiUrl(t.apiId,sh)}"><div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</div><div style="color:#fef08a;">${t.cost}G</div></button>`;
   }).join('');
 }
+function getPlacedEffectLines(t){
+  const lines=[], rngM=getTowerRangeMult(t), statM=getTowerStatMult(t), it=getEqItem(t.key);
+  const {dmgB,spdB}=getTowerBuffs(t);
+  const pills=[];
+  if(Math.round(dmgB*100)>0) pills.push(`<span class="buff-chip atk">공+${Math.round(dmgB*100)}%</span>`);
+  if(Math.round(spdB*100)>0) pills.push(`<span class="buff-chip">속+${Math.round(spdB*100)}%</span>`);
+  if(isStunImmune(t)) pills.push(`<span class="buff-chip link">스턴면역</span>`);
+  if(t.key==='kartana') pills.push(`<span class="buff-chip link">킬 ${t._kills||0}/${hasTrait('kartana')?20:25}</span>`);
+  if(t.def.farm>0){
+    const amt=Math.round(t.def.farm*statM*(1+(it?.farm||0))*(hasAug('farm50')?1.50:1));
+    lines.push(`<span style="color:#facc15;">[농장]</span> 매 웨이브 +${amt.toLocaleString()}G (누적 +${Math.round(t.totalFarm||0).toLocaleString()}G)`);
+  }
+  if(t.def.sup){
+    const sp=t.def.sup, parts=[`범위 ${Math.round(sp.rng*rngM)}`];
+    if(sp.dmgBuff) parts.push(`아군 공+${Math.round(sp.dmgBuff*100)}%`);
+    if(sp.spdBuff) parts.push(`아군 속+${Math.round(sp.spdBuff*100)}%`);
+    if(sp.cureCd) parts.push(`치유 ${t.cureT>0.1?t.cureT.toFixed(1)+'s':'준비'}`);
+    if(sp.slowAura) parts.push(`적 둔화-${Math.round(sp.slowAura*100)}%`);
+    if(sp.wall){
+      const curW=G.walls.find(w=>!w.dead&&w.src===t);
+      parts.push(curW?`방벽 HP ${Math.ceil(curW.hp).toLocaleString()}/${curW.maxHp.toLocaleString()}`:`방벽 재설치 ${Math.max(0,t.wallT||0).toFixed(1)}s`);
+    }
+    if(sp.summon) parts.push(`소환 ${Math.max(0,t.summonT||0).toFixed(1)}s`);
+    lines.push(`<span style="color:#4ade80;">[효과]</span> ${parts.join(' · ')}`);
+  }
+  const mech=V24_MECHS[t.key], tr=hasTrait(t.key)?V24_TRAITS[t.key]:null;
+  if(mech) lines.push(`<span style="color:#38bdf8;">[${mech.title}]</span> ${mech.desc}`);
+  else if(t.def.desc) lines.push(`<span style="color:#93c5fd;">[특수]</span> ${t.def.desc}`);
+  if(tr) lines.push(`<span style="color:#facc15;">[특성·${tr.name}]</span> ${tr.desc}`);
+  return { pills:pills.join(''), lines };
+}
 function renderInspector(){
   const bar=document.getElementById('inspBar'), t=G&&G.selPlaced;
   if(!G||!t){ bar.classList.add('hidden'); return; }
   bar.classList.remove('hidden');
   const upCost=getUpgradeCost(t), canUp=t.lv<5&&G.cash>=upCost, nm=(t.awakened&&t.megaSpec)?t.megaSpec.name:t.def.name;
-  const atks=getTowerAtks(t), rngM=getTowerRangeMult(t), {dmgB,spdB}=getTowerBuffs(t), baseStatM=getTowerStatMult(t), statM=baseStatM*(1+dmgB);
+  const atks=getTowerAtks(t), rngM=getTowerRangeMult(t), {dmgB,spdB}=getTowerBuffs(t), statM=getTowerStatMult(t)*(1+dmgB);
   const ms=t.lv===4?getAwakenSpec(t.key):null, tModeNm={first:'선두',strong:'최강',last:'후방',air:'공중'}[t.targetMode];
-  const eqIk=save.equip?.[t.key], eqIt=eqIk?TD_ITEMS[eqIk]:null;
-  const buffParts=[];
-  if(Math.abs(dmgB)>=0.005) buffParts.push(`공${dmgB>0?'+':''}${Math.round(dmgB*100)}%`);
-  if(Math.abs(spdB)>=0.005) buffParts.push(`속${spdB>0?'+':''}${Math.round(spdB*100)}%`);
-  const buffHtml=`<span id="liveBuffPill" class="buff-pill ${buffParts.length?'':'hidden'}">${buffParts.join(' ')}</span>`;
-
-  // Special / Support / Farm / Summon / Wall rows
-  const extraRows=[];
-  if(t.def.farm>0){
-    const perW=Math.round(t.def.farm*baseStatM*(1+(eqIt?.farm||0))*(hasAug('farm50')?1.5:1));
-    extraRows.push(`<div class="cd-row" style="border-color:#ca8a04;"><span style="color:#fef08a;"><span class="eff-tag" style="background:#a16207;">농장</span> 웨이브당 <strong>+${perW.toLocaleString()}G</strong></span><span id="liveFarmTxt" style="color:#4ade80;flex-shrink:0;">누적 +${Math.round(t.totalFarm||0).toLocaleString()}G</span></div>`);
-  }
-  if(t.def.sup){
-    const s=t.def.sup, sR=Math.round(s.rng*rngM), sp=[];
-    if(s.dmgBuff) sp.push(`공+${Math.round(s.dmgBuff*100)}%`);
-    if(s.spdBuff) sp.push(`속+${Math.round(s.spdBuff*100)}%`);
-    if(s.slowAura) sp.push(`적감속${Math.round(s.slowAura*100)}%`);
-    if(s.cureCd) sp.push(`치유·스턴면역`);
-    if(sp.length){
-      extraRows.push(`<div class="cd-row" style="border-color:#22c55e;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#86efac;"><span class="eff-tag" style="background:#15803d;">지원</span> ${sp.join(' · ')} (사${sR})</span>${s.cureCd?`<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdCureFill" style="width:100%;"></div></div><span id="cdCureTxt" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div>`:''}</div>`);
-    }
-    if(s.summon){
-      const sm=s.summon, sNm=sm.cycle?'레지3인방':(sm.name+(sm.count>1?'x'+sm.count:''));
-      const sHp=sm.cycle?Math.round(1150*baseStatM):Math.round(sm.hp*baseStatM*(1+(eqIt?.wallHp||0)));
-      extraRows.push(`<div class="cd-row" style="border-color:#38bdf8;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bae6fd;"><span class="eff-tag" style="background:#0369a1;">소환</span> ${sNm} HP ${sHp.toLocaleString()}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdSumFill" style="width:100%;"></div></div><span id="cdSumTxt" style="min-width:26px;text-align:right;color:#4ade80;">대기</span></div></div>`);
-    }
-    if(s.wall){
-      const wl=s.wall, wHp=Math.round(wl.hp*baseStatM*(t.awakened?1.45:1)*(1+(eqIt?.wallHp||0)));
-      extraRows.push(`<div class="cd-row" style="border-color:#38bdf8;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bae6fd;"><span class="eff-tag" style="background:#0e7490;">방벽</span> ${wl.name} HP ${wHp.toLocaleString()}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdWallFill" style="width:100%;"></div></div><span id="cdWallTxt" style="min-width:34px;text-align:right;color:#38bdf8;">준비</span></div></div>`);
-    }
-  }
-
-  // Passive / Special Effect / Trait / Equipped Item summary line
-  const mech=V24_MECHS[t.key], tr=V24_TRAITS[t.key], trOn=hasTrait(t.key);
-  const effParts=[];
-  if(mech) effParts.push(`<span class="eff-tag" style="background:#1d4ed8;">효과</span><span style="color:#e2e8f0;"><strong>${mech.title}:</strong> ${mech.desc}</span>`);
-  else if(t.def.desc) effParts.push(`<span class="eff-tag" style="background:#1d4ed8;">효과</span><span style="color:#e2e8f0;">${t.def.desc}</span>`);
-  if(tr&&trOn) effParts.push(`<span class="eff-tag" style="background:#ca8a04;color:#090e1d;">특성:${tr.name}</span>`);
-  if(t.key==='kartana'){ const req=trOn?20:25; effParts.push(`<span class="eff-tag" style="background:#15803d;">킬 ${t._kills||0}/${req}</span>`); }
-  if(eqIt) effParts.push(`<span class="eff-tag" style="background:#4c1d95;">도구:${eqIt.name}</span>`);
-
+  const effInfo=getPlacedEffectLines(t);
   bar.innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:3px;">
-      <span style="color:#facc15;display:flex;align-items:center;gap:3px;min-width:0;overflow:hidden;white-space:nowrap;">
-        <strong>${nm}</strong> L${t.lv}/5
-        <span id="liveDmgPill" class="dmg-pill">${(t.def.farm&&!atks.length)?`+${Math.round(t.totalFarm||0).toLocaleString()}G`:`딜 ${Math.round(t.totalDmg||0).toLocaleString()}`}</span>
-        ${buffHtml}
-      </span>
-      <div style="display:flex;gap:2.5px;flex-shrink:0;">
-        <button class="px-btn slate" style="padding:2px 4px;font-size:8px;" onclick="openTowerDetail('${t.key}')">상세</button>
-        ${atks.length?`<button class="px-btn slate" style="padding:2px 4px;font-size:8px;" onclick="cycleTargetMode()">타겟:${tModeNm}</button>`:''}
-        <button id="btnUpPlaced" class="px-btn ${ms?'mega':'green'}" style="padding:2px 5px;font-size:8px;" ${canUp?'':'disabled'} onclick="upgradePlacedTower()">${t.lv>=5?'MAX':(ms?`5강각성 ${upCost}G`:`강화 ${upCost}G`)}</button>
-        <button class="px-btn blue" style="padding:2px 4px;font-size:8px;" onclick="startMoveTower()">이동(${getMoveCost(t)}G)</button>
-        <button class="px-btn red" style="padding:2px 4px;font-size:8px;" onclick="sellPlacedTower()">판매</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+      <span style="color:#facc15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${nm}</strong> L${t.lv}/5 <span id="liveDmgPill" class="dmg-pill">딜 ${Math.round(t.totalDmg||0).toLocaleString()}</span><span id="liveBuffPills">${effInfo.pills}</span></span>
+      <div style="display:flex;gap:3px;flex-shrink:0;">
+        <button class="px-btn slate" style="padding:2px 4px;font-size:8px;" onclick="openTowerDetail('${t.key}')">정보</button>
+        ${atks.length?`<button class="px-btn slate" style="padding:2px 5px;font-size:8.5px;" onclick="cycleTargetMode()">타겟:${tModeNm}</button>`:''}
+        <button id="btnUpPlaced" class="px-btn ${ms?'mega':'green'}" style="padding:2px 6px;font-size:8.5px;" ${canUp?'':'disabled'} onclick="upgradePlacedTower()">${t.lv>=5?'MAX':(ms?`5강각성 ${upCost}G`:`강화 ${upCost}G`)}</button>
+        <button class="px-btn blue" style="padding:2px 5px;font-size:8.5px;" onclick="startMoveTower()">이동(${getMoveCost(t)}G)</button>
+        <button class="px-btn red" style="padding:2px 5px;font-size:8.5px;" onclick="sellPlacedTower()">판매</button>
       </div>
     </div>
-    ${atks.map((a,i)=>`<div class="cd-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#facc15;">${i+1}.</strong><span class="type-tag" style="background:${TYPE_COL[a.type]}">${a.type}</span> ${a.name} ${Math.round(a.dmg*statM)}·사${Math.round(a.rng*rngM)}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdFill_${i}" style="width:100%;"></div></div><span id="cdTxt_${i}" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div></div>`).join('')}
-    ${extraRows.join('')}
-    ${effParts.length?`<div class="eff-row">${effParts.join(' ')}</div>`:''}`;
+    ${effInfo.lines.length?`<div class="insp-eff" id="liveEffBox">${effInfo.lines.slice(0,3).map(l=>`<div>${l}</div>`).join('')}</div>`:''}
+    ${atks.map((a,i)=>`<div class="cd-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#facc15;">${i+1}.</strong><span class="type-tag" style="background:${TYPE_COL[a.type]}">${a.type}</span> ${a.name} ${Math.round(a.dmg*statM)}·사${Math.round(a.rng*rngM)}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdFill_${i}" style="width:100%;"></div></div><span id="cdTxt_${i}" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div></div>`).join('')}`;
 }
 function updateTDHUD(){
   if(!G) return;
@@ -5608,38 +5636,16 @@ function updateTDHUD(){
   const farmCnt=countPlacedFarms();
   save.deck.forEach((k,i)=>{ const el=document.getElementById('tb_'+i), lb=document.getElementById('tbLim_'+i), t=TOWERS[k]; if(!el||!t) return; const cnt=countPlacedOf(k), lim=getTowerLimit(k), isMax=(cnt>=lim)||(G.placed.length>=getMaxTotalTowers())||(t.cat==='농장'&&farmCnt>=MAX_FARM_TOWERS); el.classList.toggle('cant',G.cash<t.cost||isMax); if(lb){lb.textContent=`${cnt}/${lim}`;lb.classList.toggle('max',isMax);} });
   if(G.selPlaced){
-    const t=G.selPlaced, {dmgB,spdB}=getTowerBuffs(t), cdSpd=Math.max(0.45,(1+(t.lv-1)*0.07)*(1+spdB));
+    const t=G.selPlaced, {spdB}=getTowerBuffs(t), cdSpd=(1+(t.lv-1)*0.07)*(1+spdB);
     getTowerAtks(t).forEach((a,i)=>{ const rem=Math.max(0,(t.cds[i]||0)/cdSpd), pct=Math.max(0,Math.min(100,(1-rem/Math.max(0.01,a.cd/cdSpd))*100)); const tx=document.getElementById('cdTxt_'+i), fl=document.getElementById('cdFill_'+i); if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비'; if(fl){fl.style.width=pct+'%';fl.style.background=rem>0.05?'#facc15':'#4ade80';} });
-    const bp=document.getElementById('liveBuffPill');
-    if(bp){ const ps=[]; if(Math.abs(dmgB)>=0.005) ps.push(`공${dmgB>0?'+':''}${Math.round(dmgB*100)}%`); if(Math.abs(spdB)>=0.005) ps.push(`속${spdB>0?'+':''}${Math.round(spdB*100)}%`); bp.classList.toggle('hidden',!ps.length); if(ps.length) bp.textContent=ps.join(' '); }
-    const ft=document.getElementById('liveFarmTxt'); if(ft) ft.textContent=`누적 +${Math.round(t.totalFarm||0).toLocaleString()}G`;
-    if(t.def.sup?.cureCd){
-      const rem=Math.max(0,t.cureT||0), pct=Math.max(0,Math.min(100,(1-rem/t.def.sup.cureCd)*100));
-      const tx=document.getElementById('cdCureTxt'), fl=document.getElementById('cdCureFill');
-      if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비';
-      if(fl){ fl.style.width=pct+'%'; fl.style.background=rem>0.05?'#facc15':'#4ade80'; }
-    }
-    if(t.def.sup?.summon){
-      const rem=Math.max(0,t.summonT||0), pct=Math.max(0,Math.min(100,(1-rem/t.def.sup.summon.cd)*100));
-      const tx=document.getElementById('cdSumTxt'), fl=document.getElementById('cdSumFill');
-      if(tx) tx.textContent=G.waveActive?(rem>0.05?`${rem.toFixed(1)}s`:'출격'):'대기';
-      if(fl){ fl.style.width=G.waveActive?pct+'%':'100%'; fl.style.background=G.waveActive?(rem>0.05?'#38bdf8':'#4ade80'):'#64748b'; }
-    }
-    if(t.def.sup?.wall){
-      const activeW=G.walls.find(w=>!w.dead&&w.src===t);
-      const tx=document.getElementById('cdWallTxt'), fl=document.getElementById('cdWallFill');
-      if(activeW){
-        const pct=Math.max(0,Math.min(100,(activeW.hp/Math.max(1,activeW.maxHp))*100));
-        if(tx) tx.textContent=Math.ceil(activeW.hp).toLocaleString();
-        if(fl){ fl.style.width=pct+'%'; fl.style.background='#38bdf8'; }
-      } else {
-        const rem=Math.max(0,t.wallT||0), pct=Math.max(0,Math.min(100,(1-rem/t.def.sup.wall.cd)*100));
-        if(tx) tx.textContent=rem>0.05?`${rem.toFixed(1)}s`:'준비';
-        if(fl){ fl.style.width=pct+'%'; fl.style.background=rem>0.05?'#facc15':'#4ade80'; }
-      }
-    }
     const dp=document.getElementById('liveDmgPill'); if(dp) dp.textContent=(t.def.farm&&!getTowerAtks(t).length)?`+${Math.round(t.totalFarm||0).toLocaleString()}G`:`딜 ${Math.round(t.totalDmg||0).toLocaleString()}`;
     const ub=document.getElementById('btnUpPlaced'); if(ub&&t.lv<5) ub.disabled=G.cash<getUpgradeCost(t);
+    if(!G._inspTick||performance.now()-G._inspTick>220){
+      G._inspTick=performance.now();
+      const ei=getPlacedEffectLines(t), bp=document.getElementById('liveBuffPills'), eb=document.getElementById('liveEffBox');
+      if(bp) bp.innerHTML=ei.pills;
+      if(eb&&ei.lines.length) eb.innerHTML=ei.lines.slice(0,3).map(l=>`<div>${l}</div>`).join('');
+    }
   }
   if(save.opts.miniDps){
     const box=document.getElementById('miniDps'); if(box){
