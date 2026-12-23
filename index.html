@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.6</title>
+<title>포켓몬 타워 디펜스 DX v3.7</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -346,6 +346,13 @@
   .code-in { width: 100%; background: #060913; color: #fef08a; border: 2px solid #3b4f82; padding: 7px 8px; font-family: inherit; font-size: 12px; text-transform: uppercase; outline: none; }
   .code-in:focus { border-color: #facc15; }
   .dev-btn-top { background: #581c87 !important; border-color: #e879f9 !important; color: #f5d0fe !important; }
+
+  /* v3.7 QoL: Lock, 10x Infinite Speed, 2-row Inspector */
+  .insp-acts { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+  .insp-acts .px-btn { padding: 2.5px 5.5px; font-size: 8.5px; }
+  .px-btn.locked-on { background: #78350f !important; border-color: #facc15 !important; color: #fef08a !important; }
+  .spd-5 { background: #1d4ed8 !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
+  .spd-10 { background: linear-gradient(135deg,#9333ea,#db2777) !important; border-color: #facc15 !important; color: #fef08a !important; }
 </style>
 </head>
 <body>
@@ -424,9 +431,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.6 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.7 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.6';
+const VERSION = 'v3.7';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -460,7 +467,8 @@ const SFX = {
   place(){ this.tone(330,0.06,'square',0.035,170); this.tone(520,0.08,'triangle',0.035,100,0.04); },
   up(){ [440,554,659,880].forEach((f,i)=>this.tone(f,0.07,'sine',0.035,0,i*0.04)); },
   mega(){ [392,523,659,784,1046,1318].forEach((f,i)=>this.tone(f,0.1,'sine',0.045,35,i*0.045)); },
-  hit(e=1){ if(e>1.1) this.tone(740,0.05,'square',0.024,140); else this.tone(280,0.05,'sawtooth',0.018,-70); },
+  _lastHit:0,
+  hit(e=1){ const n=performance.now(); if(n-this._lastHit<(G&&G.speed>=5?55:26)) return; this._lastHit=n; if(e>1.1) this.tone(740,0.05,'square',0.024,140); else this.tone(280,0.05,'sawtooth',0.018,-70); },
   coin(){ this.tone(880,0.05,'triangle',0.03); this.tone(1174,0.07,'triangle',0.03,0,0.04); },
   stun(){ this.tone(160,0.2,'sawtooth',0.045,-70); },
   cure(){ [523,659,784].forEach((f,i)=>this.tone(f,0.08,'sine',0.035,0,i*0.045)); },
@@ -521,6 +529,8 @@ function bakeAllIcons(){
   PX.playY = bake(['............','..oo........','..oWo.......','..oWWo......','..oWYYo.....','..oWYYYo....','..oWYYYo....','..oWYYo.....','..oWWo......','..oWo.......','..oo........','............'],{o:'#060913',W:'#fef9c3',Y:'#facc15'});
   PX.gear = bake(['....oooo....','....oLLo....','.oo.oMModoo.','.oLooMMooLo.','ooMMooooMMoo','oLMMo..oMMLo','oLMMo..oMMLo','ooMMooooMMoo','.oMooMMooMo.','.oo.oMMo.oo.','....oMMo....','....oooo....'],{o:'#060913',L:'#e2e8f0',M:'#94a3b8',d:'#475569'});
   PX.pbox = bake(['............','.oooooooooo.','oCCPPPPPPCCo','oCPWWWWWWPCo','oCooooooooCo','oPMMMYYMMMPo','oPMMYWWYMMPo','oPMMMYYMMMPo','oPPPPPPPPPPo','.oooooooooo.','............','............'],{o:'#060913',C:'#22d3ee',P:'#a855f7',M:'#6b21a8',Y:'#facc15',W:'#f0f9ff'});
+  PX.lock = bake(['...oooooo...','..oYYYYYYo..','..oYo..oYo..','..oYo..oYo..','.oooooooooo.','.oGGGGGGGGo.','.oGGGoGGGGo.','.oGGGoGGGGo.','.oGGGGGGGGo.','.oooooooooo.','............','............'],{o:'#060913',Y:'#fde047',G:'#eab308'});
+  PX.unlock = bake(['.....ooooo..','....oSSSSSo.','........oSo.','........oSo.','.oooooooooo.','.oBBBBBBBBo.','.oBBBoBBBBo.','.oBBBoBBBBo.','.oBBBBBBBBo.','.oooooooooo.','............','............'],{o:'#060913',S:'#cbd5e1',B:'#64748b'});
 
   // Custom Pixel App Icon
   const P={'.':'#0b1026',b:'#17224d',g:'#facc15',d:'#ca8a04',k:'#05070f',R:'#ef4444',r:'#b91c1c',p:'#fca5a5',W:'#ffffff',w:'#cbd5e1',c:'#38bdf8'};
@@ -1853,6 +1863,12 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return hasAug('elite10') ? 10 : MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v3.7', title:'무한모드 x10 배속 · 유닛 잠금 · 전투 편의성 대개편', items:[
+    '<strong>무한모드 배속 x10 확장:</strong> 무한모드에서 배속 버튼이 <strong>x1 → x2 → x3 → x5 → x10</strong>까지 지원되며, 고배속 전용 타격음 정리 및 프레임 안정화를 적용했습니다.',
+    '<strong>유닛 잠금 기능 추가:</strong> 배치한 타워를 <strong>[잠금]</strong>하면 실수로 판매하거나 이동할 수 없으며, [소수 정예] 증강 철수 시에도 우선 보호됩니다. (필드 타워 우상단 황금 자물쇠 표시 · [편의]에서 전체 잠금/해제 지원)',
+    '<strong>실수 방지 & 전투 편의성 개선:</strong> 상단 <strong>[나가기]</strong> 버튼에 확인창을 추가했고, 전투 중 팝업(정보·편의·NEXT W)을 열면 자동 일시정지 후 닫을 때 복귀하며 바깥 터치로도 닫힙니다.',
+    '<strong>일괄 강화 & 바로 재도전:</strong> 인스펙터 바를 모바일 친화 2줄로 정리해 판매 환급액 표시와 <strong>[동일 유닛 일괄+1강]</strong>을 넣었고, [편의]에 <strong>[전체 타워 +1강]</strong>, 결과창에 <strong>[바로 재도전]</strong> 버튼을 추가했습니다.'
+  ]},
   { ver:'v3.6', title:'소수 정예 증강 버그 수정 & 쿠폰 코드 입력 시스템 추가', items:[
     '<strong>[소수 정예] 증강 제재 정상화:</strong> 이미 10기를 초과해 배치한 상태에서 소수 정예 증강을 선택할 경우, 최근 배치한 초과 타워가 <strong>100% 전액 환급 철수</strong>되어 10기로 자동 조정되며, 10기 이하일 때만 공격력 +52% · 공속 +18% 효과가 발동되도록 수정했습니다.',
     '<strong>쿠폰 코드 입력 시스템 추가:</strong> [설정 → 코드] 탭에서 이벤트/업데이트 쿠폰 코드를 입력해 보상을 받을 수 있습니다.'
@@ -2419,7 +2435,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.6 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.7 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -2450,10 +2466,25 @@ let edexRaf=null;
 function showToast(msg,cls=''){ const b=document.getElementById('toastBox'), d=document.createElement('div'); d.className='toast '+cls; d.textContent=msg; b.appendChild(d); setTimeout(()=>d.remove(),2200); }
 function openModal(title,html,closable=true){
   const ov=document.getElementById('modalOv');
+  if(closable && G && G.active && !G.ended && G._modalPrevPaused===undefined){
+    G._modalPrevPaused = G.paused;
+    G.paused = true;
+    updatePauseQBtn();
+  }
+  ov.onclick = closable ? (e)=>{ if(e.target===ov) closeModal(); } : null;
   ov.innerHTML=`<div class="px-panel gold modal-win"><div class="modal-head"><span>${title}</span>${closable?'<button class="px-btn red" style="padding:2px 7px;font-size:10px;" onclick="closeModal()">닫기</button>':''}</div><div class="modal-body">${html}</div></div>`;
   ov.classList.remove('hidden');
 }
-function closeModal(){ if(edexRaf){ cancelAnimationFrame(edexRaf); edexRaf=null; } document.getElementById('modalOv').classList.add('hidden'); }
+function closeModal(){
+  if(edexRaf){ cancelAnimationFrame(edexRaf); edexRaf=null; }
+  const ov=document.getElementById('modalOv');
+  ov.classList.add('hidden'); ov.onclick=null;
+  if(G && G.active && !G.ended && G._modalPrevPaused!==undefined){
+    G.paused = !!G._modalPrevPaused;
+    delete G._modalPrevPaused;
+    updatePauseQBtn();
+  }
+}
 function renderAudioBtn(){ document.getElementById('btnMute').innerHTML=SFX.muted?ico('soundOff'):ico('soundOn'); }
 function switchTab(t){ SFX.click(); curTab=t; swapPendingKey=null; KB.open=false; renderKeyboard(); renderLobby(); }
 
@@ -3435,6 +3466,7 @@ window.openRestrictModal=function(mode=null){
     </button>`);
 };
 window.startRestrictMode=function(mode){
+  window._lastRetryFn=()=>startRestrictMode(mode);
   SFX.click(); restoreOrigDeck();
   const deck = getRestrictDeck(mode);
   if(!deck.length) return showToast('출전 가능한 저등급 포켓몬이 없습니다!','warn');
@@ -3797,7 +3829,21 @@ function updatePauseQBtn(){
 function updateAutoBtn(){ const b=document.getElementById('btnAuto'); if(!b) return; const on=!!(G?G.autoSkip:save.autoSkip); b.className='px-btn '+(on?'green':'slate'); b.textContent=on?'오토ON':'오토'; }
 window.toggleAutoSkip=function(){ if(!G) return; G.autoSkip=!G.autoSkip; save.autoSkip=G.autoSkip; persist(); SFX.click(); updateAutoBtn(); showToast(G.autoSkip?'오토스킵 ON':'오토스킵 OFF'); };
 window.togglePause=function(){ if(!G||G.ended) return; G.paused=!G.paused; SFX.click(); updatePauseQBtn(); showBanner(G.paused?'일시정지 (배치·강화·이동 가능)':'전투 재개!'); };
-window.cycleSpeed=function(){ if(!G) return; G.speed=G.speed===1?2:(G.speed===2?3:1); document.getElementById('btnSpd').textContent='x'+G.speed; SFX.click(); };
+function updateSpeedBtn(){
+  const b=document.getElementById('btnSpd'); if(!b||!G) return;
+  b.textContent='x'+G.speed;
+  b.classList.remove('spd-5','spd-10');
+  if(G.speed===5) b.classList.add('spd-5');
+  else if(G.speed>=10) b.classList.add('spd-10');
+}
+window.cycleSpeed=function(){
+  if(!G) return;
+  const seq = (G.diff && G.diff.key==='infinite') ? [1,2,3,5,10] : [1,2,3];
+  const idx = seq.indexOf(G.speed);
+  G.speed = seq[(idx+1)%seq.length];
+  updateSpeedBtn(); SFX.click();
+  if(G.speed>=5) showBanner(`무한 터보 배속 x${G.speed}!`);
+};
 
 function initBattleCommon(map, diff, startCash, isTut=false){
   const {cells,worldPaths}=buildGridFromMap(map);
@@ -3818,17 +3864,21 @@ function initBattleCommon(map, diff, startCash, isTut=false){
   document.getElementById('inspBar').classList.add('hidden');
   document.getElementById('pvBar').classList.add('hidden');
   document.getElementById('miniDps').classList.toggle('hidden',!save.opts.miniDps);
-  document.getElementById('btnSpd').textContent='x1';
+  updateSpeedBtn();
   updatePauseQBtn(); updateAutoBtn(); renderTowerBar(); renderTutBar(); updateNextWaveBanner();
   lastTs=performance.now(); if(rafId) cancelAnimationFrame(rafId); rafId=requestAnimationFrame(gameTick);
 }
+window._lastRetryFn=null;
+window.retryLastBattle=function(){ if(window._lastRetryFn){ closeModal(); window._lastRetryFn(); } else { closeModal(); renderLobby(); } };
 window.startGame=function(isTut=false){
+  window._lastRetryFn=()=>startGame(isTut);
   SFX.click(); restoreOrigDeck();
   const map=MAPS[isTut?0:selMapIdx], diff=DIFFS[isTut?0:selDiffIdx];
   initBattleCommon(map, diff, 520, isTut);
   showBanner(isTut?'튜토리얼: 초반 타워를 길 옆 땅에 배치하세요!':`${map.name} · ${diff.name} 시작!`);
 };
 window.startAreaZero=function(mode){
+  window._lastRetryFn=()=>startAreaZero(mode);
   SFX.click(); restoreOrigDeck(); azMode=mode||'past';
   const nm=DIFFS.find(d=>d.key==='nightmare');
   initBattleCommon(MAPS[0], nm, 770, false);
@@ -3838,6 +3888,7 @@ window.startAreaZero=function(mode){
 };
 
 window.startInfiniteMode=function(){
+  window._lastRetryFn=()=>startInfiniteMode();
   SFX.click(); restoreOrigDeck();
   const map=MAPS[selMapIdx], inf=DIFFS.find(d=>d.key==='infinite');
   initBattleCommon(map, inf, 560, false);
@@ -3856,6 +3907,7 @@ window.openRogueModal=function(){
     <button class="px-btn mega" style="width:100%;padding:9px;font-size:12px;" onclick="closeModal();startRogueMode();">${ico('play')} 로그라이크 출격! (${mp.name})</button>`);
 };
 window.startRogueMode=function(){
+  window._lastRetryFn=()=>startRogueMode();
   SFX.click(); restoreOrigDeck();
   const map=MAPS[selMapIdx];
   const cDiff={ key:'rogue', name:'로그라이크', waves:30, boss:'boss_m_mewtwo', hpM:1.30, spdM:1.02, step:0.132, col:'#e879f9', rew:[3800,950] };
@@ -3888,6 +3940,7 @@ window.openGymModal=function(){
 };
 window.startGymMode=function(gymId){
   const gm=GYM_CHALLENGES.find(x=>x.id===gymId); if(!gm) return;
+  window._lastRetryFn=()=>startGymMode(gymId);
   SFX.click(); restoreOrigDeck();
   const map=MAPS[selMapIdx];
   const cDiff={ key:'gym_'+gm.id, gymId:gm.id, name:gm.name, waves:gm.waves, boss:gm.boss, hpM:gm.hpM, spdM:gm.spdM, step:0.105, col:gm.col, rew:gm.rew };
@@ -3924,7 +3977,10 @@ window.pickAugment=function(id){
   if(id==='elite10' && G.placed.length>10){
     let rmCnt=0, refSum=0;
     while(G.placed.length>10){
-      const rm=G.placed.pop();
+      let rmIdx=-1;
+      for(let i=G.placed.length-1;i>=0;i--){ if(!G.placed[i].locked){ rmIdx=i; break; } }
+      if(rmIdx<0) rmIdx=G.placed.length-1;
+      const rm=G.placed.splice(rmIdx,1)[0];
       for(let y=rm.r;y<rm.r+rm.size;y++) for(let x=rm.c;x<rm.c+rm.size;x++) G.cells[y][x]=0;
       G.walls=G.walls.filter(w=>w.src!==rm);
       const rf=rm.spent||rm.def.cost;
@@ -3979,6 +4035,7 @@ window.openNextWaveDetailModal=function(){
 };
 
 window.startSpecialMode=function(mode){
+  window._lastRetryFn=()=>startSpecialMode(mode);
   SFX.click(); restoreOrigDeck();
   const map=MAPS[selMapIdx], daily=mode==='dailydeck'?getDailyRandomDeck():null;
   const cDiff=mode==='bossrush'?{key:'bossrush',name:'보스러시',waves:6,boss:'boss_eternamax',hpM:1.15,spdM:1.0,step:0.12,col:'#f43f5e',rew:[3200,800]}
@@ -3988,7 +4045,27 @@ window.startSpecialMode=function(mode){
   G.specialMode=mode; if(mode==='dailydeck') G._origDeck=snap; G.waveGap=mode==='bossrush'?4.0:2.4;
   showBanner(mode==='bossrush'?'보스 러시! 6대 보스 연속 출현! (2,400G)':`오늘의 랜덤 덱! (보스: ${ENEMIES[daily.boss].name})`);
 };
-window.forfeitGame=function(){ if(!G) return; if(G.diff.key==='infinite'&&G.wave>1) finishGame(true); else { restoreOrigDeck(); G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); persist(); renderLobby(); } };
+window.forfeitGame=function(){
+  if(!G||G.ended) return;
+  SFX.click();
+  const isInf = G.diff.key==='infinite' && G.wave>1;
+  openModal('전투 종료 확인', `
+    <div class="px-sub" style="padding:9px;text-align:center;font-size:10.5px;line-height:1.6;color:#e2e8f0;border-color:${isInf?'#c084fc':'#ef4444'};">
+      ${isInf
+        ? `<strong style="color:#f5d0fe;">무한모드 W${G.wave} 진행 중</strong><br>지금 나가면 현재 기록과 보상이 정산됩니다.`
+        : `<strong style="color:#fca5a5;">${G.map.name} · ${G.diff.name} (W${G.wave})</strong><br>지금 나가면 현재 전투 진행 상황이 종료됩니다.`}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <button class="px-btn slate" style="padding:8px;" onclick="closeModal()">계속 전투</button>
+      <button class="px-btn ${isInf?'purple':'red'}" style="padding:8px;" onclick="confirmForfeitGame()">${isInf?'정산 후 나가기':'로비로 나가기'}</button>
+    </div>`);
+};
+window.confirmForfeitGame=function(){
+  if(!G) return;
+  delete G._modalPrevPaused;
+  if(G.diff.key==='infinite'&&G.wave>1){ closeModal(); finishGame(true); }
+  else { closeModal(); restoreOrigDeck(); G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); persist(); renderLobby(); }
+};
 
 // Placement, Upgrade, Move, Sell, Preview
 function countPlacedOf(k){ return G?G.placed.filter(t=>t.key===k).length:0; }
@@ -4014,7 +4091,7 @@ function placeTower(key,c,r){
   for(let y=r;y<r+def.size;y++) for(let x=c;x<c+def.size;x++) G.cells[y][x]=2;
   const t={
     uid:G.uidSeq++, key, def, c, r, size:def.size, x:(c+def.size/2)*TILE, y:(r+def.size/2)*TILE,
-    lv:1, baseLv:save.owned[key]?.lv||1, spent:def.cost, shiny:isShiny(key), awakened:false, megaSpec:null, stoneKey:null,
+    lv:1, baseLv:save.owned[key]?.lv||1, spent:def.cost, shiny:isShiny(key), awakened:false, megaSpec:null, stoneKey:null, locked:false,
     targetMode:'first', ang:Math.PI/2, phase:0, lunge:0, stunT:0, poisonDebuffT:0, cureT:0,
     cds:def.atks.map(()=>0), totalDmg:0, totalFarm:0, summonT:0.6, summonIdx:0, wallT:0.3, _age:0
   };
@@ -4039,10 +4116,26 @@ window.upgradePlacedTower=function(){
   if(G.isTut&&G.tutStep===2){ G.tutStep=3; renderTutBar(); }
   persist(); renderInspector();
 };
+window.toggleTowerLock=function(){
+  const t=G&&G.selPlaced; if(!t) return;
+  t.locked=!t.locked; SFX.click();
+  if(t.locked && G._movingTower===t){ G._movingTower=null; G._pvTile=null; updatePreviewBar(); }
+  renderInspector();
+  showToast(t.locked?`${t.def.name} 잠금 설정 (판매·이동 보호)`:`${t.def.name} 잠금 해제`);
+};
+window.setAllTowersLock=function(flag){
+  if(!G||!G.placed.length) return showToast('배치된 타워가 없습니다.','warn');
+  G.placed.forEach(t=>{ t.locked=!!flag; });
+  if(flag && G._movingTower){ G._movingTower=null; G._pvTile=null; updatePreviewBar(); }
+  SFX.click(); renderInspector();
+  showToast(flag?`전체 타워 ${G.placed.length}기 잠금 완료!`:`전체 타워 잠금 해제!`);
+};
 window.sellPlacedTower=function(){
   const t=G&&G.selPlaced; if(!t) return;
+  if(t.locked){ SFX.stun(); return showToast('잠긴 유닛입니다! 먼저 잠금을 해제하세요.','warn'); }
   const ref=Math.round(t.spent*0.72); G.cash+=ref;
   for(let y=t.r;y<t.r+t.size;y++) for(let x=t.c;x<t.c+t.size;x++) G.cells[y][x]=0;
+  G.walls=G.walls.filter(w=>w.src!==t);
   G.placed=G.placed.filter(x=>x!==t); G.selPlaced=null;
   SFX.coin(); renderTowerBar(); renderInspector(); updateTDHUD(); showToast(`판매 완료! +${ref}G`);
 };
@@ -4055,6 +4148,7 @@ window.selectHandTower=function(i){
 };
 window.startMoveTower=function(){
   const t=G&&G.selPlaced; if(!t) return;
+  if(t.locked){ SFX.stun(); return showToast('잠긴 유닛은 이동할 수 없습니다! 잠금을 해제하세요.','warn'); }
   const cost=getMoveCost(t); if(G.cash<cost) return showToast(`이동 비용(${cost}G)이 부족합니다!`,'warn');
   G._movingTower=t; G.selHand=-1; G._pvTile=null; SFX.click(); showBanner(`${t.def.name} 이동할 빈 칸을 더블클릭하세요! (${cost}G)`); renderInspector();
 };
@@ -4091,7 +4185,11 @@ window.openBattleQuickPanel=function(){
     <div class="tcard ${o.miniDps?'on':''}" onclick="bQuickOpt('miniDps')"><span>실시간 딜표</span><span class="tval">${o.miniDps?'표시':'숨김'}</span></div>
     <div class="tcard ${o.hideFloats?'':'on'}" onclick="bQuickOpt('hideFloats')"><span>전투 텍스트</span><span class="tval">${o.hideFloats?'숨김':'표시'}</span></div>
     <div class="tcard" style="border-color:#facc15;" onclick="closeModal();upgradeAllFarms();"><span>농장 일괄강화</span><span class="tval" style="color:#facc15;">실행</span></div>
-  </div>${save.devMode?'<button class="px-btn purple" style="width:100%;margin-top:4px;padding:6px;" onclick="openDevModal()">★ 개발자 콘솔 (DEV)</button>':''}`);
+    <div class="tcard" style="border-color:#4ade80;" onclick="closeModal();upgradeAllTowersOnce();"><span>전체 타워 +1강</span><span class="tval" style="color:#4ade80;">싼 순 실행</span></div>
+    <div class="tcard" style="border-color:#facc15;" onclick="closeModal();setAllTowersLock(true);"><span>전체 유닛 잠금</span><span class="tval" style="color:#fef08a;">보호 ON</span></div>
+  </div>
+  <button class="px-btn slate" style="width:100%;margin-top:2px;padding:5px;font-size:9px;" onclick="closeModal();setAllTowersLock(false);">전체 유닛 잠금 해제</button>
+  ${save.devMode?'<button class="px-btn purple" style="width:100%;margin-top:4px;padding:6px;" onclick="openDevModal()">★ 개발자 콘솔 (DEV)</button>':''}`);
 };
 window.bQuickOpt=function(k){
   if(k==='vfx'){ const ord=['full','simple','off']; save.opts.vfxMode=ord[(ord.indexOf(save.opts.vfxMode||'full')+1)%3]; }
@@ -4104,6 +4202,22 @@ window.upgradeAllFarms=function(){
   let cnt=0; const prev=G.selPlaced;
   for(const f of farms) if(G.cash>=getUpgradeCost(f)){ G.selPlaced=f; upgradePlacedTower(); cnt++; }
   G.selPlaced=prev; renderInspector(); showToast(cnt>0?`농장 ${cnt}기 일괄 강화!`:'강화할 농장이나 골드가 부족합니다.',cnt?'':'warn');
+};
+window.upgradeSameTowers=function(){
+  const t=G&&G.selPlaced; if(!t||G.ended) return;
+  const same=G.placed.filter(x=>x.key===t.key&&x.lv<5).sort((a,b)=>a.lv-b.lv);
+  let cnt=0; const prev=G.selPlaced;
+  for(const x of same) if(G.cash>=getUpgradeCost(x)){ G.selPlaced=x; upgradePlacedTower(); cnt++; }
+  G.selPlaced=prev; renderInspector();
+  showToast(cnt>0?`${t.def.name} ${cnt}기 일괄 +1강!`:'강화할 동일 유닛이나 골드가 부족합니다.',cnt?'':'warn');
+};
+window.upgradeAllTowersOnce=function(){
+  if(!G||G.ended) return;
+  const list=G.placed.filter(t=>t.lv<5).sort((a,b)=>getUpgradeCost(a)-getUpgradeCost(b));
+  let cnt=0; const prev=G.selPlaced;
+  for(const x of list) if(G.cash>=getUpgradeCost(x)){ G.selPlaced=x; upgradePlacedTower(); cnt++; }
+  G.selPlaced=prev; renderInspector();
+  showToast(cnt>0?`전체 타워 ${cnt}기 +1강 완료!`:'강화할 타워나 골드가 부족합니다.',cnt?'':'warn');
 };
 window.openEnvInfoModal=function(){
   if(!G||!G.env) return; SFX.click();
@@ -4755,8 +4869,14 @@ function wallBlocksEnemy(w,e){
 
 function gameTick(now){
   if(!G||!G.active||G.ended) return;
-  const rawDt=Math.min(0.05,Math.max(0.001,(now-lastTs)/1000)); lastTs=now;
-  if(!G.paused) for(let s=0;s<G.speed;s++) if(!G.ended) updateTD(rawDt);
+  const rawDt=Math.min(0.04,Math.max(0.001,(now-lastTs)/1000)); lastTs=now;
+  if(!G.paused){
+    const subDt = G.speed>=5 ? Math.min(0.025, rawDt) : rawDt;
+    for(let s=0;s<G.speed;s++){
+      if(G.ended||G.paused) break;
+      updateTD(subDt);
+    }
+  }
   drawTD(now); updateTDHUD();
   rafId=requestAnimationFrame(gameTick);
 }
@@ -5324,6 +5444,13 @@ function drawTD(now){
       drawMon(g,pmd,api,t.ang,t.phase,t.x+Math.cos(t.ang)*t.lunge*5,t.y+Math.sin(t.ang)*t.lunge*5,t.size===1?22:(t.size===2?32:46),t.shiny);
       g.fillStyle='#060913'; g.fillRect(t.x-10,t.y+t.size*TILE/2-9,20,9); g.fillStyle=t.lv===5?'#f472b6':'#facc15'; g.font='8px DungGeunMo,monospace'; g.textAlign='center';
       g.fillText('L'+t.lv,t.x,t.y+t.size*TILE/2-1);
+      if(t.locked){
+        const lx=t.c*TILE+t.size*TILE-9, ly=t.r*TILE+2;
+        g.fillStyle='#060913'; g.fillRect(lx-1,ly-1,9,10);
+        g.strokeStyle='#fde047'; g.lineWidth=1.5; g.strokeRect(lx+1.5,ly+0.5,4,3.5);
+        g.fillStyle='#facc15'; g.fillRect(lx,ly+3.5,7,5);
+        g.fillStyle='#060913'; g.fillRect(lx+3,ly+5,1.2,2.2);
+      }
       if(t.key==='kartana'&&(t._kills||0)>0){ const aw=t._kills>=(hasTrait('kartana')?20:25); g.fillStyle=aw?'#4ade80':'#bae6fd'; g.fillText(aw?'★'+t._kills+'K':t._kills+'K',t.x,t.y-t.size*TILE/2+7); }
       if(t.stunT>0) for(let i=0;i<3;i++){ const ca=now*0.008+i*Math.PI*2/3; g.fillStyle='#facc15'; g.fillRect(t.x+Math.cos(ca)*10-2,t.y-16+Math.sin(ca)*4-2,4,4); }
     } else {
@@ -5720,17 +5847,20 @@ function renderInspector(){
   const upCost=getUpgradeCost(t), canUp=t.lv<5&&G.cash>=upCost, nm=(t.awakened&&t.megaSpec)?t.megaSpec.name:t.def.name;
   const atks=getTowerAtks(t), rngM=getTowerRangeMult(t), {dmgB,spdB}=getTowerBuffs(t), statM=getTowerStatMult(t)*(1+dmgB);
   const ms=t.lv===4?getAwakenSpec(t.key):null, tModeNm={first:'선두',strong:'최강',last:'후방',air:'공중'}[t.targetMode];
-  const effInfo=getPlacedEffectLines(t);
+  const effInfo=getPlacedEffectLines(t), refG=Math.round(t.spent*0.72);
+  const sameUpCnt=G.placed.filter(x=>x.key===t.key&&x.lv<5).length;
   bar.innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-      <span style="color:#facc15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${nm}</strong> L${t.lv}/5 <span id="liveDmgPill" class="dmg-pill">딜 ${Math.round(t.totalDmg||0).toLocaleString()}</span><span id="liveBuffPills">${effInfo.pills}</span></span>
-      <div style="display:flex;gap:3px;flex-shrink:0;">
-        <button class="px-btn slate" style="padding:2px 4px;font-size:8px;" onclick="openTowerDetail('${t.key}')">정보</button>
-        ${atks.length?`<button class="px-btn slate" style="padding:2px 5px;font-size:8.5px;" onclick="cycleTargetMode()">타겟:${tModeNm}</button>`:''}
-        <button id="btnUpPlaced" class="px-btn ${ms?'mega':'green'}" style="padding:2px 6px;font-size:8.5px;" ${canUp?'':'disabled'} onclick="upgradePlacedTower()">${t.lv>=5?'MAX':(ms?`5강각성 ${upCost}G`:`강화 ${upCost}G`)}</button>
-        <button class="px-btn blue" style="padding:2px 5px;font-size:8.5px;" onclick="startMoveTower()">이동(${getMoveCost(t)}G)</button>
-        <button class="px-btn red" style="padding:2px 5px;font-size:8.5px;" onclick="sellPlacedTower()">판매</button>
-      </div>
+      <span style="color:#facc15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.locked?ico('lock'):''}<strong>${nm}</strong> L${t.lv}/5 <span id="liveDmgPill" class="dmg-pill">딜 ${Math.round(t.totalDmg||0).toLocaleString()}</span><span id="liveBuffPills">${effInfo.pills}</span></span>
+      <button class="px-btn slate" style="padding:1.5px 5px;font-size:8px;flex-shrink:0;" onclick="openTowerDetail('${t.key}')">정보</button>
+    </div>
+    <div class="insp-acts">
+      <button class="px-btn ${t.locked?'locked-on':'slate'}" onclick="toggleTowerLock()">${t.locked?ico('lock')+' 잠금중':ico('unlock')+' 잠금'}</button>
+      ${atks.length?`<button class="px-btn slate" onclick="cycleTargetMode()">타겟:${tModeNm}</button>`:''}
+      <button id="btnUpPlaced" class="px-btn ${ms?'mega':'green'}" ${canUp?'':'disabled'} onclick="upgradePlacedTower()">${t.lv>=5?'MAX':(ms?`5강각성 ${upCost}G`:`강화 ${upCost}G`)}</button>
+      ${sameUpCnt>=2?`<button class="px-btn gold" onclick="upgradeSameTowers()">동일+${sameUpCnt}</button>`:''}
+      <button class="px-btn blue" ${t.locked?'disabled':''} onclick="startMoveTower()">이동(${getMoveCost(t)}G)</button>
+      <button class="px-btn ${t.locked?'slate':'red'}" ${t.locked?'disabled':''} onclick="sellPlacedTower()">${t.locked?'판매잠금':`판매(+${refG}G)`}</button>
     </div>
     ${effInfo.lines.length?`<div class="insp-eff" id="liveEffBox">${effInfo.lines.slice(0,3).map(l=>`<div>${l}</div>`).join('')}</div>`:''}
     ${atks.map((a,i)=>`<div class="cd-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#facc15;">${i+1}.</strong><span class="type-tag" style="background:${TYPE_COL[a.type]}">${a.type}</span> ${a.name} ${Math.round(a.dmg*statM)}·사${Math.round(a.rng*rngM)}</span><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><div class="cd-track"><div class="cd-fill" id="cdFill_${i}" style="width:100%;"></div></div><span id="cdTxt_${i}" style="min-width:26px;text-align:right;color:#4ade80;">준비</span></div></div>`).join('')}`;
@@ -5839,7 +5969,7 @@ function finishGame(won){
 
   const dmgEnt=Object.entries(G.dmgByKey||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), totD=dmgEnt.reduce((a,[,v])=>a+v,0)||1;
   const mvpHtml=dmgEnt.length?`<div class="px-sub" style="padding:7px;display:flex;flex-direction:column;gap:4px;"><div style="display:flex;justify-content:space-between;font-size:10px;color:#facc15;"><strong>전투 딜미터기</strong><span style="color:#94a3b8;">총 ${Math.round(totD).toLocaleString()}</span></div>${dmgEnt.slice(0,5).map(([k,v])=>`<div class="mvp-row"><img width="20" height="20" src="${apiUrl(TOWERS[k].apiId,isShiny(k))}"><span style="min-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${TOWERS[k].name}</span><div class="mvp-bar"><div class="mvp-fill" style="width:${Math.max(1,Math.round(v/totD*100))}%;"></div></div><span style="min-width:54px;text-align:right;color:#fef08a;">${Math.round(v).toLocaleString()}</span></div>`).join('')}</div>`:'';
-  openModal(won?'방어 성공!':'방어 실패', `<div style="text-align:center;font-size:13px;color:${won?'#4ade80':'#fca5a5'};">${G.map.name} · ${G.diff.name} (W${G.wave} · 처치 ${G.kills})</div><div class="px-sub" style="padding:7px;text-align:center;color:#facc15;">획득 보상: ${ico('gold')} +${gRew.toLocaleString()}G · ${ico('gem')} +${gemRew}젬${notes.length?`<div style="color:#4ade80;font-size:9.5px;margin-top:3px;">${notes.join(' · ')}</div>`:''}</div>${mvpHtml}<button class="px-btn gold" onclick="closeModal();renderLobby();">로비로 돌아가기</button>`,false);
+  openModal(won?'방어 성공!':'방어 실패', `<div style="text-align:center;font-size:13px;color:${won?'#4ade80':'#fca5a5'};">${G.map.name} · ${G.diff.name} (W${G.wave} · 처치 ${G.kills})</div><div class="px-sub" style="padding:7px;text-align:center;color:#facc15;">획득 보상: ${ico('gold')} +${gRew.toLocaleString()}G · ${ico('gem')} +${gemRew}젬${notes.length?`<div style="color:#4ade80;font-size:9.5px;margin-top:3px;">${notes.join(' · ')}</div>`:''}</div>${mvpHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button class="px-btn green" onclick="retryLastBattle()">바로 재도전</button><button class="px-btn gold" onclick="closeModal();renderLobby();">로비로 돌아가기</button></div>`,false);
 }
 
 // Canvas Pointer Controls
