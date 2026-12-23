@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.5</title>
+<title>포켓몬 타워 디펜스 DX v3.6</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -262,7 +262,7 @@
   .pbox-panel { background: linear-gradient(135deg, #161036, #0b1d33); border: 2px solid #22d3ee; padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
   .role-tag { display: inline-block; padding: 0 4px; font-size: 7.5px; background: #0e7490; color: #ecfeff; border: 1px solid #67e8f9; margin-right: 3px; }
 
-  .set-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .set-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
   .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   .tcard { background: #090e1d; border: 1.5px solid #2b3a63; padding: 6px 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 9px; text-align: center; cursor: pointer; }
   .tcard.on { border-color: #4ade80; background: #0e2221; }
@@ -341,6 +341,11 @@
   .buff-chip.atk { background: #713f12; color: #fef08a; }
   .buff-chip.link { background: #1e3a8a; color: #7dd3fc; border-color: #38bdf8; }
   .erole-pill { display: inline-block; padding: 0 4px; font-size: 8px; border: 1px solid #38bdf8; background: #0c2340; color: #7dd3fc; margin-left: 2px; }
+
+  /* v3.6 Redeem Code & Dev Console */
+  .code-in { width: 100%; background: #060913; color: #fef08a; border: 2px solid #3b4f82; padding: 7px 8px; font-family: inherit; font-size: 12px; text-transform: uppercase; outline: none; }
+  .code-in:focus { border-color: #facc15; }
+  .dev-btn-top { background: #581c87 !important; border-color: #e879f9 !important; color: #f5d0fe !important; }
 </style>
 </head>
 <body>
@@ -354,6 +359,7 @@
         <span class="pill" id="pBest" style="color:#facc15;"></span>
       </div>
       <div style="display:flex;gap:3px;">
+        <button class="px-btn dev-btn-top hidden" id="btnDevTop" style="padding:2px 5px;font-size:9px;" onclick="openDevModal()">DEV</button>
         <button class="px-btn slate" style="padding:2px 5px;font-size:9px;" onclick="openTutorialModal()">도움말</button>
         <button class="px-btn slate" style="padding:2px 5px;font-size:9px;" onclick="openBackupModal()">설정</button>
         <button class="px-btn slate" style="padding:2px 5px;font-size:9px;" id="btnBgm" onclick="SFX.toggleBgm()">BGM</button>
@@ -418,9 +424,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.5 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.6 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.5';
+const VERSION = 'v3.6';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -476,7 +482,8 @@ const SFX = {
   }
 };
 window.addEventListener('pointerdown',()=>SFX.unlock(),{once:true});
-function toggleMute(){ SFX.muted=!SFX.muted; renderAudioBtn(); }
+function toggleMute(){ SFX.muted=!SFX.muted; renderAudioBtn();
+  const db=document.getElementById('btnDevTop'); if(db) db.classList.toggle('hidden',!save.devMode); }
 
 // 1. PIXEL ICON BAKER + APP ICON
 const PX = {};
@@ -1816,7 +1823,7 @@ const AUGMENTS = [
   { id:'burn_pop', name:'화염 연쇄폭발', col:'#f97316', desc:'화상 상태 적이 쓰러지면 반경 46px 화염 폭발 (최대 HP 14%)' },
   { id:'haste25', name:'신속의 깃털', col:'#38bdf8', desc:'전체 아군 타워 공속 +25% 증가' },
   { id:'atk28', name:'파괴의 보주', col:'#ef4444', desc:'전체 아군 타워 공격력 +28% 증가' },
-  { id:'elite10', name:'소수 정예', col:'#ec4899', desc:'최대 배치 10기 제한 대신 전체 아군 공격력 +52% · 공속 +18%' },
+  { id:'elite10', name:'소수 정예', col:'#ec4899', desc:'최대 배치 10기 제한(10기 이하일 때만 적용 · 초과분 전액 환급 철수) 대신 전체 아군 공격력 +52% · 공속 +18%' },
   { id:'gold_rush', name:'황금 폭풍', col:'#fde047', desc:'적 처치 골드 +45% · 웨이브 정산 골드 +30%' },
   { id:'range24', name:'거인의 시야', col:'#4ade80', desc:'전체 아군 공격·지원 사거리 +24% 증가' },
   { id:'crit22', name:'급소의 눈', col:'#fb7185', desc:'모든 타워 공격 급소 확률 +22% (1.6배)' },
@@ -1846,6 +1853,10 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return hasAug('elite10') ? 10 : MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v3.6', title:'소수 정예 증강 버그 수정 & 쿠폰 코드 입력 시스템 추가', items:[
+    '<strong>[소수 정예] 증강 제재 정상화:</strong> 이미 10기를 초과해 배치한 상태에서 소수 정예 증강을 선택할 경우, 최근 배치한 초과 타워가 <strong>100% 전액 환급 철수</strong>되어 10기로 자동 조정되며, 10기 이하일 때만 공격력 +52% · 공속 +18% 효과가 발동되도록 수정했습니다.',
+    '<strong>쿠폰 코드 입력 시스템 추가:</strong> [설정 → 코드] 탭에서 이벤트/업데이트 쿠폰 코드를 입력해 보상을 받을 수 있습니다.'
+  ]},
   { ver:'v3.5', title:'소환수 체력바 · 설치 유닛 효과 표시 · 연한 버프선/장판 개선 · 인게임 타입창 · 도감 역할군 & 전기쥐 추가', items:[
     '<strong>소환수 체력바 표시:</strong> 대여르·세꿀버리·환영·레지3인방 등 모든 아군 소환수 머리 위에 실시간 체력바(초록/노랑/빨강)가 표시됩니다.',
     '<strong>설치 유닛 효과·버프 표시:</strong> 전투 중 배치한 타워를 누르면 공격 쿨타임뿐 아니라 현재 적용 중인 버프(공/속/스턴면역/킬 수), 농장·지원·치유·방벽 HP·소환 쿨타임, 특수 공격/특성 설명과 [정보] 버튼이 함께 표시됩니다.',
@@ -1929,7 +1940,7 @@ function defaultSave(){
     opts:Object.assign({}, DEF_OPTS), pityUr:0,
     presets:[{ deck:['meowth','pikachu','simisear','greninja','whimsicott','charizard'], equip:{ charizard:'charizardite_y' } }, null, null],
     curPreset:0, limDeckR:null, limDeckRSR:null, traitUnlocked:{}, mastery:{}, traitTickets:0,
-    paradoxBoxes:0, azClears:{past:0,future:0}, gymBadges:{}, enemyKills:{},
+    paradoxBoxes:0, azClears:{past:0,future:0}, gymBadges:{}, usedCodes:{}, devMode:false, enemyKills:{},
     stats:{kills:0,waves:0,clears:0,gacha:0,placed:0,upgrades:0,maxLv:0,bossKills:0},
     begClaimed:{}, achClaimed:{},
     daily:{date:t,kills:0,waves:0,gacha:0,clears:0,claimed:{}},
@@ -2008,6 +2019,8 @@ function loadSave(){
       save.achClaimed = Object.assign({}, p.achClaimed || {});
       save.azClears = Object.assign({past:0,future:0}, p.azClears || {});
       save.gymBadges = Object.assign({}, p.gymBadges || {});
+      save.usedCodes = Object.assign({}, p.usedCodes || {});
+      save.devMode = !!p.devMode;
       if (typeof save.pityUr !== 'number') save.pityUr = 0;
       if (typeof save.traitTickets !== 'number') save.traitTickets = 0;
       if (typeof save.paradoxBoxes !== 'number') save.paradoxBoxes = 0;
@@ -2406,7 +2419,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.5 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.6 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -3165,13 +3178,89 @@ window.openPatchNotesModal=function(markSeen=false){
     <div class="pn-sec"><div style="color:#fef08a;margin-bottom:4px;"><strong>[${cur.ver}] ${cur.title}</strong></div>${cur.items.map(l=>`<div style="margin-bottom:4px;">• ${l}</div>`).join('')}</div>
     <button class="px-btn gold" style="width:100%;padding:7px;" onclick="save.seenPatch='${VERSION}';persist();closeModal();">확인${markSeen?' (다시 보지 않기)':''}</button>`);
 };
+function hashCodeStr(raw){
+  const s='PTD_SALT_V36::'+String(raw||'').trim().toUpperCase();
+  let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+  return h.toString(16).padStart(8,'0');
+}
+const REDEEM_HASH_MAP={
+  'f42b0869':{ id:'pub_v36', once:true, fn:()=>{ save.gold+=2000; save.gems+=500; return 'v3.6 기념 보상: +2,000G · +500젬 지급!'; } },
+  'b759f40d':{ id:'pub_pokedx', once:true, fn:()=>{ save.gold+=1500; save.gems+=300; save.roulette.bonusLeft=(save.roulette.bonusLeft||0)+1; return '스페셜 쿠폰: +1,500G · +300젬 · 룰렛 +1회!'; } },
+  '17bd5fe5':{ id:'pub_paradox', once:true, fn:()=>{ save.paradoxBoxes=(save.paradoxBoxes||0)+2; save.gold+=1000; return '패러독스 쿠폰: 패러독스 상자 +2개 · +1,000G!'; } },
+  '9741414b':{ id:'dev_console', once:false, dev:true, fn:()=>{ save.devMode=true; return '★ 개발자 콘솔(DEV) 활성화 완료!'; } },
+  '32a40275':{ id:'dev_pack', once:false, dev:true, fn:()=>{ save.gold+=100000; save.gems+=20000; save.traitTickets=(save.traitTickets||0)+10; save.paradoxBoxes=(save.paradoxBoxes||0)+10; return '★ 개발자 테스트 팩: +100,000G · +20,000젬 · 특성권+10 · 상자+10!'; } }
+};
+window.submitRedeemCode=function(){
+  const inp=document.getElementById('redeemIn'); if(!inp) return;
+  const raw=(inp.value||'').trim();
+  if(!raw) return showToast('코드를 입력해주세요!','warn');
+  const h=hashCodeStr(raw), entry=REDEEM_HASH_MAP[h];
+  if(!entry){ SFX.stun(); return showToast('유효하지 않은 코드입니다!','warn'); }
+  if(entry.once && save.usedCodes[entry.id]){ SFX.stun(); return showToast('이미 사용한 코드입니다!','warn'); }
+  if(entry.once) save.usedCodes[entry.id]=true;
+  const msg=entry.fn();
+  SFX.mega(); persist(); inp.value=''; renderLobby();
+  if(entry.id==='dev_console'){ openDevModal(); showToast(msg); return; }
+  openBackupModal('code'); showToast(msg);
+};
+window.openDevModal=function(){
+  if(!save.devMode) return;
+  SFX.click();
+  const inBattle=!!(G&&G.active&&!G.ended);
+  openModal('★ 개발자 콘솔 (DEV)', `
+    <div class="px-sub" style="padding:6px 8px;border-color:#e879f9;font-size:9px;color:#f5d0fe;line-height:1.45;">
+      개발자 전용 테스트 패널입니다. 버튼 한 번으로 재화·도감·전투 상태를 조작할 수 있습니다.
+    </div>
+    <div style="font-size:10px;color:#facc15;">로비 / 계정 테스트</div>
+    <div class="opt-grid">
+      <button class="px-btn gold" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('gold')">+50,000G</button>
+      <button class="px-btn blue" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('gem')">+10,000젬</button>
+      <button class="px-btn purple" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('tickets')">특성권 +5장</button>
+      <button class="px-btn blue" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('pbox')">패러독스상자 +10</button>
+      <button class="px-btn green" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_mon')">전 포켓몬 해금</button>
+      <button class="px-btn green" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_items')">전 도구/각성석 +1</button>
+      <button class="px-btn mega" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_traits')">전 특성 해금</button>
+      <button class="px-btn gold" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_shiny')">전 이로치 해금</button>
+      <button class="px-btn purple" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('inf100')">무한 100W 설정</button>
+      <button class="px-btn gold" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('badges')">체육관 배지 6종</button>
+    </div>
+    ${inBattle?`<div style="font-size:10px;color:#4ade80;margin-top:4px;">전투 실시간 테스트</div>
+    <div class="opt-grid">
+      <button class="px-btn gold" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('b_cash')">전투 자금 +50,000G</button>
+      <button class="px-btn green" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('b_heal')">기지 HP 20 회복</button>
+      <button class="px-btn red" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('b_nuke')">현재 적 전멸</button>
+      <button class="px-btn mega" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('b_aug')">증강 3택1 열기</button>
+    </div>`:''}
+    <button class="px-btn slate" style="width:100%;margin-top:4px;font-size:9.5px;" onclick="devAct('hide')">DEV 버튼 숨기기 (코드 재입력 시 복구)</button>`);
+};
+window.devAct=function(act){
+  if(!save.devMode) return;
+  if(act==='gold'){ save.gold+=50000; showToast('DEV: +50,000G'); }
+  else if(act==='gem'){ save.gems+=10000; showToast('DEV: +10,000젬'); }
+  else if(act==='tickets'){ save.traitTickets=(save.traitTickets||0)+5; showToast('DEV: 확정특성권 +5장'); }
+  else if(act==='pbox'){ save.paradoxBoxes=(save.paradoxBoxes||0)+10; showToast('DEV: 패러독스 상자 +10개'); }
+  else if(act==='all_mon'){ Object.keys(TOWERS).forEach(k=>{ if(!save.owned[k]) save.owned[k]={lv:1,cnt:0}; }); showToast(`DEV: 전 포켓몬 ${Object.keys(TOWERS).length}종 해금!`); }
+  else if(act==='all_items'){ Object.keys(TD_ITEMS).forEach(k=>{ save.inv[k]=(save.inv[k]||0)+1; }); showToast('DEV: 전 도구·각성석 +1개 지급!'); }
+  else if(act==='all_traits'){ Object.keys(V24_TRAITS).forEach(k=>{ save.traitUnlocked[k]=true; save.mastery[k]=V24_TRAITS[k].goal; }); showToast('DEV: 전 특성 해금!'); }
+  else if(act==='all_shiny'){ Object.keys(TOWERS).forEach(k=>{ save.shiny[k]=true; save.shinyOn[k]=true; }); showToast('DEV: 전 이로치 해금!'); }
+  else if(act==='inf100'){ save.bestInf=Math.max(save.bestInf||0,100); if(!save.owned.eternatus) save.owned.eternatus={lv:1,cnt:0}; showToast('DEV: 무한 최고기록 100W 설정!'); }
+  else if(act==='badges'){ GYM_CHALLENGES.forEach(g=>{ save.gymBadges[g.id]=true; }); showToast('DEV: 체육관 배지 6종 획득!'); }
+  else if(act==='b_cash'&&G){ G.cash+=50000; updateTDHUD(); showToast('DEV: 전투 자금 +50,000G'); }
+  else if(act==='b_heal'&&G){ G.hp=G.maxHp; updateTDHUD(); showToast('DEV: 기지 HP 20/20 회복'); }
+  else if(act==='b_nuke'&&G){ G.enemies.forEach(e=>{ if(!e.dead) killEnemy(e); }); G.enemies=[]; updateTDHUD(); showToast('DEV: 필드 적 전멸!'); }
+  else if(act==='b_aug'&&G){ closeModal(); openAugmentPickerModal('DEV 증강 선택'); return; }
+  else if(act==='hide'){ save.devMode=false; persist(); closeModal(); renderLobby(); showToast('DEV 모드를 숨겼습니다.'); return; }
+  SFX.up(); persist(); if(!G||!G.active) renderLobby();
+};
 window.openBackupModal=function(tab){
   if(tab) setTab=tab; SFX.click();
   const o=save.opts, vLbl={full:'전체(도트)',simple:'간소화',off:'끄기'}[o.vfxMode||'full'];
   const tabs=`<div class="set-tabs">
-    <button class="px-btn ${setTab==='opts'?'gold':'slate'}" style="padding:4px 2px;font-size:10px;" onclick="openBackupModal('opts')">화면·편의</button>
-    <button class="px-btn ${setTab==='data'?'gold':'slate'}" style="padding:4px 2px;font-size:10px;" onclick="openBackupModal('data')">백업·업뎃</button>
-    <button class="px-btn ${setTab==='reset'?'red':'slate'}" style="padding:4px 2px;font-size:10px;" onclick="openBackupModal('reset')">초기화</button></div>`;
+    <button class="px-btn ${setTab==='opts'?'gold':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openBackupModal('opts')">화면·편의</button>
+    <button class="px-btn ${setTab==='code'?'gold':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openBackupModal('code')">코드</button>
+    <button class="px-btn ${setTab==='data'?'gold':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openBackupModal('data')">백업·업뎃</button>
+    <button class="px-btn ${setTab==='reset'?'red':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openBackupModal('reset')">초기화</button></div>`;
   let body='';
   if(setTab==='opts'){
     body=`<div class="opt-grid">
@@ -3182,6 +3271,16 @@ window.openBackupModal=function(tab){
       <div class="tcard ${o.miniDps?'on':''}" onclick="toggleOpt('miniDps')"><span>미니 딜표</span><span class="tval">${o.miniDps?'표시':'숨김'}</span></div>
       <div class="tcard" style="border-color:#38bdf8;" onclick="pnIdx=0;openPatchNotesModal(false)"><span>업데이트 로그</span><span class="tval" style="color:#38bdf8;">${VERSION} 보기</span></div>
     </div>`;
+  } else if(setTab==='code'){
+    const usedCnt=Object.keys(save.usedCodes||{}).length;
+    body=`<div class="px-sub" style="padding:8px;display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:10px;color:#facc15;"><strong>쿠폰 / 프로모션 코드 입력</strong></div>
+      <div style="font-size:8.5px;color:#94a3b8;">영문·숫자 코드를 입력해 보상을 수령하세요. (대소문자 구분 없음)</div>
+      <input id="redeemIn" class="code-in" type="text" maxlength="24" placeholder="코드 입력..." onkeydown="if(event.key==='Enter') submitRedeemCode();">
+      <button class="px-btn gold" style="width:100%;padding:7px;" onclick="submitRedeemCode()">코드 적용</button>
+      <div style="font-size:8.5px;color:#93c5fd;">사용 완료한 쿠폰: ${usedCnt}개</div>
+    </div>
+    ${save.devMode?'<button class="px-btn purple" style="width:100%;padding:7px;" onclick="openDevModal()">★ 개발자 콘솔 열기 (DEV)</button>':''}`;
   } else if(setTab==='data'){
     const code='PTD1:'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
     body=`<button class="px-btn blue" style="width:100%;" onclick="forcePwaUpdate()">최신 버전 적용 (재설치 X · 계정 유지)</button>
@@ -3459,7 +3558,7 @@ function getTowerBuffs(t){
   }
   if(hasAug('haste25')) spdB+=0.25;
   if(hasAug('atk28')) dmgB+=0.28;
-  if(hasAug('elite10')){ dmgB+=0.52; spdB+=0.18; }
+  if(hasAug('elite10') && G.placed.length<=10){ dmgB+=0.52; spdB+=0.18; }
   return {dmgB,spdB};
 }
 
@@ -3807,10 +3906,13 @@ function openAugmentPickerModal(title='증강(유물) 선택'){
   openModal(title, `
     <div style="font-size:9.5px;color:#cbd5e1;text-align:center;">이번 전투에 영구 적용될 증강 1개를 고르세요!</div>
     <div style="display:flex;flex-direction:column;gap:6px;">
-      ${picks.map(a=>`<div class="aug-card" style="border-color:${a.col};" onclick="pickAugment('${a.id}')">
-        <strong style="color:${a.col};font-size:12px;">${a.name}</strong>
-        <div style="font-size:9.5px;color:#e2e8f0;line-height:1.45;">${a.desc}</div>
-      </div>`).join('')}
+      ${picks.map(a=>{
+        const warn=(a.id==='elite10'&&G.placed.length>10)?`<div style="font-size:8.5px;color:#fca5a5;margin-top:2px;">⚠ 현재 ${G.placed.length}기 배치 중 — 선택 시 최근 ${G.placed.length-10}기가 100% 전액 환급 철수됩니다!</div>`:'';
+        return `<div class="aug-card" style="border-color:${a.col};" onclick="pickAugment('${a.id}')">
+          <strong style="color:${a.col};font-size:12px;">${a.name}</strong>
+          <div style="font-size:9.5px;color:#e2e8f0;line-height:1.45;">${a.desc}</div>${warn}
+        </div>`;
+      }).join('')}
     </div>`, false);
 }
 window.pickAugment=function(id){
@@ -3818,14 +3920,30 @@ window.pickAugment=function(id){
   const a=AUGMENTS.find(x=>x.id===id); if(!a) return;
   if(!G.augments.includes(id)) G.augments.push(id);
   if(id==='farm50') G.cash+=600;
+  let extraMsg='';
+  if(id==='elite10' && G.placed.length>10){
+    let rmCnt=0, refSum=0;
+    while(G.placed.length>10){
+      const rm=G.placed.pop();
+      for(let y=rm.r;y<rm.r+rm.size;y++) for(let x=rm.c;x<rm.c+rm.size;x++) G.cells[y][x]=0;
+      G.walls=G.walls.filter(w=>w.src!==rm);
+      const rf=rm.spent||rm.def.cost;
+      G.cash+=rf; refSum+=rf; rmCnt++;
+      if(G.selPlaced===rm) G.selPlaced=null;
+    }
+    extraMsg=` (초과 ${rmCnt}기 철수 · +${refSum.toLocaleString()}G 전액 환급)`;
+  }
   G.paused=!!G._prevPaused; updatePauseQBtn(); closeModal(); SFX.up();
-  renderTowerBar(); renderInspector(); updateNextWaveBanner();
-  showBanner(`증강 획득: [${a.name}]!`);
+  renderTowerBar(); renderInspector(); updateNextWaveBanner(); updateTDHUD();
+  showBanner(`증강 획득: [${a.name}]!${extraMsg}`);
 };
 window.openActiveAugmentsModal=function(){
   if(!G) return; SFX.click();
   const list=(G.augments||[]).map(id=>AUGMENTS.find(x=>x.id===id)).filter(Boolean);
-  openModal(`보유 증강 (${list.length}개)`, list.length?`<div style="display:flex;flex-direction:column;gap:5px;">${list.map(a=>`<div class="px-sub" style="padding:6px 8px;border-color:${a.col};"><strong style="color:${a.col};">${a.name}</strong><div style="font-size:9.5px;color:#cbd5e1;margin-top:2px;">${a.desc}</div></div>`).join('')}</div>`:'<div style="text-align:center;color:#94a3b8;padding:12px;">아직 획득한 증강이 없습니다.</div>');
+  openModal(`보유 증강 (${list.length}개)`, list.length?`<div style="display:flex;flex-direction:column;gap:5px;">${list.map(a=>{
+    const stTag=(a.id==='elite10')?(G.placed.length<=10?` <span style="color:#4ade80;font-size:8.5px;">[활성 ${G.placed.length}/10기]</span>`:` <span style="color:#f87171;font-size:8.5px;">[10기 초과 비활성]</span>`):'';
+    return `<div class="px-sub" style="padding:6px 8px;border-color:${a.col};"><strong style="color:${a.col};">${a.name}</strong>${stTag}<div style="font-size:9.5px;color:#cbd5e1;margin-top:2px;">${a.desc}</div></div>`;
+  }).join('')}</div>`:'<div style="text-align:center;color:#94a3b8;padding:12px;">아직 획득한 증강이 없습니다.</div>');
 };
 window.openNextWaveDetailModal=function(){
   if(!G||G.ended) return; SFX.click();
@@ -3973,7 +4091,7 @@ window.openBattleQuickPanel=function(){
     <div class="tcard ${o.miniDps?'on':''}" onclick="bQuickOpt('miniDps')"><span>실시간 딜표</span><span class="tval">${o.miniDps?'표시':'숨김'}</span></div>
     <div class="tcard ${o.hideFloats?'':'on'}" onclick="bQuickOpt('hideFloats')"><span>전투 텍스트</span><span class="tval">${o.hideFloats?'숨김':'표시'}</span></div>
     <div class="tcard" style="border-color:#facc15;" onclick="closeModal();upgradeAllFarms();"><span>농장 일괄강화</span><span class="tval" style="color:#facc15;">실행</span></div>
-  </div>`);
+  </div>${save.devMode?'<button class="px-btn purple" style="width:100%;margin-top:4px;padding:6px;" onclick="openDevModal()">★ 개발자 콘솔 (DEV)</button>':''}`);
 };
 window.bQuickOpt=function(k){
   if(k==='vfx'){ const ord=['full','simple','off']; save.opts.vfxMode=ord[(ord.indexOf(save.opts.vfxMode||'full')+1)%3]; }
