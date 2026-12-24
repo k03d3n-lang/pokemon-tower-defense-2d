@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.7</title>
+<title>포켓몬 타워 디펜스 DX v3.8</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -431,9 +431,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.7 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.8 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.7';
+const VERSION = 'v3.8';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -1267,8 +1267,8 @@ const AWAKEN_INFO = {
     { stone:'ultranecrozium_z', spec:{ name:'울트라네크로즈마', apiId:10157, pmd:'0800/0003', types:['에스퍼','드래곤'], atks:[A('포톤가이저','에스퍼','line',205,1.20,160,HGAW,0), A('하늘을태우는빛','드래곤','full',186,1.88,136,HGAW,0)] } }
   ] },
   kyurem:      { kind:'form', badge:'각성', forms:[
-    { stone:'dna_splicers_w', spec:{ name:'화이트큐레무', apiId:10023, pmd:'0646/0001', types:['드래곤','얼음'], atks:[A('콜드플레어','얼음','splash',186,1.35,152,HGAW,0,{splashR:56,burn:1,slow:0.35,slowT:2.6}), A('크로스플레임','불꽃','line',178,1.22,158,HGAW,0,{burn:1})] } },
-    { stone:'dna_splicers_b', spec:{ name:'블랙큐레무', apiId:10022, pmd:'0646/0002', types:['드래곤','얼음'], atks:[A('프리즈볼트','얼음','line',194,1.32,154,HGAW,0,{stun:0.75,slow:0.35,slowT:2.6}), A('크로스썬더','전기','chain',148,1.02,148,HGAW,0,{chains:5})] } }
+    { stone:'dna_splicers_w', spec:{ name:'화이트큐레무', apiId:10023, pmd:'0646/0002', types:['드래곤','얼음'], atks:[A('콜드플레어','얼음','splash',186,1.35,152,HGAW,0,{splashR:56,burn:1,slow:0.35,slowT:2.6}), A('크로스플레임','불꽃','line',178,1.22,158,HGAW,0,{burn:1})] } },
+    { stone:'dna_splicers_b', spec:{ name:'블랙큐레무', apiId:10022, pmd:'0646/0001', types:['드래곤','얼음'], atks:[A('프리즈볼트','얼음','line',194,1.32,154,HGAW,0,{stun:0.75,slow:0.35,slowT:2.6}), A('크로스썬더','전기','chain',148,1.02,148,HGAW,0,{chains:5})] } }
   ] },
   terapagos_t: { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'테라파고스(테라스탈)', apiId:10276, pmd:'', types:['노말'], atks:[A('테라클러스터','페어리','line',178,1.15,146,HGAW,0), A('프리즘실드파','에스퍼','full',142,1.65,118,HGAW,0,{slow:0.35,slowT:2.2})] } }] },
   eternatus:   { kind:'form', badge:'다이맥스', forms:[{ stone:'hero_crest', spec:{ name:'무한다이맥스', apiId:10190, pmd:'', types:['독','드래곤'], atks:[A('무한포','드래곤','line',245,1.42,200,HGAW,0), A('다이맥스캐논','독','splash',180,1.28,160,HGAW,0,{splashR:60})] } }] }
@@ -1655,6 +1655,8 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       { dex:'0570', re:/hisui/i, apply:p=>{ if(TOWERS.zoroark_h?.sup?.summon) TOWERS.zoroark_h.sup.summon.pmd=p; } },
       { dex:'0101', re:/hisui/i, apply:p=>{ if(TOWERS.electrode_h) TOWERS.electrode_h.pmd=p; } },
       { dex:'0720', re:/unbound/i, apply:p=>{ if(TOWERS.hoopa) TOWERS.hoopa.pmd=p; } },
+      { dex:'0646', re:/white/i, apply:p=>{ if(AWAKEN_INFO.kyurem?.forms?.[0]?.spec) AWAKEN_INFO.kyurem.forms[0].spec.pmd=p; } },
+      { dex:'0646', re:/black/i, apply:p=>{ if(AWAKEN_INFO.kyurem?.forms?.[1]?.spec) AWAKEN_INFO.kyurem.forms[1].spec.pmd=p; } },
       { dex:'0898', re:/shadow/i, apply:p=>{ if(TOWERS.calyrex) TOWERS.calyrex.pmd=p; } },
       { dex:'1024', re:/terastal/i, apply:p=>{
         if(TOWERS.terapagos_t?.sup?.wall) TOWERS.terapagos_t.sup.wall.pmd=p;
@@ -1833,7 +1835,7 @@ const AUGMENTS = [
   { id:'burn_pop', name:'화염 연쇄폭발', col:'#f97316', desc:'화상 상태 적이 쓰러지면 반경 46px 화염 폭발 (최대 HP 14%)' },
   { id:'haste25', name:'신속의 깃털', col:'#38bdf8', desc:'전체 아군 타워 공속 +25% 증가' },
   { id:'atk28', name:'파괴의 보주', col:'#ef4444', desc:'전체 아군 타워 공격력 +28% 증가' },
-  { id:'elite10', name:'소수 정예', col:'#ec4899', desc:'최대 배치 10기 제한(10기 이하일 때만 적용 · 초과분 전액 환급 철수) 대신 전체 아군 공격력 +52% · 공속 +18%' },
+  { id:'exec_20', name:'처형 본능', col:'#ec4899', desc:'체력 20% 이하 일반 적 즉시 처형 · 체력 30% 이하 보스에게 피해 +20%' },
   { id:'gold_rush', name:'황금 폭풍', col:'#fde047', desc:'적 처치 골드 +45% · 웨이브 정산 골드 +30%' },
   { id:'range24', name:'거인의 시야', col:'#4ade80', desc:'전체 아군 공격·지원 사거리 +24% 증가' },
   { id:'crit22', name:'급소의 눈', col:'#fb7185', desc:'모든 타워 공격 급소 확률 +22% (1.6배)' },
@@ -1860,9 +1862,14 @@ const INF_MUTATIONS = [
 ];
 function getGymBadgeCount(){ return GYM_CHALLENGES.filter(g=>save.gymBadges&&save.gymBadges[g.id]).length; }
 function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
-function getMaxTotalTowers(){ return hasAug('elite10') ? 10 : MAX_TOTAL_TOWERS; }
+function getMaxTotalTowers(){ return MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v3.8', title:'뽑기 UI/재뽑기 개편 · 큐레무 각성 외형 수정 · 신규 증강 [처형 본능]', items:[
+    '<strong>뽑기/상자 UI 전면 재배치 & 연속 뽑기:</strong> 자주 쓰는 <strong>프리미엄 젬 소환(1/5/10연차)</strong>과 <strong>골드 볼 상자</strong>를 상단으로 올렸고(패러독스 상자는 보유 중일 때 최상단 자동 표시), 모든 뽑기·상자 결과창에 남은 재화/천장 표시와 <strong>[한 번 더]</strong> 버튼을 추가했습니다.',
+    '<strong>큐레무 각성 외형 반전 버그 수정:</strong> 전장에서 화이트큐레무(0646/0002)와 블랙큐레무(0646/0001) 도트가 서로 뒤바뀌어 나오던 문제를 수정하고, PMDCollab 폼 매핑도 자동 검증되도록 보강했습니다.',
+    '<strong>[소수 정예] 증강 삭제 → [처형 본능] 신규 대체:</strong> 배치 제한 이슈가 있던 [소수 정예]를 제거하고, <strong>[처형 본능]</strong>(체력 20% 이하 일반 적 즉시 처형 · 체력 30% 이하 보스 피해 +20%) 증강으로 교체했습니다.'
+  ]},
   { ver:'v3.7', title:'무한모드 x10 배속 · 유닛 잠금 · 전투 편의성 대개편', items:[
     '<strong>무한모드 배속 x10 확장:</strong> 무한모드에서 배속 버튼이 <strong>x1 → x2 → x3 → x5 → x10</strong>까지 지원되며, 고배속 전용 타격음 정리 및 프레임 안정화를 적용했습니다.',
     '<strong>유닛 잠금 기능 추가:</strong> 배치한 타워를 <strong>[잠금]</strong>하면 실수로 판매하거나 이동할 수 없으며, [소수 정예] 증강 철수 시에도 우선 보호됩니다. (필드 타워 우상단 황금 자물쇠 표시 · [편의]에서 전체 잠금/해제 지원)',
@@ -2435,7 +2442,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.7 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.8 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -2895,23 +2902,48 @@ function renderLobby(){
     const tabs=`<div class="subtabs">${[['gacha','소환 / 상자'],['itemshop','도구 상점'],['itembag',`도구 가방(${bagCnt})`]].map(([m,l])=>`<button class="stab ${shopMode===m?'active':''}" onclick="shopMode='${m}';SFX.click();renderLobby();">${l}</button>`).join('')}</div>`;
     if(shopMode==='gacha'){
       const pityPct=Math.min(100,Math.round((save.pityUr||0)/50*100)), pCnt=save.paradoxBoxes||0;
+      const pboxCard=`
+        <div class="pbox-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:11px;color:#67e8f9;">${ico('pbox')} 패러독스 상자 (${PARADOX_KEYS.size}종 전용)</strong>
+            <span class="pill" style="border-color:#22d3ee;color:#a5f3fc;">보유 ${pCnt}개</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;">
+            <button class="px-btn blue" style="padding:6px 3px;font-size:9.5px;" ${pCnt<1?'disabled':''} onclick="openParadoxBoxes(1)">1개 개봉</button>
+            <button class="px-btn mega" style="padding:6px 3px;font-size:9.5px;" ${pCnt<1?'disabled':''} onclick="openParadoxBoxes(5)">${Math.min(5,pCnt)||5}개 개봉</button>
+            <button class="px-btn slate" style="padding:6px 7px;font-size:9px;" onclick="openParadoxPoolModal()">목록</button>
+          </div>
+        </div>`;
       body.innerHTML=`${tabs}
         <div class="pity-box">
           <div style="display:flex;justify-content:space-between;color:#fbcfe8;"><strong>UR 확정 천장 (50회)</strong><span>${save.pityUr||0} / 50 (40회~ 확률↑)</span></div>
           <div class="pity-bar"><div class="pity-fill" style="width:${pityPct}%;"></div></div>
         </div>
-        <div class="pbox-panel">
+        ${pCnt>0?pboxCard:''}
+        <div class="px-panel" style="border-color:#38bdf8;padding:8px;display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:11px;color:#67e8f9;">${ico('pbox')} 패러독스 상자 (패러독스 전용)</strong>
-            <span class="pill" style="border-color:#22d3ee;color:#a5f3fc;">보유 ${pCnt}개</span>
+            <strong style="font-size:11.5px;color:#38bdf8;">프리미엄 젬 소환</strong>
+            <span style="font-size:8.5px;color:#94a3b8;">UR 1% · SSR 10% · ★이로치 6%</span>
           </div>
-          <div style="font-size:8.5px;color:#cbd5e1;line-height:1.4;">에리어 제로 클리어 시 <strong>5개</strong> 획득! 패러독스 포켓몬 <strong>${PARADOX_KEYS.size}종</strong>만 등장합니다.</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;">
-            <button class="px-btn blue" style="padding:5px 3px;font-size:9.5px;" ${pCnt<1?'disabled':''} onclick="openParadoxBoxes(1)">1개 개봉</button>
-            <button class="px-btn mega" style="padding:5px 3px;font-size:9.5px;" ${pCnt<1?'disabled':''} onclick="openParadoxBoxes(5)">${Math.min(5,pCnt)||5}개 개봉</button>
-            <button class="px-btn slate" style="padding:5px 6px;font-size:9px;" onclick="openParadoxPoolModal()">목록</button>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+            <button class="px-btn blue" style="padding:7px 2px;flex-direction:column;gap:2px;" ${save.gems<100?'disabled':''} onclick="doGacha(1)"><strong>1회 소환</strong><span style="font-size:9px;color:#bae6fd;">${ico('gem')} 100</span></button>
+            <button class="px-btn gold" style="padding:7px 2px;flex-direction:column;gap:2px;" ${save.gems<450?'disabled':''} onclick="doGacha(5)"><strong>5연차(SR+)</strong><span style="font-size:9px;color:#fef08a;">${ico('gem')} 450</span></button>
+            <button class="px-btn mega" style="padding:7px 2px;flex-direction:column;gap:2px;" ${save.gems<900?'disabled':''} onclick="doGacha(10)"><strong>10연차(SR+)</strong><span style="font-size:9px;color:#fff;">${ico('gem')} 900</span></button>
           </div>
         </div>
+        <div class="px-panel gold" style="padding:8px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:11.5px;color:#facc15;">골드 볼 상자</strong>
+            <span style="font-size:8.5px;color:#94a3b8;">영입 · 조각 · ★이로치</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <button class="px-btn slate" style="justify-content:space-between;padding:7px 6px;" ${save.gold<400?'disabled':''} onclick="buyGoldBox('poke')"><span style="display:flex;align-items:center;gap:4px;">${ico('ball')} 몬스터볼(2)</span><span style="color:#facc15;">400G</span></button>
+            <button class="px-btn blue" style="justify-content:space-between;padding:7px 6px;" ${save.gold<950?'disabled':''} onclick="buyGoldBox('great')"><span style="display:flex;align-items:center;gap:4px;">${ico('great')} 슈퍼볼(3/SR+)</span><span style="color:#facc15;">950G</span></button>
+            <button class="px-btn gold" style="justify-content:space-between;padding:7px 6px;" ${save.gold<2200?'disabled':''} onclick="buyGoldBox('ultra')"><span style="display:flex;align-items:center;gap:4px;">${ico('ultra')} 하이퍼볼(5/SSR+)</span><span style="color:#fef08a;">2200G</span></button>
+            <button class="px-btn mega" style="justify-content:space-between;padding:7px 6px;" ${save.gold<4800?'disabled':''} onclick="buyGoldBox('master')"><span style="display:flex;align-items:center;gap:4px;">${ico('master')} 마스터볼(8/UR↑)</span><span style="color:#fef08a;">4800G</span></button>
+          </div>
+        </div>
+        ${pCnt<=0?pboxCard:''}
         <div class="tk-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:11px;color:#facc15;">${ico('ticket')} 확정특성권 (고유 특성 즉시 해금)</strong>
@@ -2922,26 +2954,9 @@ function renderLobby(){
             <button class="px-btn gold" style="padding:6px 4px;" ${save.traitTickets>0?'':'disabled'} onclick="openTraitTicketPicker()">${ico('ticket')} 특성권 사용 (${save.traitTickets})</button>
           </div>
         </div>
-        <div class="px-panel gold" style="padding:9px;display:flex;flex-direction:column;gap:6px;">
-          <strong style="font-size:12px;color:#facc15;">골드 볼 상자 (랜덤 영입 · 조각 · ★이로치)</strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-            <button class="px-btn slate" style="justify-content:space-between;padding:7px 6px;" ${save.gold<400?'disabled':''} onclick="buyGoldBox('poke')"><span style="display:flex;align-items:center;gap:4px;">${ico('ball')} 몬스터볼(2)</span><span style="color:#facc15;">400G</span></button>
-            <button class="px-btn blue" style="justify-content:space-between;padding:7px 6px;" ${save.gold<950?'disabled':''} onclick="buyGoldBox('great')"><span style="display:flex;align-items:center;gap:4px;">${ico('great')} 슈퍼볼(3/SR+)</span><span style="color:#facc15;">950G</span></button>
-            <button class="px-btn gold" style="justify-content:space-between;padding:7px 6px;" ${save.gold<2200?'disabled':''} onclick="buyGoldBox('ultra')"><span style="display:flex;align-items:center;gap:4px;">${ico('ultra')} 하이퍼볼(5/SSR+)</span><span style="color:#fef08a;">2200G</span></button>
-            <button class="px-btn mega" style="justify-content:space-between;padding:7px 6px;" ${save.gold<4800?'disabled':''} onclick="buyGoldBox('master')"><span style="display:flex;align-items:center;gap:4px;">${ico('master')} 마스터볼(8/UR↑)</span><span style="color:#fef08a;">4800G</span></button>
-          </div>
-        </div>
         <div class="px-panel" style="border-color:#c084fc;padding:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div><strong style="font-size:11px;color:#e9d5ff;">★ 이로치 랜덤 해금</strong><div style="font-size:8.5px;color:#cbd5e1;">보유 포켓몬 1마리의 공식 이로치 해금</div></div>
           <button class="px-btn purple" style="padding:5px 9px;flex-shrink:0;" ${save.gold<1500?'disabled':''} onclick="buyShinyPaint()">${ico('shiny')} 1,500G</button>
-        </div>
-        <div class="px-panel" style="border-color:#38bdf8;padding:9px;display:flex;flex-direction:column;gap:6px;">
-          <strong style="font-size:12px;color:#38bdf8;">프리미엄 젬 소환</strong>
-          <div style="font-size:9.5px;color:#cbd5e1;">R 55% · SR 34% · SSR 10% · UR 1.0% · ★이로치 6%</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <button class="px-btn blue" style="padding:7px;" onclick="doGacha(1)">${ico('gem')} 1회 (100젬)</button>
-            <button class="px-btn mega" style="padding:7px;" onclick="doGacha(5)">${ico('gem')} 5연차 (450젬)</button>
-          </div>
         </div>`;
     } else {
       const cats=[['battle','전투 도구'],['util','유틸 / 경제'],['stone','5강 각성석']];
@@ -3077,25 +3092,53 @@ function rollTowers(count, minR='R', urBonus=false){
   persist(); return res;
 }
 window.buyGoldBox=function(tier){
-  const cfg={poke:{cost:400,n:2,minR:'R',ub:false},great:{cost:950,n:3,minR:'SR',ub:false},ultra:{cost:2200,n:5,minR:'SSR',ub:false},master:{cost:4800,n:8,minR:'SSR',ub:true}}[tier];
-  if(!cfg||save.gold<cfg.cost) return;
+  const cfg={poke:{nm:'몬스터볼',cost:400,n:2,minR:'R',ub:false},great:{nm:'슈퍼볼',cost:950,n:3,minR:'SR',ub:false},ultra:{nm:'하이퍼볼',cost:2200,n:5,minR:'SSR',ub:false},master:{nm:'마스터볼',cost:4800,n:8,minR:'SSR',ub:true}}[tier];
+  if(!cfg||save.gold<cfg.cost) return showToast('골드가 부족합니다!','warn');
   save.gold-=cfg.cost; save.stats.gacha++; save.daily.gacha++;
   const res=rollTowers(cfg.n,cfg.minR,cfg.ub); persist(); SFX.win(); renderLobby();
-  openModal('골드 볼 상자 결과', `<div class="grid-3">${res.map(x=>`<div class="c-tile rar-${x.c.rar}" style="padding:5px;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong>${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:#facc15;">${x.note}</span></div>`).join('')}</div>`);
+  openModal(`${cfg.nm} 상자 결과 (${cfg.n}회)`, `
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;background:#090e1d;border:1px solid #2b3a63;padding:4px 7px;">
+      <span>보유 골드: <strong style="color:#facc15;">${save.gold.toLocaleString()}G</strong></span>
+      <span>UR 천장: <strong style="color:#f472b6;">${save.pityUr}/50</strong></span>
+    </div>
+    <div class="${res.length>=8?'grid-4':'grid-3'}">${res.map(x=>`<div class="c-tile rar-${x.c.rar}" style="padding:5px;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.note.includes('NEW')?'#4ade80':'#facc15'};">${x.note}</span></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+      <button class="px-btn gold" style="padding:7px;" ${save.gold<cfg.cost?'disabled':''} onclick="buyGoldBox('${tier}')">한 번 더 (${cfg.cost.toLocaleString()}G)</button>
+      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+    </div>`);
 };
 window.buyShinyPaint=function(){
-  if(save.gold<1500) return;
+  if(save.gold<1500) return showToast('골드가 부족합니다!','warn');
   const cands=Object.keys(save.owned).filter(k=>TOWERS[k]&&!save.shiny[k]);
   if(!cands.length) return showToast('보유한 모든 타워의 이로치를 이미 보유 중입니다!','warn');
   save.gold-=1500; const pk=cands[Math.floor(Math.random()*cands.length)];
   save.shiny[pk]=true; save.shinyOn[pk]=true; SFX.mega(); persist(); renderLobby();
-  openModal('★ 이로치 해금!', `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;"><img width="64" height="64" src="${apiUrl(TOWERS[pk].apiId,true)}"><strong style="color:#fef08a;font-size:14px;">★${TOWERS[pk].name} 이로치 획득!</strong></div>`);
+  const rem=cands.length-1;
+  openModal('★ 이로치 해금!', `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;">
+      <img width="64" height="64" src="${apiUrl(TOWERS[pk].apiId,true)}">
+      <strong style="color:#fef08a;font-size:14px;">★${TOWERS[pk].name} 이로치 획득!</strong>
+      <div style="font-size:9px;color:#93c5fd;">남은 골드: ${save.gold.toLocaleString()}G · 미해금 이로치 ${rem}종</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+      <button class="px-btn purple" style="padding:7px;" ${(save.gold<1500||rem<=0)?'disabled':''} onclick="buyShinyPaint()">한 번 더 (1,500G)</button>
+      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+    </div>`);
 };
 window.doGacha=function(count){
-  const cost=count===5?450:100; if(save.gems<cost) return showToast('젬이 부족합니다!','warn');
+  const cost=count===10?900:(count===5?450:100); if(save.gems<cost) return showToast('젬이 부족합니다!','warn');
   save.gems-=cost; save.stats.gacha+=count; save.daily.gacha+=count;
-  const res=rollTowers(count,count===5?'SR':'R',false); persist(); SFX.win(); renderLobby();
-  openModal(`소환 결과 (${count}회)`, `<div class="grid-3">${res.map(x=>`<div class="c-tile rar-${x.c.rar}" style="padding:5px;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong>${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.sh?'#38bdf8':'#facc15'};">${x.note}</span></div>`).join('')}</div>`);
+  const res=rollTowers(count,count>=5?'SR':'R',false); persist(); SFX.win(); renderLobby();
+  openModal(`프리미엄 소환 결과 (${count}회)`, `
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;background:#090e1d;border:1px solid #2b3a63;padding:4px 7px;">
+      <span>보유 젬: <strong style="color:#38bdf8;">${save.gems.toLocaleString()}젬</strong></span>
+      <span>UR 천장: <strong style="color:#f472b6;">${save.pityUr}/50</strong></span>
+    </div>
+    <div class="${count>=10?'grid-4':'grid-3'}">${res.map(x=>`<div class="c-tile rar-${x.c.rar}" style="padding:5px;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.sh?'#38bdf8':(x.note.includes('NEW')?'#4ade80':'#facc15')};">${x.note}</span></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+      <button class="px-btn mega" style="padding:7px;" ${save.gems<cost?'disabled':''} onclick="doGacha(${count})">한 번 더 (${count}회 · ${cost}젬)</button>
+      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+    </div>`);
 };
 window.openParadoxBoxes=function(n=1){
   const cnt=Math.min(n,save.paradoxBoxes||0);
@@ -3110,7 +3153,14 @@ window.openParadoxBoxes=function(n=1){
     res.push({c,sh,note});
   }
   SFX.mega(); persist(); renderLobby();
-  openModal(`${ico('pbox')} 패러독스 상자 개봉 (${cnt}개)`, `<div class="grid-3">${res.map(r=>`<div class="c-tile rar-${r.c.rar}" style="padding:5px 3px;"><img src="${apiUrl(r.c.apiId,r.sh)}"><div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.sh?'★':''}${r.c.name}</div><div style="font-size:8px;color:${r.note==='NEW!'?'#4ade80':'#facc15'};">${r.note}</div></div>`).join('')}</div><div style="font-size:9px;color:#93c5fd;text-align:center;">남은 패러독스 상자: ${save.paradoxBoxes}개</div><button class="px-btn gold" style="width:100%;" onclick="closeModal()">확인</button>`);
+  const nextCnt=Math.min(n,save.paradoxBoxes||0);
+  openModal(`${ico('pbox')} 패러독스 상자 개봉 (${cnt}개)`, `
+    <div class="grid-3">${res.map(r=>`<div class="c-tile rar-${r.c.rar}" style="padding:5px 3px;"><img src="${apiUrl(r.c.apiId,r.sh)}"><div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.sh?'★':''}${r.c.name}</div><div style="font-size:8px;color:${r.note==='NEW!'?'#4ade80':'#facc15'};">${r.note}</div></div>`).join('')}</div>
+    <div style="font-size:9px;color:#93c5fd;text-align:center;">남은 패러독스 상자: <strong>${save.paradoxBoxes}개</strong></div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+      <button class="px-btn blue" style="padding:7px;" ${nextCnt<=0?'disabled':''} onclick="openParadoxBoxes(${n})">${nextCnt>0?`한 번 더 (${nextCnt}개)`:'상자 없음'}</button>
+      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+    </div>`);
 };
 window.openParadoxPoolModal=function(){
   SFX.click(); const list=[...PARADOX_KEYS].map(k=>TOWERS[k]).filter(Boolean);
@@ -3590,7 +3640,6 @@ function getTowerBuffs(t){
   }
   if(hasAug('haste25')) spdB+=0.25;
   if(hasAug('atk28')) dmgB+=0.28;
-  if(hasAug('elite10') && G.placed.length<=10){ dmgB+=0.52; spdB+=0.18; }
   return {dmgB,spdB};
 }
 
@@ -3900,7 +3949,7 @@ window.openRogueModal=function(){
     <div class="px-sub" style="padding:8px;font-size:10px;color:#cbd5e1;line-height:1.55;">
       <strong style="color:#e879f9;">5웨이브마다 랜덤 유물(증강) 3개 중 1개 선택!</strong><br>
       • 5W · 10W · 15W · 20W · 25W 클리어 시 총 5개의 증강 조합<br>
-      • 연쇄 +2, 화상 연쇄폭발, 소수 정예(공+52%), 철갑 관통 등 <strong>14종 증강</strong> 등장<br>
+      • 연쇄 +2, 화상 연쇄폭발, 처형 본능(즉시 처형), 철갑 관통 등 <strong>14종 증강</strong> 등장<br>
       • 최종 보스: <strong style="color:#fda4af;">보스 레쿠쟈(25W) · 보스 메가뮤츠Y(30W)</strong><br>
       • 보상: <strong style="color:#4ade80;">3,800G · 950젬</strong> + 룰렛 +1 (첫 클리어 2배 · 누적 ${clr}회)
     </div>
@@ -3959,13 +4008,10 @@ function openAugmentPickerModal(title='증강(유물) 선택'){
   openModal(title, `
     <div style="font-size:9.5px;color:#cbd5e1;text-align:center;">이번 전투에 영구 적용될 증강 1개를 고르세요!</div>
     <div style="display:flex;flex-direction:column;gap:6px;">
-      ${picks.map(a=>{
-        const warn=(a.id==='elite10'&&G.placed.length>10)?`<div style="font-size:8.5px;color:#fca5a5;margin-top:2px;">⚠ 현재 ${G.placed.length}기 배치 중 — 선택 시 최근 ${G.placed.length-10}기가 100% 전액 환급 철수됩니다!</div>`:'';
-        return `<div class="aug-card" style="border-color:${a.col};" onclick="pickAugment('${a.id}')">
-          <strong style="color:${a.col};font-size:12px;">${a.name}</strong>
-          <div style="font-size:9.5px;color:#e2e8f0;line-height:1.45;">${a.desc}</div>${warn}
-        </div>`;
-      }).join('')}
+      ${picks.map(a=>`<div class="aug-card" style="border-color:${a.col};" onclick="pickAugment('${a.id}')">
+        <strong style="color:${a.col};font-size:12px;">${a.name}</strong>
+        <div style="font-size:9.5px;color:#e2e8f0;line-height:1.45;">${a.desc}</div>
+      </div>`).join('')}
     </div>`, false);
 }
 window.pickAugment=function(id){
@@ -3973,33 +4019,14 @@ window.pickAugment=function(id){
   const a=AUGMENTS.find(x=>x.id===id); if(!a) return;
   if(!G.augments.includes(id)) G.augments.push(id);
   if(id==='farm50') G.cash+=600;
-  let extraMsg='';
-  if(id==='elite10' && G.placed.length>10){
-    let rmCnt=0, refSum=0;
-    while(G.placed.length>10){
-      let rmIdx=-1;
-      for(let i=G.placed.length-1;i>=0;i--){ if(!G.placed[i].locked){ rmIdx=i; break; } }
-      if(rmIdx<0) rmIdx=G.placed.length-1;
-      const rm=G.placed.splice(rmIdx,1)[0];
-      for(let y=rm.r;y<rm.r+rm.size;y++) for(let x=rm.c;x<rm.c+rm.size;x++) G.cells[y][x]=0;
-      G.walls=G.walls.filter(w=>w.src!==rm);
-      const rf=rm.spent||rm.def.cost;
-      G.cash+=rf; refSum+=rf; rmCnt++;
-      if(G.selPlaced===rm) G.selPlaced=null;
-    }
-    extraMsg=` (초과 ${rmCnt}기 철수 · +${refSum.toLocaleString()}G 전액 환급)`;
-  }
   G.paused=!!G._prevPaused; updatePauseQBtn(); closeModal(); SFX.up();
   renderTowerBar(); renderInspector(); updateNextWaveBanner(); updateTDHUD();
-  showBanner(`증강 획득: [${a.name}]!${extraMsg}`);
+  showBanner(`증강 획득: [${a.name}]!`);
 };
 window.openActiveAugmentsModal=function(){
   if(!G) return; SFX.click();
   const list=(G.augments||[]).map(id=>AUGMENTS.find(x=>x.id===id)).filter(Boolean);
-  openModal(`보유 증강 (${list.length}개)`, list.length?`<div style="display:flex;flex-direction:column;gap:5px;">${list.map(a=>{
-    const stTag=(a.id==='elite10')?(G.placed.length<=10?` <span style="color:#4ade80;font-size:8.5px;">[활성 ${G.placed.length}/10기]</span>`:` <span style="color:#f87171;font-size:8.5px;">[10기 초과 비활성]</span>`):'';
-    return `<div class="px-sub" style="padding:6px 8px;border-color:${a.col};"><strong style="color:${a.col};">${a.name}</strong>${stTag}<div style="font-size:9.5px;color:#cbd5e1;margin-top:2px;">${a.desc}</div></div>`;
-  }).join('')}</div>`:'<div style="text-align:center;color:#94a3b8;padding:12px;">아직 획득한 증강이 없습니다.</div>');
+  openModal(`보유 증강 (${list.length}개)`, list.length?`<div style="display:flex;flex-direction:column;gap:5px;">${list.map(a=>`<div class="px-sub" style="padding:6px 8px;border-color:${a.col};"><strong style="color:${a.col};">${a.name}</strong><div style="font-size:9.5px;color:#cbd5e1;margin-top:2px;">${a.desc}</div></div>`).join('')}</div>`:'<div style="text-align:center;color:#94a3b8;padding:12px;">아직 획득한 증강이 없습니다.</div>');
 };
 window.openNextWaveDetailModal=function(){
   if(!G||G.ended) return; SFX.click();
@@ -4475,6 +4502,7 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(hasAug('crit22')&&Math.random()<0.22) dmg*=1.60;
   if(hasAug('frost_brk')&&(e.slowT>0||e.eStunT>0||e.confuseT>0)) dmg*=1.35;
   if(hasAug('boss_slayer')&&e.isBoss) dmg*=1.35;
+  if(hasAug('exec_20')&&e.isBoss&&e.hp<=e.maxHp*0.30) dmg*=1.20;
   if(hasAug('armor_pierce')&&e.shield>0) dmg*=1.45;
   if(key==='screamtail'&&trOn){ e.vulnT=Math.max(e.vulnT||0,3.0); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); }
   if(a._critMult) dmg*=a._critMult;
@@ -4501,6 +4529,10 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(a.burn){ e.burnT=Math.max(e.burnT,3.0); e.burnDmg=Math.max(e.burnDmg,Math.round(baseDmg*0.24)); e.burnSrc=srcTower; }
   if(a.stun){ miniStun(e,a.stun); if(srcTower&&(e.eStunT||0)>prevStun) addMastery(srcTower.key,'c',1); }
   if(a.knock&&!e.isBoss){ applyEnemyKnockback(e,a.knock); if(srcTower) addMastery(srcTower.key,'c',1); }
+  if(e.hp>0 && !e.isBoss && e.shield<=0 && hasAug('exec_20') && e.hp<=e.maxHp*0.20){
+    const exD=Math.round(e.hp); creditDamage(srcTower,exD); if(srcTower&&exD>0) addMastery(srcTower.key,'d',exD);
+    e.hp=0; if(!save.opts.hideFloats) G.floats.push({x:e.x,y:e.y-14,txt:'처형!',col:'#f472b6',life:0.65});
+  }
   if(e.hp<=0) killEnemy(e);
 
   if(wasAlive&&e.dead&&srcTower){
