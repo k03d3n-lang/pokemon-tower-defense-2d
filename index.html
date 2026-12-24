@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v4.2</title>
+<title>포켓몬 타워 디펜스 DX v4.3</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -419,6 +419,20 @@
   .acc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #090e1d; border: 1.5px solid #334155; padding: 5px 7px; font-size: 9.5px; }
   .acc-row.cur { border-color: #facc15; background: #1b1636; }
   .lux-chip { display: inline-block; padding: 0 4px; font-size: 7.5px; background: linear-gradient(90deg,#7e22ce,#ca8a04); color: #fef9c3; border: 1px solid #facc15; margin-left: 2px; }
+
+  /* v4.3 SECRET Tier, Primal Dialga Visual & Dot Keyboard Modal Integration */
+  .rb-SECRET { background: linear-gradient(90deg, #dc2626, #312e81, #ea580c); border-color: #fde047; color: #fef08a; letter-spacing: 0.5px; }
+  .rar-SECRET { border-color: #f97316 !important; background: linear-gradient(135deg, #090616, #280a1e, #121036) !important; box-shadow: inset 0 0 0 1px #ef4444, 0 0 10px rgba(249,115,22,0.45); }
+  .primal-tint { filter: hue-rotate(14deg) saturate(1.45) brightness(0.74) contrast(1.28) drop-shadow(0 0 3px #f97316); }
+  .auth-box {
+    width: 100%; min-height: 29px; background: #060913; border: 2px solid #3b4f82;
+    padding: 5px 8px; font-size: 11px; color: #fef08a; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .auth-box.active { border-color: #facc15; box-shadow: 0 0 8px rgba(250,204,21,0.45); background: #0c1328; }
+  .auth-box .ph { color: #64748b; font-size: 10px; }
+  .kb-open .modal-win { margin: 4px 0 auto 0 !important; max-height: calc(100dvh - 216px) !important; }
+  .kb-key.sm { height: 27px; font-size: 11px; }
 </style>
 </head>
 <body>
@@ -499,9 +513,9 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v4.2 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v4.3 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v4.2';
+const VERSION = 'v4.3';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const ACC_INDEX_KEY = 'PTD_ACCOUNTS_V1';
 let curAccId = null;
@@ -558,18 +572,20 @@ window.openAuthModal=function(tab){
     </div>`;
   }
   if(authTab==='login'){
+    const vId=fmtKbVal('au_id'), vPw=fmtKbVal('au_pw');
     body+=`<div class="auth-card">
-      <div style="font-size:10px;color:#facc15;"><strong>계정 로그인</strong></div>
-      <input id="auId" class="auth-in" type="text" maxlength="16" placeholder="아이디 (영문/숫자)">
-      <input id="auPw" class="auth-in" type="password" maxlength="20" placeholder="비밀번호 (4자 이상)" onkeydown="if(event.key==='Enter') submitLogin();">
+      <div style="font-size:10px;color:#facc15;"><strong>계정 로그인 (인게임 도트 타자)</strong></div>
+      <div id="auIdBox" class="auth-box ${KB.open&&KB.ctx==='au_id'?'active':''}" onclick="openKb('au_id')"><span id="auIdTxt">${vId||'<span class="ph">아이디 터치하여 입력 (영문/숫자)</span>'}</span><span style="font-size:8px;color:#38bdf8;">ID</span></div>
+      <div id="auPwBox" class="auth-box ${KB.open&&KB.ctx==='au_pw'?'active':''}" onclick="openKb('au_pw')"><span id="auPwTxt">${vPw||'<span class="ph">비밀번호 터치하여 입력</span>'}</span><span style="font-size:8px;color:#38bdf8;">PW</span></div>
       <button class="px-btn gold" style="width:100%;padding:7px;" onclick="submitLogin()">로그인하기</button>
     </div>`;
   } else if(authTab==='reg'){
+    const vId=fmtKbVal('rg_id'), vNk=fmtKbVal('rg_nick'), vPw=fmtKbVal('rg_pw');
     body+=`<div class="auth-card">
-      <div style="font-size:10px;color:#4ade80;"><strong>신규 계정 만들기</strong></div>
-      <input id="rgId" class="auth-in" type="text" maxlength="16" placeholder="아이디 (영문/숫자 3~16자)">
-      <input id="rgNick" class="auth-in" type="text" maxlength="10" placeholder="닉네임 (표시 이름 1~10자)">
-      <input id="rgPw" class="auth-in" type="password" maxlength="20" placeholder="비밀번호 (4자 이상)">
+      <div style="font-size:10px;color:#4ade80;"><strong>신규 계정 만들기 (인게임 도트 타자)</strong></div>
+      <div id="rgIdBox" class="auth-box ${KB.open&&KB.ctx==='rg_id'?'active':''}" onclick="openKb('rg_id')"><span id="rgIdTxt">${vId||'<span class="ph">아이디 (영문/숫자/_ 3~16자)</span>'}</span><span style="font-size:8px;color:#38bdf8;">ID</span></div>
+      <div id="rgNickBox" class="auth-box ${KB.open&&KB.ctx==='rg_nick'?'active':''}" onclick="openKb('rg_nick')"><span id="rgNickTxt">${vNk||'<span class="ph">닉네임 (한글/영문 1~10자)</span>'}</span><span style="font-size:8px;color:#4ade80;">닉</span></div>
+      <div id="rgPwBox" class="auth-box ${KB.open&&KB.ctx==='rg_pw'?'active':''}" onclick="openKb('rg_pw')"><span id="rgPwTxt">${vPw||'<span class="ph">비밀번호 (4자 이상)</span>'}</span><span style="font-size:8px;color:#38bdf8;">PW</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
         <button class="px-btn green" style="padding:7px;font-size:9px;" onclick="submitRegister(true)">현재 데이터로 등록</button>
         <button class="px-btn blue" style="padding:7px;font-size:9px;" onclick="submitRegister(false)">새 계정으로 시작</button>
@@ -595,13 +611,14 @@ window.openAuthModal=function(tab){
   openModal('계정 / 로그인 (로컬 다중 계정)', tabs + body);
 };
 window.quickSelectLogin=function(id){
+  KB.bufs.au_id=id.split(''); KB.bufs.au_pw=[];
   openAuthModal('login');
-  setTimeout(()=>{ const el=document.getElementById('auId'); if(el) el.value=id; const pw=document.getElementById('auPw'); if(pw) pw.focus(); }, 30);
+  setTimeout(()=>openKb('au_pw'), 30);
 };
 window.submitRegister=function(inheritCur){
-  const id=(document.getElementById('rgId')?.value||'').trim().toLowerCase();
-  const nick=(document.getElementById('rgNick')?.value||'').trim();
-  const pw=(document.getElementById('rgPw')?.value||'');
+  const id=getQuery('rg_id').trim().toLowerCase();
+  const nick=getQuery('rg_nick').trim();
+  const pw=getQuery('rg_pw');
   if(!/^[a-z0-9_]{3,16}$/.test(id)) return showToast('아이디는 영문/숫자/_ 3~16자로 입력하세요.','warn');
   if(!nick || nick.length>10) return showToast('닉네임은 1~10자로 입력하세요.','warn');
   if(pw.length<4) return showToast('비밀번호는 4자 이상이어야 합니다.','warn');
@@ -621,19 +638,21 @@ window.submitRegister=function(inheritCur){
   idx.accounts[id]={ id, nick, salt, pwHash:hashAccPw(pw,salt), saveKey, createdAt:todayStr(), lastLogin:todayStr() };
   idx.activeId=id; saveAccIndex(idx);
   if(G&&G.active){ G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); }
+  KB.bufs.rg_id=[]; KB.bufs.rg_nick=[]; KB.bufs.rg_pw=[]; KB.open=false; renderKeyboard();
   curAccId=id; loadSave(); inspectKey=save.deck[0]; lastPlateSig='';
   SFX.mega(); closeModal(); renderLobby(); updateAccTopBtn();
   showToast(`계정 [${nick}] 생성 & 로그인 완료!${inheritCur?' (진행도 승계)':' (신규 시작)'}`);
 };
 window.submitLogin=function(){
-  const id=(document.getElementById('auId')?.value||'').trim().toLowerCase();
-  const pw=(document.getElementById('auPw')?.value||'');
+  const id=getQuery('au_id').trim().toLowerCase();
+  const pw=getQuery('au_pw');
   const idx=loadAccIndex(), acc=idx.accounts[id];
   if(!acc) return showToast('존재하지 않는 아이디입니다!','warn');
   if(hashAccPw(pw, acc.salt)!==acc.pwHash){ SFX.stun(); return showToast('비밀번호가 일치하지 않습니다!','warn'); }
   persist();
   if(G&&G.active){ G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); }
   curAccId=id; acc.lastLogin=todayStr(); idx.activeId=id; saveAccIndex(idx);
+  KB.bufs.au_id=[]; KB.bufs.au_pw=[]; KB.open=false; renderKeyboard();
   loadSave(); inspectKey=save.deck[0]; swapPendingKey=null; lastPlateSig='';
   SFX.win(); closeModal(); renderLobby(); updateAccTopBtn();
   showToast(`[${acc.nick}] 계정으로 로그인했습니다!`);
@@ -852,6 +871,7 @@ function drawMon(ctx, pmdPath, apiId, ang, phase, x, y, targetH=26, shiny=false,
       let dh = targetH, dw = Math.round(dh*ratio);
       if(dw > targetH*1.32){ dw = Math.round(targetH*1.32); dh = Math.round(dw/ratio); }
       ctx.save();
+      if(skin==='primal') ctx.filter='hue-rotate(14deg) saturate(1.45) brightness(0.74) contrast(1.28)';
       ctx.translate(Math.round(x), Math.round(y - dh*0.18 + bob));
       if(!facingUp && Math.cos(ang)>0.15) ctx.scale(-1,1);
       if(facingUp && Math.cos(ang)<-0.15) ctx.scale(-1,1);
@@ -867,7 +887,14 @@ function drawMon(ctx, pmdPath, apiId, ang, phase, x, y, targetH=26, shiny=false,
       ctx.fillRect(sx-r, sy-0.8, r*2, 1.6); ctx.fillRect(sx-0.8, sy-r, 1.6, r*2);
     }
   }
-  if(skin){
+  if(skin==='primal'){
+    const now=performance.now();
+    for(let i=0;i<4;i++){
+      const a=now*0.0032+i*(Math.PI/2);
+      const ox=Math.round(x+Math.cos(a)*targetH*0.52), oy=Math.round(y-targetH*0.24+Math.sin(a)*targetH*0.24);
+      ctx.fillStyle=(i%2===0)?'#f97316':'#6366f1'; ctx.fillRect(ox-1,oy-1,3,3);
+    }
+  } else if(skin){
     const isLux = (typeof skin === 'string' && skin.startsWith('lux:'));
     const skKey = isLux ? skin.slice(4) : skin;
     const cfg = isLux ? LUX_SKINS[skKey] : ((skKey && XMAS_SKINS[skKey]) ? XMAS_SKINS[skKey] : null);
@@ -883,7 +910,7 @@ function drawMon(ctx, pmdPath, apiId, ang, phase, x, y, targetH=26, shiny=false,
       const hx = Math.round(x + (facingRight ? -rawHeadShift : rawHeadShift) + (facingRight ? -(cfg.ox||0) : (cfg.ox||0)) * s);
       const bob = Math.round(Math.sin(now * 0.005 + x * 0.15) * ((cfg.theme==='halo'||cfg.theme==='lux_shuriken'||cfg.theme==='lux_crown') ? 1.4 : 0.6));
       const hy = Math.round(y - targetH * (cfg.oy !== undefined ? cfg.oy : baseHOff) + bob);
-      if(sp && cfg.mode!=='aura_only'){
+      if(sp && !isLux && cfg.mode!=='aura_only'){
         const dw = Math.max(6, Math.round(sp.width * s * 0.80));
         const dh = Math.max(5, Math.round(sp.height * s * 0.80));
         ctx.save();
@@ -1477,6 +1504,121 @@ regT('magearna', 801, '마기아나', 'UR', '광역', '후반', 2, 820, ['강철
 regT('calyrex_ice', 898, '백마 버드렉스', 'UR', '스플래쉬', '후반', 2, 950, ['에스퍼','얼음'], { apiId:10193, pmd:'', atks:[A('블리자드랜스','얼음','splash',126,1.52,134,HGAW,0,{splashR:54,slow:0.38,slowT:2.6}), A('사념의박치기','에스퍼','single',74,0.80,104,HGAW,1,{stun:0.40})], desc:'처치당 공 +3%(최대 +36%), 블리자드랜스(빙결 25% + 서리 장판)와 근접 사념의박치기를 씁니다' });
 
 
+
+// [v4.3 SECRET 등급 — 개발자 전용 어둠의 디아루가 (일반 뽑기/상자 제외)]
+regT('primal_dialga', 483, '어둠의 디아루가', 'SECRET', '지원', '후반', 3, 1280, ['강철','드래곤'], {
+  apiId:483, pmd:'0483/0001', sup:{ slowAura:0.42, dmgBuff:0.20, rng:150 },
+  unlockCond:'개발자 전용 지급 / 시크릿 코드',
+  atks:[A('어둠의 시간의포효','드래곤','line',195,1.75,168,HGAW,0,{stun:1.10}), A('시공붕괴 파동','강철','full',148,1.55,134,HGAW,0,{slow:0.45,slowT:2.8})],
+  desc:'[SECRET] 개발자 전용! 범위 150 적 42% 감속·아군 공+20%, 어둠의 시간의포효(1.1초 기절 + 2.2초 뒤 받은 피해 45% 시공폭발)와 시공붕괴 파동을 씁니다'
+});
+
+// [v4.3 자루도 (SR · 등급 부담 없이 획득, 전용 스킨 다다 자루도 대응)]
+regT('zarude', 893, '자루도', 'SR', '단일', '중반', 2, 365, ['악','풀'], {
+  pmd:'', sup:{ cureCd:7.0, rng:100 },
+  atks:[A('정글힐 덩굴','풀','cone',54,1.08,94,HGA,0,{deg:58}), A('파워휩','풀','single',68,0.92,86,HGW,1)],
+  desc:'7초마다 범위 100 아군의 기절·독을 치유하고, 58도 정글힐 덩굴과 근접 파워휩으로 싸우는 SR 정글 전사입니다'
+});
+
+// [v4.3 미추가 메가진화 원본 16종]
+regT('beedrill', 15, '독침붕', 'R', '단일', '초반', 1, 165, ['벌레','독'], {
+  pmd:'0015',
+  atks:[A('더블니들','벌레','multihit',13,0.92,84,HGA,0,{hits:2}), A('독찌르기','독','single',24,1.05,72,HGA,1)],
+  desc:'1x1 칸에서 2연타 더블니들과 독찌르기를 쏘며, 5강 각성 시 초고속 암살자 메가독침붕으로 변신합니다'
+});
+regT('pidgeot', 18, '피죤투', 'R', '광역', '초반', 2, 225, ['노말','비행'], {
+  pmd:'0018',
+  atks:[A('에어커터','비행','cone',32,1.05,108,HGA,0,{deg:58}), A('날개치기','비행','single',28,0.82,92,HGA,0,{knock:12})],
+  desc:'58도 에어커터와 12px 넉백 날개치기를 쓰며, 5강 각성 시 폭풍 광역 메가피죤투로 변신합니다'
+});
+regT('alakazam', 65, '후딘', 'SR', '연쇄', '중반', 2, 365, ['에스퍼'], {
+  pmd:'0065',
+  atks:[A('사이코키네시스','에스퍼','chain',52,0.96,126,HGAW,0,{chains:4}), A('사이코쇼크','에스퍼','single',58,1.25,134,HGAW,0)],
+  desc:'4연쇄 사이코키네시스와 장거리 사이코쇼크를 쓰며, 5강 각성 시 6연쇄 초능력 메가후딘으로 변신합니다'
+});
+regT('kangaskhan', 115, '캥카', 'SR', '단일', '중반', 2, 360, ['노말'], {
+  pmd:'0115',
+  atks:[A('연속펀치','노말','multihit',22,1.05,74,HG,1,{hits:2}), A('메가톤펀치','노말','single',68,1.35,68,HG,1,{knock:18})],
+  desc:'2연타 연속펀치와 18px 넉백 메가톤펀치를 쓰며, 5강 각성 시 4연타 부자유친 메가캥카로 변신합니다'
+});
+regT('pinsir', 127, '쁘사이저', 'R', '단일', '초반', 2, 240, ['벌레'], {
+  pmd:'0127',
+  atks:[A('시저크로스','벌레','single',46,0.88,68,HG,1), A('가위자르기','노말','single',62,1.65,64,HG,1)],
+  desc:'근접 시저크로스와 방패 파쇄 가위자르기를 쓰며, 5강 각성 시 비행 타입 메가쁘사이저로 변신합니다'
+});
+regT('aerodactyl', 142, '프테라', 'SR', '단일', '중반', 2, 355, ['바위','비행'], {
+  pmd:'0142',
+  atks:[A('스톤샤워','바위','splash',54,1.12,126,HGA,0,{splashR:38}), A('원시의힘','바위','single',46,0.72,118,HGA,0)],
+  desc:'공중 적 1.35배 대공 포대! 스톤샤워와 빠른 원시의힘을 쓰며, 5강 각성 시 메가프테라로 변신합니다'
+});
+regT('steelix', 208, '강철톤', 'SR', '장벽', '중반', 3, 410, ['강철','땅'], {
+  pmd:'0208', sup:{ rng:106, wall:{ apiId:208, pmd:'0208', name:'강철톤 방벽', hp:1850, cd:12.5, block:['지상','수중'], thorns:50, dmgCut:0.25, size:27, col:'#94a3b8' } },
+  atks:[A('아이언테일','강철','cone',68,1.32,86,HG,1,{deg:64,knock:22}), A('지진','땅','full',74,2.10,92,HG,0)],
+  desc:'체력 1,850 강철 방벽(피해 25% 감쇄)과 22px 넉백 아이언테일을 쓰며, 5강 각성 시 메가강철톤이 됩니다'
+});
+regT('houndoom', 229, '헬가', 'R', '광역', '초반', 2, 245, ['악','불꽃'], {
+  pmd:'0229',
+  atks:[A('화염방사','불꽃','cone',36,1.08,100,HGA,0,{deg:56,burn:1}), A('악의파동','악','single',32,1.12,112,HGAW,0)],
+  desc:'화상 화염방사와 악의파동을 쓰며, 쾌청 시 피해가 오르고 5강 각성 시 메가헬가로 변신합니다'
+});
+regT('manectric', 310, '썬더볼트', 'R', '연쇄', '초반', 1, 200, ['전기'], {
+  pmd:'0310',
+  atks:[A('방전','전기','chain',26,0.92,102,HGAW,0,{chains:4}), A('오버히트','불꽃','single',34,1.65,98,HGA,0,{burn:1})],
+  desc:'1x1 칸에서 4연쇄 방전과 화상 오버히트를 쓰며, 5강 각성 시 초고속 연쇄 메가썬더볼트로 변신합니다'
+});
+regT('sharpedo', 319, '샤크니아', 'R', '단일', '초반', 1, 195, ['물','악'], {
+  pmd:'0319',
+  atks:[A('깨물어부수기','악','single',34,0.68,72,HGW,1), A('아쿠아제트','물','single',24,0.74,98,HGW,0)],
+  desc:'1x1 칸에서 0.68초 깨물어부수기로 적 방어를 깎으며, 5강 각성 시 수중 폭딜 메가샤크니아로 변신합니다'
+});
+regT('camerupt', 323, '폭타', 'SR', '스플래쉬', '중반', 2, 355, ['불꽃','땅'], {
+  pmd:'0323',
+  atks:[A('분화','불꽃','splash',78,1.52,116,HGA,0,{splashR:46,burn:1}), A('대지의힘','땅','splash',64,1.42,104,HG,0,{splashR:42})],
+  desc:'반경 46 화상 분화와 대지의힘을 쏘며, 5강 각성 시 초대형 화산 폭발 메가폭타로 변신합니다'
+});
+regT('altaria', 334, '파비코리', 'R', '지원', '초반', 2, 235, ['드래곤','비행'], {
+  pmd:'0334', sup:{ dmgBuff:0.12, cureCd:5.4, rng:104 },
+  atks:[A('용의파동','드래곤','single',28,1.15,108,HGAW,0), A('문포스','페어리','single',26,1.35,104,HGAW,0)],
+  desc:'범위 104 아군 공 +12% · 5.4초 치유를 주고, 5강 각성 시 페어리 광역 버퍼 메가파비코리로 변신합니다'
+});
+regT('banette', 354, '다크펫', 'R', '스턴', '초반', 1, 200, ['고스트'], {
+  pmd:'0354',
+  atks:[A('도깨비불','고스트','single',24,1.35,104,HGAWG,0,{burn:1,stun:0.65}), A('섀도클로','고스트','single',32,0.88,78,HGA,1)],
+  desc:'1x1 칸에서 고스트 포함 전특성 화상·0.65초 기절 도깨비불을 쏘며, 5강 각성 시 메가다크펫으로 변신합니다'
+});
+regT('glalie', 362, '얼음귀신', 'R', '스플래쉬', '초반', 2, 230, ['얼음'], {
+  pmd:'0362',
+  atks:[A('얼음숨결','얼음','splash',36,1.18,108,HGAW,0,{splashR:38,slow:0.30,slowT:2.4}), A('고드름침','얼음','single',28,0.92,116,HGAW,0)],
+  desc:'반경 38 30% 감속 얼음숨결과 고드름침을 쓰며, 5강 각성 시 프리즈스킨 메가얼음귀신으로 변신합니다'
+});
+regT('lopunny', 428, '이어롭', 'R', '단일', '초반', 1, 185, ['노말'], {
+  pmd:'0428',
+  atks:[A('무릎차기','격투','single',36,0.72,66,HGAWG,1), A('전광석화','노말','single',22,0.58,82,HGA,0)],
+  desc:'1x1 칸에서 배짱으로 고스트까지 때리는 무릎차기를 쓰며, 5강 각성 시 격투 폭딜 메가이어롭이 됩니다'
+});
+regT('audino', 531, '다부니', 'R', '지원', '초반', 2, 230, ['노말'], {
+  pmd:'0531', sup:{ spdBuff:0.15, cureCd:4.0, rng:112 },
+  atks:[A('드레인키스','페어리','single',22,1.25,98,HGAW,0)],
+  desc:'범위 112 아군 공속 +15% · 4초 치유를 주고, 5강 각성 시 아군 공/속 동시 버프 메가다부니가 됩니다'
+});
+
+// [v4.3 사신수(영물폼) 신규 3종 — 토네로스는 기존 보유, 비추는거울로 4종 모두 영물폼 각성!]
+regT('thundurus', 642, '볼트로스', 'SSR', '연쇄', '중반', 2, 510, ['전기','비행'], {
+  pmd:'0642',
+  atks:[A('10만볼트','전기','chain',64,0.94,132,HGAW,0,{chains:5,stun:0.40}), A('폭풍','비행','splash',78,1.52,120,HGA,0,{splashR:42})],
+  desc:'5연쇄 감전(0.4초 기절) 10만볼트와 폭풍을 쓰며, 비추는거울 5강 시 축전 화력 볼트로스(영물)로 변신합니다'
+});
+regT('landorus', 645, '랜드로스', 'SSR', '스플래쉬', '후반', 2, 540, ['땅','비행'], {
+  pmd:'0645',
+  atks:[A('열사의폭풍','땅','splash',96,1.28,128,HGAW,0,{splashR:48,burn:1}), A('스톤에지','바위','line',84,1.35,134,HGA,0)],
+  desc:'공중 적도 맞는 반경 48 열사의폭풍(화상)과 스톤에지를 쓰며, 비추는거울 5강 시 랜드로스(영물)로 변신합니다'
+});
+regT('enamorus', 905, '러브로스', 'SSR', '지원', '후반', 2, 530, ['페어리','비행'], {
+  pmd:'', sup:{ dmgBuff:0.20, spdBuff:0.14, rng:128 },
+  atks:[A('봄의폭풍','페어리','cone',78,1.22,118,HGAW,0,{deg:64,slow:0.25,slowT:2.2}), A('문포스','페어리','single',66,1.02,130,HGAW,0)],
+  desc:'범위 128 아군 공+20%·속+14%와 64도 감속 봄의폭풍을 쓰며, 비추는거울 5강 시 거북방패 러브로스(영물)가 됩니다'
+});
+
 // [v4.0 크리스마스 1% 한정 딜리버드 — 나옹과 같은 140G, 모든 능력치 2배, 자루 던지기]
 regT('delibird', 225, '딜리버드', 'UR', '농장', '경제', 1, 140, ['얼음','비행'], {
   pmd:'0225', farm:190, unlockCond:'크리스마스 모드 클리어 시 1% 확률 획득',
@@ -1504,79 +1646,47 @@ const XMAS_SKINS = {
   arceus:      { name:'성탄 아르세우스',   theme:'halo',     ox:0,  oy:0.66, sc:1.00, proj:'xmas_star',  desc:'성탄 황금 후광 + 3색 성탄 별빛 오라' }
 };
 
-// [v4.2 전용 고급 스킨 10종 — R등급 8종 · 핫삼(SR) · 개굴닌자(SR), 장착 시 공격/컨셉/스펙 변경!]
+// [v4.3 고급 전용 스킨 4종 — 실제 공식 특수 도트로 본체 통째 교체 + 컨셉/공격/스펙 대개편!]
 const LUX_SKINS = {
-  pikachu: {
-    name:'서핑 피카츄', badge:'서핑', rar:'EX', theme:'lux_surf', auraCol:'#38bdf8', auraCol2:'#facc15',
-    ox:0, oy:0.60, sc:0.88, proj:'lux_wave',
-    dmgB:0.28, spdB:0.12, rngB:0.12,
-    atks:[A('서핑 10만볼트','전기','chain',30,0.78,108,HGAW,0,{chains:4,stun:0.35}), A('파도타기 서프','물','splash',34,1.35,112,HGW,0,{splashR:38,slow:0.28,slowT:2.2})],
-    desc:'[컨셉변경: 물/전기 서퍼] 공+28% · 속+12% · 사거리+12%! 4연쇄 감전 번개와 파도타기 서프 스플래쉬를 함께 씁니다'
-  },
-  meowth: {
-    name:'로켓단 보스 나옹', badge:'보스', rar:'EX', theme:'lux_crown', auraCol:'#facc15', auraCol2:'#ef4444',
-    ox:0, oy:0.60, sc:0.88, proj:'lux_coin',
-    dmgB:0.35, spdB:0.10, rngB:0.10, farmMult:1.60,
-    atks:[A('황금 난타','노말','multihit',10,1.15,96,HGA,0,{hits:4}), A('보스 돈받기','악','single',26,0.95,104,HGAW,0)],
-    desc:'[컨셉변경: 경제+연타 보스] 웨이브 수익 +60% · 공+35%! 4연타 황금 난타(명중 +2G)와 보스 돈받기(+3G)를 씁니다'
-  },
-  eevee: {
-    name:'왕실 기사 이브이', badge:'기사', rar:'EX', theme:'lux_knight', auraCol:'#cbd5e1', auraCol2:'#facc15',
-    ox:0, oy:0.62, sc:0.90, proj:'lux_star',
-    dmgB:0.32, spdB:0.15, rngB:0.08,
-    atks:[A('방패돌격','강철','cone',26,0.92,74,HG,1,{deg:62,knock:18}), A('로열 스피드스타','노말','chain',24,1.05,116,HGAWG,0,{chains:3})],
-    desc:'[컨셉변경: 선봉 방패기사] 공+32% · 속+15%! 18px 넉백 방패돌격과 고스트 관통 3연쇄 로열 스피드스타를 씁니다'
-  },
-  flareon: {
-    name:'화염 사무라이 부스터', badge:'검객', rar:'EX', theme:'lux_ronin', auraCol:'#ef4444', auraCol2:'#facc15',
-    ox:0, oy:0.62, sc:0.90, proj:'lux_flame',
-    dmgB:0.35, spdB:0.12, rngB:0.15,
-    atks:[A('화염 일섬','불꽃','line',48,1.12,128,HGAW,0,{burn:1}), A('진홍 칼춤','불꽃','cone',40,0.95,96,HGA,0,{deg:66,burn:1})],
-    desc:'[컨셉변경: 원거리 발도 검객] 근접에서 사거리 128 직선 관통 화염 일섬·진홍 칼춤으로 변경! 공+35% · 사거리+15%'
-  },
-  sableye: {
-    name:'보석 군주 깜까미', badge:'군주', rar:'EX', theme:'lux_ruby', auraCol:'#ec4899', auraCol2:'#a855f7',
-    ox:0, oy:0.60, sc:0.90, proj:'lux_ruby',
-    dmgB:0.32, spdB:0.10, rngB:0.10,
-    atks:[A('다이아 쇄도','바위','splash',34,1.55,112,HGAWG,0,{splashR:38,stun:0.95}), A('루비 광선','고스트','chain',30,0.92,114,HGAW,0,{chains:4})],
-    desc:'[컨셉변경: 광역 보석 스턴] 공+32%! 반경 38 전특성 광역 기절 다이아 쇄도와 4연쇄 루비 광선을 사용합니다'
-  },
-  wobbuffet: {
-    name:'황금 요새 마자용', badge:'요새', rar:'EX', theme:'lux_crown', auraCol:'#facc15', auraCol2:'#38bdf8',
-    ox:0, oy:0.62, sc:0.90, proj:'lux_star',
-    dmgB:0.30, spdB:0.10, rngB:0.08, wallHpMult:1.45, counterMulOvr:2.8, wallDeathStun:true,
-    atks:[A('미러코트 폭발','에스퍼','full',36,1.75,86,HGAW,0,{slow:0.20,slowT:1.8})],
-    desc:'[컨셉변경: 공격형 황금요새] 방벽 HP +45% · 카운터 반사 2.8배 · 파괴 시 기절 충격파 + 자체 광역 미러코트 폭발 획득!'
-  },
-  galvantula: {
-    name:'사이버 네온 전툴라', badge:'사이버', rar:'EX', theme:'lux_cyber', auraCol:'#22d3ee', auraCol2:'#f472b6',
-    ox:0, oy:0.60, sc:0.88, proj:'lux_cyber',
-    dmgB:0.32, spdB:0.15, rngB:0.10, empWeb:true,
-    atks:[A('EMP 네트','전기','web',28,2.35,120,HGAW,0), A('사이버 빔','전기','line',34,1.08,128,HGAW,0,{stun:0.35})],
-    desc:'[컨셉변경: 하이테크 EMP 트랩] 거미줄이 5.6초 48% 감속+초당 피해 EMP 네트로 강화되고, 0.35초 기절 사이버 빔을 쏩니다!'
-  },
-  abomasnow: {
-    name:'빙결 거신 눈설왕', badge:'거신', rar:'EX', theme:'lux_ice', auraCol:'#38bdf8', auraCol2:'#e0f2fe',
-    ox:0, oy:0.64, sc:0.96, proj:'lux_ice',
-    dmgB:0.35, spdB:0.12, rngB:0.14,
-    atks:[A('절대 한파','얼음','full',42,1.38,116,HGAW,0,{slow:0.38,slowT:2.8,stun:0.55}), A('고드름 크러시','얼음','splash',46,1.42,118,HGAW,0,{splashR:42})],
-    desc:'[컨셉변경: 대형 빙결 포대] 공+35% · 사거리+14%! 0.55초 빙결 절대 한파와 원거리 고드름 크러시를 난사합니다'
-  },
-  scizor: {
-    name:'메카 레드 핫삼', badge:'메카', rar:'EX', theme:'lux_cyber', auraCol:'#ef4444', auraCol2:'#22d3ee',
-    ox:0, oy:0.62, sc:0.88, proj:'lux_cyber',
-    dmgB:0.26, spdB:0.14, rngB:0.15,
-    atks:[A('플라스마 연격','강철','multihit',18,0.92,98,HGA,0,{hits:3}), A('메카 X슬래시','벌레','line',68,1.32,124,HGAW,0)],
-    desc:'[컨셉변경: 중장거리 메카 암살] 근접에서 사거리 98 플라스마 3연타와 직선 관통 메카 X슬래시로 변경! 공+26% · 속+14%'
-  },
   greninja: {
-    name:'수라 개굴닌자', badge:'수라', rar:'EX', theme:'lux_shuriken', auraCol:'#facc15', auraCol2:'#38bdf8',
-    ox:0, oy:0.62, sc:0.92, proj:'lux_shuriken',
-    dmgB:0.28, spdB:0.16, rngB:0.12,
-    atks:[A('황금 대수리검','물','chain',42,0.62,132,HGAW,0,{chains:4,slow:0.22,slowT:1.8}), A('영혼 참격','악','line',66,1.35,134,HGAW,0)],
-    desc:'[개굴닌자 전용!] 공+28% · 속+16% · 사거리+12%! 4연쇄 감속 황금 대수리검과 받는 피해 +12% 관통 영혼 참격을 씁니다'
+    name:'지우개굴닌자', badge:'유대', rar:'EX', apiId:10117, pmd:'', theme:'lux_shuriken',
+    auraCol:'#38bdf8', auraCol2:'#ef4444', proj:'lux_shuriken',
+    dmgB:0.35, spdB:0.20, rngB:0.15,
+    atks:[A('거대 물수리검','물','chain',54,0.50,138,HGAW,0,{chains:5,slow:0.25,slowT:2.0}), A('유대 악의파동','악','line',86,1.25,140,HGAW,0)],
+    desc:'[본체 도트 교체 · 유대변화] 공+35% · 속+20% · 사거리+15%! 5연쇄 감속 거대 물수리검과 적 방감(+15%) 관통 유대 악의파동을 씁니다'
+  },
+  pikachu: {
+    name:'지우모자(오리지널) 피카츄', badge:'지우캡', rar:'EX', apiId:10094, pmd:'', theme:'lux_crown',
+    auraCol:'#facc15', auraCol2:'#ef4444', proj:'lux_star',
+    dmgB:0.42, spdB:0.18, rngB:0.16,
+    atks:[A('1000만볼트','전기','chain',36,0.72,122,HGAW,0,{chains:5,stun:0.45}), A('볼트태클','전기','line',48,1.28,118,HGAW,0,{knock:16})],
+    desc:'[본체 도트 교체 · 오리지널 캡] 공+42% · 속+18% · 사거리+16%! 5연쇄 0.45초 기절 1000만볼트와 16px 넉백 볼트태클을 씁니다'
+  },
+  zarude: {
+    name:'다다 자루도', badge:'다다', rar:'EX', apiId:10192, pmd:'', theme:'lux_ruby',
+    auraCol:'#f472b6', auraCol2:'#22c55e', proj:'xmas_holly',
+    dmgB:0.34, spdB:0.16, rngB:0.14, auraDmgB:0.18, cureCdOvr:4.5,
+    atks:[A('분홍망토 정글휩','풀','splash',76,1.02,118,HGAW,0,{splashR:44,slow:0.25,slowT:2.0}), A('부성애 악의파동','악','cone',68,0.95,102,HGAW,0,{deg:64})],
+    desc:'[본체 도트 교체 · 분홍 망토] 공+34% · 속+16% · 범위 내 아군 공+18% & 4.5초 고속 치유! 감속 정글휩과 방감(+14%) 악의파동을 씁니다'
+  },
+  ursaluna: {
+    name:'붉은달 다투곰', badge:'붉은달', rar:'EX', apiId:10272, pmd:'', theme:'lux_ronin',
+    auraCol:'#ef4444', auraCol2:'#facc15', proj:'lux_flame',
+    dmgB:0.38, spdB:0.12, rngB:0.18,
+    atks:[A('블러드문','노말','charge_nova',132,1.65,146,HGAWG,0), A('진공파','땅','line',78,1.05,134,HGAW,0,{slow:0.28,slowT:2.2})],
+    desc:'[본체 도트 교체 · 원거리 포대 변신] 공+38% · 사거리+18%! 철벽·보호막·고스트를 모두 뚫는 응축 대포 블러드문과 직선 진공파를 쏩니다'
   }
 };
+
+function getDispSprite(key, awakened=false, megaSpec=null){
+  const t=TOWERS[key]; if(!t) return {apiId:25,pmd:'',isLux:false,isPrimal:false};
+  if(awakened && megaSpec) return {apiId:megaSpec.apiId, pmd:megaSpec.pmd||'', isLux:false, isPrimal:false};
+  if(isLuxSkinOn(key)){
+    const sk=LUX_SKINS[key];
+    return {apiId:sk.apiId, pmd:sk.pmd||'', isLux:true, isPrimal:false};
+  }
+  return {apiId:t.apiId, pmd:t.pmd||'', isLux:false, isPrimal:(key==='primal_dialga')};
+}
 
 // Crisp 16-bit Pixel Accessory Sprites (refined silhouettes & outlines)
 const SKIN_CV = {};
@@ -1803,16 +1913,22 @@ function bakeSkinSprites(){
   Object.keys(SKIN_CV).forEach(k=>{ SKIN_URL[k]=SKIN_CV[k].toDataURL(); });
 }
 
-// Unobstructed Portrait HTML: NEVER covers the Pokémon's face! Uses corner pixel crest + themed aura frame
+// Unobstructed Portrait HTML: LUX_SKINS swaps the REAL official alternate sprite!
 function monImgHtml(key, apiId, sh, pxSz, forceMode=false, extraCls=''){
   const mode = forceMode==='lux' ? 'lux' : (forceMode===true || forceMode==='xmas' ? 'xmas' : getActiveSkinType(key));
+  const isPrimal = (key === 'primal_dialga');
+  const pCls = isPrimal ? 'primal-tint ' : '';
+  if(mode==='lux' && LUX_SKINS[key]){
+    const sk=LUX_SKINS[key], baseUrl=apiUrl(sk.apiId, sh);
+    return `<span class="mon-wrap sk-lux" style="width:${pxSz}px;height:${pxSz}px;"><img class="mon-base ${extraCls}" src="${baseUrl}" alt=""></span>`;
+  }
   const baseUrl = apiUrl(apiId, sh);
-  if(!mode) return `<img class="${extraCls}" width="${pxSz}" height="${pxSz}" src="${baseUrl}" alt="">`;
-  const sk = mode==='lux' ? LUX_SKINS[key] : XMAS_SKINS[key];
-  if(!sk) return `<img class="${extraCls}" width="${pxSz}" height="${pxSz}" src="${baseUrl}" alt="">`;
-  const url = SKIN_URL[sk.theme] || SKIN_URL.santa;
-  const pinSz = pxSz <= 32 ? 12 : (pxSz <= 40 ? 14 : 16);
-  return `<span class="mon-wrap ${mode==='lux'?'sk-lux':'sk-xmas'}" style="width:${pxSz}px;height:${pxSz}px;"><img class="mon-base ${extraCls}" src="${baseUrl}" alt=""><span class="sk-pin" style="width:${pinSz}px;height:${pinSz}px;"><img src="${url}" style="width:${pinSz-3}px !important;height:${pinSz-3}px !important;" alt=""></span></span>`;
+  if(mode==='xmas' && XMAS_SKINS[key]){
+    const sk = XMAS_SKINS[key], url = SKIN_URL[sk.theme] || SKIN_URL.santa;
+    const pinSz = pxSz <= 32 ? 12 : (pxSz <= 40 ? 14 : 16);
+    return `<span class="mon-wrap sk-xmas" style="width:${pxSz}px;height:${pxSz}px;"><img class="mon-base ${pCls}${extraCls}" src="${baseUrl}" alt=""><span class="sk-pin" style="width:${pinSz}px;height:${pinSz}px;"><img src="${url}" style="width:${pinSz-3}px !important;height:${pinSz-3}px !important;" alt=""></span></span>`;
+  }
+  return `<img class="${pCls}${extraCls}" width="${pxSz}" height="${pxSz}" src="${baseUrl}" alt="">`;
 }
 
 // 붐볼(히스이) 일반폼(0101) 덮어쓰기 영구 차단
@@ -1839,7 +1955,10 @@ const AWAKEN_INFO = {
   lucario:     { kind:'mega', badge:'메가', forms:[{ stone:'lucarionite', spec:{ name:'메가루카리오', apiId:10059, pmd:'0448/0001', types:['격투','강철'], atks:[A('인파이트','격투','single',132,0.50,76,HGAW,1), A('파동탄','격투','line',134,1.22,140,HGAW,0)] } }] },
   gardevoir:   { kind:'mega', badge:'메가', forms:[{ stone:'gardevoirite', spec:{ name:'메가가디안', apiId:10051, pmd:'0282/0001', types:['에스퍼','페어리'], atks:[A('페어리보이스','페어리','full',118,1.25,120,HGAW,0,{slow:0.22,slowT:2}), A('사이코키네시스','에스퍼','line',136,1.72,146,HGAW,0)] } }] },
   metagross:   { kind:'mega', badge:'메가', forms:[{ stone:'metagrossite', spec:{ name:'메가메타그로스', apiId:10076, pmd:'0376/0001', types:['강철','에스퍼'], atks:[A('코멧펀치','강철','splash',138,0.92,82,HG,1,{splashR:50}), A('사이코키네시스','에스퍼','line',134,1.58,142,HGAW,0)] } }] },
-  mewtwo:      { kind:'mega', badge:'메가', forms:[{ stone:'mewtwonite_y', spec:{ name:'메가뮤츠Y', apiId:10044, pmd:'0150/0002', types:['에스퍼'], atks:[A('사이코브레이크','에스퍼','splash',152,1.02,140,HGAW,0,{splashR:56}), A('파동탄','격투','line',138,1.45,160,HGAW,0)] } }] },
+  mewtwo:      { kind:'mega', badge:'메가', forms:[
+    { stone:'mewtwonite_y', spec:{ name:'메가뮤츠Y', apiId:10044, pmd:'0150/0002', types:['에스퍼'], atks:[A('사이코브레이크','에스퍼','splash',152,1.02,140,HGAW,0,{splashR:56}), A('파동탄','격투','line',138,1.45,160,HGAW,0)] } },
+    { stone:'mewtwonite_x', spec:{ name:'메가뮤츠X', apiId:10043, pmd:'0150/0001', types:['에스퍼','격투'], atks:[A('드레인펀치','격투','single',172,0.58,92,HGAW,1,{knock:18}), A('사이코커터','에스퍼','cone',148,1.12,118,HGAW,0,{deg:68})] } }
+  ] },
   rayquaza:    { kind:'mega', badge:'메가', forms:[{ stone:'meteorite', spec:{ name:'메가레쿠쟈', apiId:10079, pmd:'0384/0001', types:['드래곤','비행'], atks:[A('화룡점정','비행','line',210,1.22,162,HGAW,0), A('용성군','드래곤','splash',172,1.75,128,HGAW,0,{splashR:60})] } }] },
   m_blaziken:  { kind:'mega', badge:'메가', forms:[{ stone:'blazikenite', spec:{ name:'메가번치코', apiId:10050, pmd:'0257/0001', types:['불꽃','격투'], atks:[A('브레이브버드','비행','single',130,0.48,88,HGA,1), A('오버히트','불꽃','cone',138,1.34,122,HGAW,0,{deg:64,burn:1})] } }] },
   m_salamence: { kind:'mega', badge:'메가', forms:[{ stone:'salamencite', spec:{ name:'메가보만다', apiId:10089, pmd:'0373/0001', types:['드래곤','비행'], atks:[A('스카이폭풍','비행','full',124,1.18,108,HGAW,0), A('용성군','드래곤','splash',154,1.82,138,HGAW,0,{splashR:56})] } }] },
@@ -1869,7 +1988,40 @@ const AWAKEN_INFO = {
     { stone:'meteor_atk', spec:{ name:'테오키스(어택)', apiId:10001, pmd:'0386/0001', types:['에스퍼'], atks:[A('사이코부스트','에스퍼','line',215,1.45,154,HGAW,0), A('파괴광선','노말','line',195,1.75,160,HGAW,0)] } },
     { stone:'meteor_spd', spec:{ name:'테오키스(스피드)', apiId:10003, pmd:'0386/0003', types:['에스퍼'], atks:[A('신속','노말','single',74,0.36,134,HGAW,0), A('사이코커터','에스퍼','line',92,0.62,146,HGAW,0)] } },
     { stone:'meteor_def', spec:{ name:'테오키스(디펜스)', apiId:10002, pmd:'0386/0002', types:['에스퍼'], atks:[A('나이트헤드','고스트','splash',110,1.15,134,HGAW,0,{splashR:44,slow:0.38,slowT:2.6}), A('코스믹파워','에스퍼','full',96,1.65,118,HGAW,0,{stun:0.75})] } }
-  ] }
+  ] },
+  pidgeot:     { kind:'mega', badge:'메가', forms:[{ stone:'pidgeotite', spec:{ name:'메가피죤투', apiId:10073, pmd:'0018/0001', types:['노말','비행'], atks:[A('폭풍','비행','splash',108,1.12,142,HGAW,0,{splashR:48,knock:18}), A('열풍','불꽃','cone',88,1.25,122,HGA,0,{deg:66,burn:1})] } }] },
+  beedrill:    { kind:'mega', badge:'메가', forms:[{ stone:'beedrillite', spec:{ name:'메가독침붕', apiId:10090, pmd:'0015/0001', types:['벌레','독'], atks:[A('더블니들','벌레','multihit',32,0.72,102,HGA,0,{hits:4}), A('독찌르기','독','single',92,0.68,86,HGA,1)] } }] },
+  alakazam:    { kind:'mega', badge:'메가', forms:[{ stone:'alakazite', spec:{ name:'메가후딘', apiId:10037, pmd:'0065/0001', types:['에스퍼'], atks:[A('사이코키네시스','에스퍼','chain',108,0.78,144,HGAW,0,{chains:6}), A('미래예지','에스퍼','splash',138,1.45,148,HGAW,0,{splashR:48})] } }] },
+  kangaskhan:  { kind:'mega', badge:'메가', forms:[{ stone:'kangaskhanite', spec:{ name:'메가캥카', apiId:10039, pmd:'0115/0001', types:['노말'], atks:[A('부자유친 연격','노말','multihit',44,0.88,88,HGA,1,{hits:4}), A('그로우펀치','격투','single',112,1.12,78,HG,1,{knock:22})] } }] },
+  pinsir:      { kind:'mega', badge:'메가', forms:[{ stone:'pinsirite', spec:{ name:'메가쁘사이저', apiId:10040, pmd:'0127/0001', types:['벌레','비행'], atks:[A('스카이스킨 기가임팩트','비행','line',134,1.15,122,HGA,0,{knock:20}), A('시저크로스','벌레','cone',96,0.92,94,HGA,1,{deg:64})] } }] },
+  aerodactyl:  { kind:'mega', badge:'메가', forms:[{ stone:'aerodactylite', spec:{ name:'메가프테라', apiId:10042, pmd:'0142/0001', types:['바위','비행'], atks:[A('스톤에지','바위','splash',126,1.05,144,HGA,0,{splashR:46}), A('스카이아택','비행','line',138,1.32,148,HGA,0)] } }] },
+  ampharos_t:  { kind:'mega', badge:'메가', forms:[{ stone:'ampharosite', spec:{ name:'메가전룡', apiId:10045, pmd:'0181/0001', types:['전기','드래곤'], atks:[A('용의파동','드래곤','line',122,1.25,138,HGAW,0,{stun:0.95}), A('번개','전기','chain',88,1.08,132,HGAW,0,{chains:5,stun:0.65})] } }] },
+  steelix:     { kind:'mega', badge:'메가', forms:[{ stone:'steelixite', spec:{ name:'메가강철톤', apiId:10072, pmd:'0208/0001', types:['강철','땅'], atks:[A('모래지옥 쇄도','땅','full',128,1.52,108,HGW,0,{slow:0.35,slowT:2.6}), A('헤비봄버','강철','cone',132,1.18,96,HG,1,{deg:68,knock:26})] } }] },
+  scizor:      { kind:'mega', badge:'메가', forms:[{ stone:'scizorite', spec:{ name:'메가핫삼', apiId:10046, pmd:'0212/0001', types:['벌레','강철'], atks:[A('불릿펀치','강철','single',86,0.42,74,HGA,1), A('시저크로스','벌레','cone',124,1.15,92,HGA,1,{deg:66})] } }] },
+  heracross:   { kind:'mega', badge:'메가', forms:[{ stone:'heracronite', spec:{ name:'메가헤라크로스', apiId:10047, pmd:'0214/0001', types:['벌레','격투'], atks:[A('바늘미사일','벌레','multihit',36,1.05,126,HGA,0,{hits:5}), A('록블라스트','바위','splash',118,1.32,124,HGA,0,{splashR:44})] } }] },
+  houndoom:    { kind:'mega', badge:'메가', forms:[{ stone:'houndoominite', spec:{ name:'메가헬가', apiId:10048, pmd:'0229/0001', types:['악','불꽃'], atks:[A('지옥불 화염','불꽃','cone',114,0.98,124,HGAW,0,{deg:64,burn:1}), A('악의파동','악','splash',108,1.25,130,HGAW,0,{splashR:46})] } }] },
+  tyranitar:   { kind:'mega', badge:'메가', forms:[{ stone:'tyranitarite', spec:{ name:'메가마기라스', apiId:10049, pmd:'0248/0001', types:['바위','악'], atks:[A('스톤에지','바위','splash',154,1.32,134,HGAW,0,{splashR:54}), A('깨물어부수기','악','cone',126,0.96,102,HGA,1,{deg:64})] } }] },
+  mawile:      { kind:'mega', badge:'메가', forms:[{ stone:'mawilite', spec:{ name:'메가입치트', apiId:10052, pmd:'0303/0001', types:['강철','페어리'], atks:[A('천하장사 치근거리기','페어리','single',132,0.62,74,HGA,1,{stun:0.45}), A('아이언헤드','강철','cone',118,1.08,80,HG,1,{deg:64})] } }] },
+  manectric:   { kind:'mega', badge:'메가', forms:[{ stone:'manectite', spec:{ name:'메가썬더볼트', apiId:10055, pmd:'0310/0001', types:['전기'], atks:[A('볼트체인지','전기','chain',88,0.72,132,HGAW,0,{chains:6}), A('오버히트','불꽃','splash',116,1.38,124,HGAW,0,{splashR:44,burn:1})] } }] },
+  sharpedo:    { kind:'mega', badge:'메가', forms:[{ stone:'sharpedonite', spec:{ name:'메가샤크니아', apiId:10070, pmd:'0319/0001', types:['물','악'], atks:[A('옹골찬 깨물기','악','single',122,0.58,84,HGW,1), A('아쿠아브레이크','물','line',118,1.12,126,HGW,0)] } }] },
+  camerupt:    { kind:'mega', badge:'메가', forms:[{ stone:'cameruptite', spec:{ name:'메가폭타', apiId:10087, pmd:'0323/0001', types:['불꽃','땅'], atks:[A('대분화','불꽃','splash',162,1.42,132,HGAW,0,{splashR:58,burn:1}), A('대지의힘','땅','full',124,1.65,112,HGW,0)] } }] },
+  altaria:     { kind:'mega', badge:'메가', forms:[{ stone:'altarianite', spec:{ name:'메가파비코리', apiId:10067, pmd:'0334/0001', types:['드래곤','페어리'], atks:[A('페어리 하이퍼보이스','페어리','full',102,1.22,124,HGAW,0,{slow:0.26,slowT:2.4}), A('용의파동','드래곤','line',118,1.42,136,HGAW,0)] } }] },
+  banette:     { kind:'mega', badge:'메가', forms:[{ stone:'banettite', spec:{ name:'메가다크펫', apiId:10056, pmd:'0354/0001', types:['고스트'], atks:[A('저주 도깨비불','고스트','splash',96,1.25,126,HGAWG,0,{splashR:46,burn:1,stun:0.95}), A('섀도클로','고스트','single',104,0.72,96,HGAWG,0)] } }] },
+  glalie:      { kind:'mega', badge:'메가', forms:[{ stone:'glalitite', spec:{ name:'메가얼음귀신', apiId:10074, pmd:'0362/0001', types:['얼음'], atks:[A('프리즈 대폭발','얼음','splash',148,1.38,128,HGAW,0,{splashR:56,slow:0.42,slowT:2.8,stun:0.65}), A('냉동빔','얼음','line',112,1.18,138,HGAW,0,{slow:0.35,slowT:2.4})] } }] },
+  latias:      { kind:'mega', badge:'메가', forms:[{ stone:'latiasite', spec:{ name:'메가라티아스', apiId:10062, pmd:'0380/0001', types:['드래곤','에스퍼'], atks:[A('미스트볼','에스퍼','splash',138,1.08,142,HGAW,0,{splashR:52,slow:0.35,slowT:2.8}), A('용의숨결','드래곤','cone',122,1.18,124,HGAW,0,{deg:66})] } }] },
+  latios:      { kind:'mega', badge:'메가', forms:[{ stone:'latiosite', spec:{ name:'메가라티오스', apiId:10063, pmd:'0381/0001', types:['드래곤','에스퍼'], atks:[A('러스터퍼지','에스퍼','line',178,1.05,156,HGAW,0), A('용의파동','드래곤','splash',146,1.25,142,HGAW,0,{splashR:54})] } }] },
+  lopunny:     { kind:'mega', badge:'메가', forms:[{ stone:'lopunnite', spec:{ name:'메가이어롭', apiId:10088, pmd:'0428/0001', types:['노말','격투'], atks:[A('무릎차기','격투','single',126,0.54,84,HGAWG,1), A('속이다','노말','cone',96,1.12,92,HGAWG,1,{deg:62,stun:0.65})] } }] },
+  abomasnow:   { kind:'mega', badge:'메가', forms:[{ stone:'abomasite', spec:{ name:'메가눈설왕', apiId:10060, pmd:'0460/0001', types:['풀','얼음'], atks:[A('절대 눈보라','얼음','full',118,1.28,122,HGAW,0,{slow:0.42,slowT:2.8,stun:0.55}), A('우드해머','풀','splash',126,1.35,108,HGW,0,{splashR:46,knock:18})] } }] },
+  gallade:     { kind:'mega', badge:'메가', forms:[{ stone:'galladite', spec:{ name:'메가엘레이드', apiId:10068, pmd:'0475/0001', types:['에스퍼','격투'], atks:[A('성스러운칼','격투','single',142,0.68,94,HGAW,1), A('사이코커터','에스퍼','line',134,1.08,142,HGAW,0)] } }] },
+  audino:      { kind:'mega', badge:'메가', forms:[{ stone:'audinite', spec:{ name:'메가다부니', apiId:10069, pmd:'0531/0001', types:['노말','페어리'], atks:[A('매지컬샤인','페어리','full',88,1.35,126,HGAW,0,{slow:0.25,slowT:2.2}), A('문포스','페어리','single',92,1.12,130,HGAW,0)] } }] },
+  sableye:     { kind:'mega', badge:'메가', forms:[{ stone:'sablenite', spec:{ name:'메가깜까미', apiId:10066, pmd:'0302/0001', types:['악','고스트'], atks:[A('보석방벽 속이다','악','splash',98,1.35,116,HGAWG,0,{splashR:46,stun:1.15}), A('섀도볼','고스트','chain',86,0.88,122,HGAW,0,{chains:4})] } }] },
+  dialga:      { kind:'form', badge:'오리진', forms:[{ stone:'adamant_crystal', spec:{ name:'디아루가(오리진)', apiId:10245, pmd:'', types:['강철','드래곤'], atks:[A('시간의포효','드래곤','line',198,1.72,164,HGAW,0,{stun:0.80}), A('러스터캐논','강철','line',136,1.02,148,HGAW,0)] } }] },
+  palkia:      { kind:'form', badge:'오리진', forms:[{ stone:'lustrous_globe', spec:{ name:'펄기아(오리진)', apiId:10246, pmd:'', types:['물','드래곤'], atks:[A('공간절단','드래곤','line',204,1.25,166,HGAW,0), A('아쿠아브레이크','물','full',152,1.65,128,HGAW,0,{slow:0.32,slowT:2.4})] } }] },
+  giratina:    { kind:'form', badge:'오리진', forms:[{ stone:'griseous_core', spec:{ name:'기라티나(오리진)', apiId:10007, pmd:'0487/0001', types:['고스트','드래곤'], atks:[A('용의파동','드래곤','chain',132,0.78,154,HGAW,0,{chains:6}), A('섀도다이브','고스트','full',186,1.65,132,HGAW,0)] } }] },
+  tornadus:    { kind:'form', badge:'영물', forms:[{ stone:'reveal_glass', spec:{ name:'토네로스(영물)', apiId:10019, pmd:'0641/0001', types:['비행'], atks:[A('폭풍','비행','cone',132,1.12,134,HGAW,0,{deg:70,knock:46}), A('에어슬래시','비행','line',118,0.85,148,HGAW,0)] } }] },
+  thundurus:   { kind:'form', badge:'영물', forms:[{ stone:'reveal_glass', spec:{ name:'볼트로스(영물)', apiId:10020, pmd:'0642/0001', types:['전기','비행'], atks:[A('뇌전폭풍','전기','chain',124,0.82,146,HGAW,0,{chains:6,stun:0.55}), A('번개','전기','splash',148,1.35,140,HGAW,0,{splashR:50})] } }] },
+  landorus:    { kind:'form', badge:'영물', forms:[{ stone:'reveal_glass', spec:{ name:'랜드로스(영물)', apiId:10021, pmd:'0645/0001', types:['땅','비행'], atks:[A('열사의폭풍','땅','splash',162,1.15,142,HGAW,0,{splashR:56,burn:1}), A('지진','땅','full',138,1.48,122,HGW,0,{slow:0.30,slowT:2.4})] } }] },
+  enamorus:    { kind:'form', badge:'영물', forms:[{ stone:'reveal_glass', spec:{ name:'러브로스(영물)', apiId:10249, pmd:'', types:['페어리','비행'], atks:[A('봄의폭풍','페어리','full',136,1.25,136,HGAW,0,{slow:0.34,slowT:2.6}), A('문포스','페어리','line',142,1.12,148,HGAW,0)] } }] }
 };
 
 const PARADOX_KEYS = new Set([
@@ -1944,7 +2096,38 @@ const TD_ITEMS = {
   absolite:       { cat:'stone',  name:'앱솔나이트',    price:1800, slug:'absolite', for:['absol'], desc:'5강 → 메가앱솔 각성' },
   meteor_atk:     { cat:'stone',  name:'운석핵·어택',   price:2100, slug:'red-shard', for:['deoxys'], desc:'5강 → 테오키스(어택폼) 전환' },
   meteor_spd:     { cat:'stone',  name:'운석핵·스피드', price:2100, slug:'yellow-shard', for:['deoxys'], desc:'5강 → 테오키스(스피드폼) 전환' },
-  meteor_def:     { cat:'stone',  name:'운석핵·디펜스', price:2100, slug:'blue-shard', for:['deoxys'], desc:'5강 → 테오키스(디펜스폼) 전환' }
+  meteor_def:     { cat:'stone',  name:'운석핵·디펜스', price:2100, slug:'blue-shard', for:['deoxys'], desc:'5강 → 테오키스(디펜스폼) 전환' },
+  pidgeotite:     { cat:'stone', name:'피죤투나이트',     price:1600, slug:'pidgeotite', for:['pidgeot'], desc:'5강 → 메가피죤투 각성' },
+  beedrillite:    { cat:'stone', name:'독침붕나이트',     price:1600, slug:'beedrillite', for:['beedrill'], desc:'5강 → 메가독침붕 각성' },
+  alakazite:      { cat:'stone', name:'후딘나이트',       price:1800, slug:'alakazite', for:['alakazam'], desc:'5강 → 메가후딘 각성' },
+  kangaskhanite:  { cat:'stone', name:'캥카나이트',       price:1800, slug:'kangaskhanite', for:['kangaskhan'], desc:'5강 → 메가캥카 각성' },
+  pinsirite:      { cat:'stone', name:'쁘사이저나이트',   price:1650, slug:'pinsirite', for:['pinsir'], desc:'5강 → 메가쁘사이저 각성' },
+  aerodactylite:  { cat:'stone', name:'프테라나이트',     price:1800, slug:'aerodactylite', for:['aerodactyl'], desc:'5강 → 메가프테라 각성' },
+  mewtwonite_x:   { cat:'stone', name:'뮤츠나이트X',      price:2350, slug:'mewtwonite-x', for:['mewtwo'], desc:'5강 → 메가뮤츠X 각성' },
+  ampharosite:    { cat:'stone', name:'전룡나이트',       price:1650, slug:'ampharosite', for:['ampharos_t'], desc:'5강 → 메가전룡 각성' },
+  steelixite:     { cat:'stone', name:'강철톤나이트',     price:1800, slug:'steelixite', for:['steelix'], desc:'5강 → 메가강철톤 각성' },
+  scizorite:      { cat:'stone', name:'핫삼나이트',       price:1800, slug:'scizorite', for:['scizor'], desc:'5강 → 메가핫삼 각성' },
+  heracronite:    { cat:'stone', name:'헤라크로스나이트', price:1800, slug:'heracronite', for:['heracross'], desc:'5강 → 메가헤라크로스 각성' },
+  houndoominite:  { cat:'stone', name:'헬가나이트',       price:1650, slug:'houndoominite', for:['houndoom'], desc:'5강 → 메가헬가 각성' },
+  tyranitarite:   { cat:'stone', name:'마기라스나이트',   price:1950, slug:'tyranitarite', for:['tyranitar'], desc:'5강 → 메가마기라스 각성' },
+  mawilite:       { cat:'stone', name:'입치트나이트',     price:1650, slug:'mawilite', for:['mawile'], desc:'5강 → 메가입치트 각성' },
+  manectite:      { cat:'stone', name:'썬더볼트나이트',   price:1650, slug:'manectite', for:['manectric'], desc:'5강 → 메가썬더볼트 각성' },
+  sharpedonite:   { cat:'stone', name:'샤크니아나이트',   price:1650, slug:'sharpedonite', for:['sharpedo'], desc:'5강 → 메가샤크니아 각성' },
+  cameruptite:    { cat:'stone', name:'폭타나이트',       price:1800, slug:'cameruptite', for:['camerupt'], desc:'5강 → 메가폭타 각성' },
+  altarianite:    { cat:'stone', name:'파비코리나이트',   price:1650, slug:'altarianite', for:['altaria'], desc:'5강 → 메가파비코리 각성' },
+  banettite:      { cat:'stone', name:'다크펫나이트',     price:1650, slug:'banettite', for:['banette'], desc:'5강 → 메가다크펫 각성' },
+  glalitite:      { cat:'stone', name:'얼음귀신나이트',   price:1650, slug:'glalitite', for:['glalie'], desc:'5강 → 메가얼음귀신 각성' },
+  latiasite:      { cat:'stone', name:'라티아스나이트',   price:1950, slug:'latiasite', for:['latias'], desc:'5강 → 메가라티아스 각성' },
+  latiosite:      { cat:'stone', name:'라티오스나이트',   price:1950, slug:'latiosite', for:['latios'], desc:'5강 → 메가라티오스 각성' },
+  lopunnite:      { cat:'stone', name:'이어롭나이트',     price:1650, slug:'lopunnite', for:['lopunny'], desc:'5강 → 메가이어롭 각성' },
+  abomasite:      { cat:'stone', name:'눈설왕나이트',     price:1650, slug:'abomasite', for:['abomasnow'], desc:'5강 → 메가눈설왕 각성' },
+  galladite:      { cat:'stone', name:'엘레이드나이트',   price:1800, slug:'galladite', for:['gallade'], desc:'5강 → 메가엘레이드 각성' },
+  audinite:       { cat:'stone', name:'다부니나이트',     price:1650, slug:'audinite', for:['audino'], desc:'5강 → 메가다부니 각성' },
+  sablenite:      { cat:'stone', name:'깜까미나이트',     price:1650, slug:'sablenite', for:['sableye'], desc:'5강 → 메가깜까미 각성' },
+  adamant_crystal:{ cat:'stone', name:'큰금강옥',         price:2400, slug:'adamant-orb', for:['dialga'], desc:'5강 → 디아루가(오리진) 각성' },
+  lustrous_globe: { cat:'stone', name:'큰백옥',           price:2400, slug:'lustrous-orb', for:['palkia'], desc:'5강 → 펄기아(오리진) 각성' },
+  griseous_core:  { cat:'stone', name:'큰백금옥',         price:2400, slug:'griseous-orb', for:['giratina'], desc:'5강 → 기라티나(오리진) 각성' },
+  reveal_glass:   { cat:'stone', name:'비추는거울',       price:2100, slug:'reveal-glass', for:['tornadus','thundurus','landorus','enamorus'], desc:'5강 → 사신수 4종 영물폼 각성' }
 };
 function tdItemIco(key, cls='ico-lg'){
   const it = TD_ITEMS[key], fb = PX.gem || PX.gold;
@@ -2087,7 +2270,28 @@ const V24_MECHS = {
   moltres:{ title:'쾌청 · 불새 화염 길', desc:'쾌청 날씨와 3.4초 화염 길을 남기며, 150px 안 썬더·프리져와 연결 시 각 새당 공 +12% · 공속 +10%를 얻습니다.' },
   magearna:{ title:'소울하트 포대', desc:'165px 안 적 처치마다 소울 스택(최대 10 · 스택당 공+4%)이 쌓이고, 만충 시 다음 플뢰르캐논이 반경 62px 초대형 포화로 방출됩니다.' },
   calyrex_ice:{ title:'백의울음 · 서리 창격', desc:'처치마다 공격력 +3%(최대 +36%)가 쌓이며, 블리자드랜스 착탄 지점에 2.6초 서리 장판을 생성합니다.' },
-  delibird:{ title:'산타 자루 던지기', desc:'나옹과 같은 140G로 배치해 모든 능력치(웨이브 190G · 위력 24 · 쿨 0.675s · 사거리 152)가 정확히 2배이며 선물 자루를 던집니다.' }
+  delibird:{ title:'산타 자루 던지기', desc:'나옹과 같은 140G로 배치해 모든 능력치(웨이브 190G · 위력 24 · 쿨 0.675s · 사거리 152)가 정확히 2배이며 선물 자루를 던집니다.' },
+  primal_dialga:{ title:'어둠의 시공붕괴', desc:'개발자 전용 SECRET! 범위 150 적 42% 감속·아군 공+20%, 어둠의 시간의포효 적중 시 1.1초 기절 + 2.2초 뒤 받은 피해 45%(특성 65%) 시공폭발을 일으킵니다.' },
+  zarude:{ title:'정글힐 · 파워휩', desc:'7초마다 범위 100 아군의 기절·독을 치유하고, 58도 정글힐 덩굴과 근접 파워휩으로 전선을 지탱합니다.' },
+  beedrill:{ title:'더블니들 · 메가암살', desc:'1x1 칸에서 2연타(메가 4연타) 독침 연사를 꽂는 초고속 벌레/독 암살자입니다.' },
+  pidgeot:{ title:'폭풍 강타', desc:'공중 대응 58도 에어커터와 넉백 날개치기를 쓰며, 메가 각성 시 광역 넉백 폭풍 포대가 됩니다.' },
+  alakazam:{ title:'초능력 4~6연쇄', desc:'4연쇄(메가 6연쇄) 사이코키네시스와 장거리 사이코쇼크로 다수의 적을 타격합니다.' },
+  kangaskhan:{ title:'부자유친 연격', desc:'2연타 연속펀치를 날리며, 메가 각성 시 4연타 부자유친 연격과 22px 넉백 그로우펀치를 씁니다.' },
+  pinsir:{ title:'가위자르기 파쇄', desc:'방패·보호막 적에게 1.35배 피해를 주며, 메가 각성 시 비행 관통 스카이스킨을 얻습니다.' },
+  aerodactyl:{ title:'대공 스톤 포대', desc:'공중 적에게 1.35배 피해를 주는 스톤샤워·원시의힘을 쓰며, 메가 각성 시 공속과 사거리가 급상승합니다.' },
+  steelix:{ title:'강철톤 철벽 요새', desc:'체력 1,850 강철 방벽(피해 25% 감쇄)을 세우고 22px 넉백 아이언테일을 쓰며, 메가 각성 시 모래지옥 광역 감속을 얻습니다.' },
+  houndoom:{ title:'쾌청 지옥불', desc:'쾌청 날씨에서 공격력 +22% 증폭되며, 메가 각성 시 화상 적에게 1.35배 폭딜을 꽂습니다.' },
+  manectric:{ title:'고속 연쇄 방전', desc:'1x1 칸에서 4연쇄(메가 6연쇄) 전기와 화상 오버히트를 번갈아 쏩니다.' },
+  sharpedo:{ title:'깨물어부수기 방감', desc:'적중 시 2.5초간 적 받는 피해를 +12% 늘리며, 메가 각성 시 수중 적 1.45배 폭딜을 꽂습니다.' },
+  camerupt:{ title:'화산 대분화', desc:'반경 46(메가 58) 화상 분화와 대지의힘으로 넓은 구간을 불바다로 만듭니다.' },
+  altaria:{ title:'노래 치유 지원', desc:'아군 공+12%·5.4초 치유를 제공하고, 메가 각성 시 페어리 광역 감속 하이퍼보이스를 얻습니다.' },
+  banette:{ title:'저주 도깨비불', desc:'고스트 포함 전특성 적에게 화상·0.65초(메가 0.95초) 기절을 거는 저주 서포터입니다.' },
+  glalie:{ title:'프리즈스킨 폭발', desc:'30% 감속 얼음숨결을 쓰며, 메가 각성 시 반경 56 빙결 기절 대폭발을 일으킵니다.' },
+  lopunny:{ title:'배짱 고스트 관통', desc:'1x1 근접 무릎차기가 고스트 적도 그대로 타격하며, 메가 각성 시 0.54초 초연타와 속이다 기절을 씁니다.' },
+  audino:{ title:'치유 응원 마스터', desc:'범위 112 아군 공속+15%·4초 고속 치유를 제공하며, 메가 각성 시 아군 공+18% 버프가 추가됩니다.' },
+  thundurus:{ title:'뇌전폭풍 연쇄', desc:'5연쇄(영물 6연쇄) 감전 기절 공격과 폭풍 스플래쉬를 쓰는 전기 사신수입니다.' },
+  landorus:{ title:'열사의폭풍 광역', desc:'공중 적까지 맞는 반경 48(영물 56) 화상 열사의폭풍으로 전장을 제압하는 땅 사신수입니다.' },
+  enamorus:{ title:'봄의폭풍 버퍼', desc:'아군 공+20%·속+14% 오라와 감속 봄의폭풍을 쓰며, 영물폼 각성 시 34% 전체 감속을 겁니다.' }
 };
 
 const M_LABEL = { d:'누적 피해', f:'누적 수금(G)', w:'방어/지원 웨이브', s:'아군 소환', b:'장벽 전개/방어', c:'기절·넉백 발동' };
@@ -2276,7 +2480,28 @@ const TRAIT_ROWS = [
   ['magearna','소울하트 과충전','d',5600000,'magSoul','소울 만충 10→7스택 · 방출 반경 78px 확장 및 0.8초 기절 추가'],
   ['calyrex_ice','인마일체(백)','d',5800000,'iceNeigh','블리자드랜스 빙결 확률 25%→45% · 빙결/감속 적 피해 +28%'],
   ['delibird','프레젠트','f',70000,'presentGold4','자루 던지기 명중마다 +4G 추가 수금 (나옹 특성의 2배)'],
-  ['arceus','멀티타입+','d',6500000,'multiType','신속까지 최대 약점 속성 변환 + 약점 적중 시 피해 +25%']
+  ['arceus','멀티타입+','d',6500000,'multiType','신속까지 최대 약점 속성 변환 + 약점 적중 시 피해 +25%'],
+  ['primal_dialga','시간의폭주','d',6500000,'primalTime','시공폭발 배율 45%→65% · 보스 스킬 쿨 -45% 지연 · 철벽/보호막 무시'],
+  ['zarude','리프가드','w',110,'zarudeLeaf','치유된 아군 3초 공+15% · 쾌청 시 공격력 +22%'],
+  ['beedrill','적응력(독)','d',300000,'beeAdapt','벌레·독 피해 +28% · 보스 대상 +15%'],
+  ['pidgeot','노가드(폭풍)','d',320000,'pidgeAir','공중 적 1.4배 · 폭풍/에어커터 감속 25% 추가'],
+  ['alakazam','매직가드','d',860000,'alaGuard','기절·독 완전 면역 · 상태이상 적 피해 +25%'],
+  ['kangaskhan','배짱(캥카)','d',840000,'kangaScrappy','고스트 적 타격 가능 + 보호막 적 1.4배'],
+  ['pinsir','괴력집게','d',340000,'pinsirBrk','방패·보호막 적 피해 1.55배 · 급소 +15%'],
+  ['aerodactyl','단단한발톱','d',860000,'aeroAir','공중 적 1.55배 · 보스 대상 +18%'],
+  ['steelix','모래의힘','b',135,'steelixSand','방벽 HP +25% · 모래바람 시 반사 피해 +50%'],
+  ['houndoom','선파워','d',340000,'houndSun','쾌청·화상 적 대상 피해 +35%'],
+  ['manectric','위협(전기)','d',320000,'maneIntim','방전 맞은 적 2.5초간 이속 -18% · 받는 피해 +12%'],
+  ['sharpedo','가속(상어)','d',320000,'sharpSpd','공격할 때마다 공속 +4% 누적(최대 +28%) · 수중 1.45배'],
+  ['camerupt','하드록','d',850000,'camRock','기절 지속 -50% · 화상 적 피해 +32%'],
+  ['altaria','자연회복(구름)','w',95,'altCure','치유 시 아군 3초 공속 +14% · 메가 시 공버프 +22%'],
+  ['banette','짓궂은마음(저주)','c',340,'baneCurse','기절 시간 +0.35s · 저주 적 받는 피해 +15%'],
+  ['glalie','프리즈스킨','d',340000,'glalIce','감속·빙결 적에게 피해 +32%'],
+  ['lopunny','배짱(이어롭)','d',320000,'lopScrappy','고스트·방패 적 피해 +30% · 급소 +18%'],
+  ['audino','치유의마음','w',95,'audHeal','치유 쿨 -0.8s · 치유된 아군 3.5초 공+16%'],
+  ['thundurus','축전(사신수)','d',2350000,'thunVolt','기절 지속 -50% · 비 날씨에서 공속 +25% · 연쇄 +1'],
+  ['landorus','우격다짐','d',2450000,'landForce','열사의폭풍·지진 피해 +28% · 화상 적 +18%'],
+  ['enamorus','심술꾸러기(사랑)','w',135,'enaLove','버프 오라 안 아군 공+10% 추가 · 고속/버프 적 피해 +30%']
 ];
 const V24_TRAITS = {};
 TRAIT_ROWS.forEach(([k,name,mType,goal,eff,desc])=>{ V24_TRAITS[k]={key:k,name,mType,goal,eff,desc}; });
@@ -2299,6 +2524,12 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       { dex:'0386', re:/attack/i, apply:p=>{ if(AWAKEN_INFO.deoxys?.forms?.[0]?.spec) AWAKEN_INFO.deoxys.forms[0].spec.pmd=p; } },
       { dex:'0386', re:/speed/i, apply:p=>{ if(AWAKEN_INFO.deoxys?.forms?.[1]?.spec) AWAKEN_INFO.deoxys.forms[1].spec.pmd=p; } },
       { dex:'0386', re:/defense/i, apply:p=>{ if(AWAKEN_INFO.deoxys?.forms?.[2]?.spec) AWAKEN_INFO.deoxys.forms[2].spec.pmd=p; } },
+      { dex:'0483', re:/primal/i, apply:p=>{ if(TOWERS.primal_dialga) TOWERS.primal_dialga.pmd=p; } },
+      { dex:'0483', re:/origin/i, apply:p=>{ if(AWAKEN_INFO.dialga?.forms?.[0]?.spec) AWAKEN_INFO.dialga.forms[0].spec.pmd=p; } },
+      { dex:'0484', re:/origin/i, apply:p=>{ if(AWAKEN_INFO.palkia?.forms?.[0]?.spec) AWAKEN_INFO.palkia.forms[0].spec.pmd=p; } },
+      { dex:'0905', re:/therian/i, apply:p=>{ if(AWAKEN_INFO.enamorus?.forms?.[0]?.spec) AWAKEN_INFO.enamorus.forms[0].spec.pmd=p; } },
+      { dex:'0658', re:/ash/i, apply:p=>{ if(LUX_SKINS.greninja) LUX_SKINS.greninja.pmd=p; } },
+      { dex:'0901', re:/bloodmoon/i, apply:p=>{ if(LUX_SKINS.ursaluna) LUX_SKINS.ursaluna.pmd=p; } },
       { dex:'1024', re:/terastal/i, apply:p=>{
         if(TOWERS.terapagos_t?.sup?.wall) TOWERS.terapagos_t.sup.wall.pmd=p;
         if(AWAKEN_INFO.terapagos_t?.forms?.[0]?.spec) AWAKEN_INFO.terapagos_t.forms[0].spec.pmd=p;
@@ -2318,7 +2549,7 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       gallade:'0475', corviknight:'0823', dondozo:'0977', annihilape:'0979', baxcalibur:'0998', archaludon:'1018', eternatus:'0890',
       kleavor:'0900', ursaluna:'0901', basculegion:'0902', sneasler:'0903', overqwil:'0904', kingambit:'0983',
       chi_yu:'1004', chien_pao:'1002', wo_chien:'1001', decidueye:'0724', chandelure:'0609', gliscor:'0472',
-      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025', plusle:'0311', minun:'0312', magearna:'0801', ditto:'0132', wobbuffet:'0202', sceptile:'0254', gyarados:'0130', aggron:'0306', absol:'0359', jirachi:'0385', deoxys:'0386', articuno:'0144', moltres:'0146', delibird:'0225'
+      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025', plusle:'0311', minun:'0312', magearna:'0801', ditto:'0132', wobbuffet:'0202', sceptile:'0254', gyarados:'0130', aggron:'0306', absol:'0359', jirachi:'0385', deoxys:'0386', articuno:'0144', moltres:'0146', delibird:'0225', zarude:'0893', enamorus:'0905', pidgeot:'0018', beedrill:'0015', alakazam:'0065', kangaskhan:'0115', pinsir:'0127', aerodactyl:'0142', steelix:'0208', houndoom:'0229', manectric:'0310', sharpedo:'0319', camerupt:'0323', altaria:'0334', banette:'0354', glalie:'0362', lopunny:'0428', audino:'0531', thundurus:'0642', landorus:'0645'
     };
     Object.entries(DIRECT_DEX).forEach(([k,dex])=>{
       const e=tr[dex];
@@ -2508,6 +2739,12 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v4.3', title:'SECRET 어둠의 디아루가 · 고급 스킨 4종(본체 교체) · 메가 27종 · 오리진/영물 · 영문/숫자 도트 키보드', items:[
+    '<strong>SECRET 등급 &amp; [어둠의 디아루가] 추가:</strong> 일반 뽑기·상자에서 등장하지 않는 <strong>개발자 전용 시크릿 포켓몬</strong>! 범위 150 적 42% 감속·아군 공+20%, 1.1초 기절 + 2.2초 시공폭발 [어둠의 시간의포효]를 사용합니다.',
+    '<strong>고급 전용 스킨 4종(공식 특수 도트 통째 교체) &amp; 구 스킨 환급:</strong> 기존 파츠형 고급 스킨 10종을 삭제하고 보유 시 <strong>개당 20,000G + 1,000젬</strong>을 자동 환급했습니다. 고급 스킨 상자(<strong>80,000G / 18,000젬</strong>)에서 <strong>지우개굴닌자 · 지우모자(오리지널) 피카츄 · 다다 자루도(신규 SR 자루도 추가) · 붉은달 다투곰</strong> 4종을 실제 공식 대체 도트 + 전용 공격/스펙으로 만나보세요!',
+    '<strong>신규 포켓몬 21종(총 206종) · 5강 각성 34종 대거 추가:</strong> 미보유 메가진화 원본 16종 + <strong>메가진화 27종</strong>(메가뮤츠X·메가핫삼·메가마기라스·메가라티남매 등), <strong>오리진폼 3종</strong>(디아루가·펄기아·기라티나), <strong>영물폼 4종</strong>(토네로스·볼트로스·랜드로스·러브로스)과 전용 각성 도구 31종을 추가했습니다.',
+    '<strong>인게임 도트 키보드 영문·숫자 지원 &amp; 로그인/코드 전면 적용:</strong> 도트 타자에 숫자 0~9·영문 QWERTY·특수문자·비밀번호 마스킹을 추가해, 로그인·회원가입·쿠폰 입력에서도 외부 OS 키보드 없이 도트 타자로 입력할 수 있습니다.'
+  ]},
   { ver:'v4.2', title:'프로필 스킨 겹침 해결 · 스킨 파츠 재배정 · 패러독스 상자 리워크 · 로컬 로그인 · 고급 전용 스킨 10종', items:[
     '<strong>프로필/카드 장신구 겹침 해결 &amp; 스킨 퀄리티 개편:</strong> 카드·파티·전투 덱 바에서 포켓몬 얼굴을 가리던 큰 모자 오버레이를 제거하고, <strong>우상단 깔끔한 도트 파츠 뱃지 + 테마 테두리</strong>로 바꿨습니다. 필드에서는 실제 스프라이트 머리 좌표(<code>headX</code>)를 자동 계산해 얹으며, <strong>레쿠쟈·프리져·백마 버드렉스·리자몽·루카리오·한카리아스·지라치</strong> 등 어색하던 파츠를 성탄 후광/방울 리본/미니 리스로 교체했습니다.',
     '<strong>패러독스 상자 개봉 연출 리워크:</strong> 보라색 네모 상자를 폐기하고 <strong>에리어 제로 테라 크리스탈 상자</strong>(본체·뚜껑 분리 + 육각 만다라 + 고대/미래 스캔라인 + 번개 균열 + 수직 테라 빔)로 전면 리워크했습니다. 선물 상자 재화 아이콘 프리로딩도 보강했습니다.',
@@ -2635,7 +2872,7 @@ function defaultSave(){
     begClaimed:{}, achClaimed:{},
     daily:{date:t,kills:0,waves:0,gacha:0,clears:0,claimed:{}},
     roulette:{date:t,freeLeft:1,bonusLeft:0,bonusEarned:false},
-    v13Gift:true, v14Init:true, v25Init:true, v28ParadoxConverted:true, v281KMConverted:true
+    v13Gift:true, v14Init:true, v25Init:true, v28ParadoxConverted:true, v281KMConverted:true, v43LuxSkinRefunded:true
   };
 }
 
@@ -2760,6 +2997,19 @@ function loadSave(){
       delete save.owned[oldK]; save.gold += refundG;
     }
   });
+  // v4.3 Delete old v4.2 luxury skins & refund 20,000G + 1,000 Gems per owned old luxury skin
+  if (!save.v43LuxSkinRefunded) {
+    const oldLuxKeys = Object.keys(save.luxSkins || {}).filter(k => save.luxSkins[k]);
+    save.v43LuxSkinRefunded = true;
+    if (oldLuxKeys.length > 0) {
+      const refG = oldLuxKeys.length * 20000, refGem = oldLuxKeys.length * 1000;
+      save.gold += refG; save.gems += refGem;
+      save.luxSkins = {};
+      Object.keys(save.skinEquip || {}).forEach(k => { if (save.skinEquip[k] === 'lux') save.skinEquip[k] = 'none'; });
+      changed = true;
+      setTimeout(() => showToast(`구 고급 스킨 ${oldLuxKeys.length}종 정리 → +${refG.toLocaleString()}G · +${refGem.toLocaleString()}젬 환급!`), 600);
+    }
+  }
   // Migrate legacy hero_crest on Zacian/Zamazenta/Necrozma to their dedicated stones
   if (save.equip.f_zacian === 'hero_crest') { save.equip.f_zacian = 'rusted_sword'; changed = true; }
   if (save.equip.zamazenta === 'hero_crest') { save.equip.zamazenta = 'rusted_shield'; changed = true; }
@@ -2797,7 +3047,7 @@ function getActiveSkinType(k){
 function isXmasSkinOn(k){ return getActiveSkinType(k)==='xmas'; }
 function isLuxSkinOn(k){ return getActiveSkinType(k)==='lux'; }
 function getActiveLuxSkin(k){ return getActiveSkinType(k)==='lux' ? LUX_SKINS[k] : null; }
-function getDrawSkinArg(k){ const t=getActiveSkinType(k); return t==='lux' ? ('lux:'+k) : (t==='xmas' ? k : null); }
+function getDrawSkinArg(k){ if(k==='primal_dialga') return 'primal'; const t=getActiveSkinType(k); return t==='lux' ? ('lux:'+k) : (t==='xmas' ? k : null); }
 window.setSkinEquip=function(k, mode){
   if(mode==='lux'&&!hasLuxSkin(k)) return;
   if(mode==='xmas'&&!hasXmasSkin(k)) return;
@@ -3072,7 +3322,7 @@ function matchSingleText(raw,q){
 }
 function matchesQuery(query,fields){ const q=String(query||'').replace(/\s+/g,'').toLowerCase(); return !q||fields.some(f=>matchSingleText(f,q)); }
 
-const RAR_RANK={UR:0,SSR:1,SR:2,R:3};
+const RAR_RANK={SECRET:-1,UR:0,SSR:1,SR:2,R:3};
 const BOSS_ORDER={boss_pidgeot:1,boss_onix:2,boss_gengar:3,boss_gyarados:4,boss_aggron:5,boss_mewtwo:6,boss_rayquaza:7,boss_m_mewtwo:8,boss_eternatus:9,boss_eternamax:10,boss_delibird:11};
 let towerSortMode='rar', enemySortMode='dex';
 const TOWER_SORT_LBL={rar:'등급순',dex:'도감순',cost:'코스트순',name:'가나다순'};
@@ -3096,41 +3346,111 @@ function sortEnemies(list,mode){
   });
 }
 
-const KB={open:false,shift:false,ctx:'deck',bufs:{deck:[],dex_t:[],dex_e:[]}};
+const KB={
+  open:false, shift:false, mode:'ko', ctx:'deck',
+  bufs:{deck:[],dex_t:[],dex_e:[],au_id:[],au_pw:[],rg_id:[],rg_nick:[],rg_pw:[],code:[]}
+};
+const KB_META={
+  deck:    { lbl:'보유 검색',   ph:'이름 · 초성(ㅍㅋㅊ) · 타입', max:14, defMode:'ko',  pw:false, box:'sBox',      txt:'sBoxTxt',     clr:'sBoxClr' },
+  dex_t:   { lbl:'도감 검색',   ph:'이름 · 초성(ㅍㅋㅊ) · 타입', max:14, defMode:'ko',  pw:false, box:'sBox',      txt:'sBoxTxt',     clr:'sBoxClr' },
+  dex_e:   { lbl:'적 도감',     ph:'적 이름 · 초성 · 특성',      max:14, defMode:'ko',  pw:false, box:'sBox',      txt:'sBoxTxt',     clr:'sBoxClr' },
+  au_id:   { lbl:'아이디',      ph:'영문/숫자/_ 3~16자',         max:16, defMode:'en',  pw:false, box:'auIdBox',   txt:'auIdTxt',     clr:null },
+  au_pw:   { lbl:'비밀번호',    ph:'비밀번호 4자 이상',          max:20, defMode:'en',  pw:true,  box:'auPwBox',   txt:'auPwTxt',     clr:null },
+  rg_id:   { lbl:'새 아이디',   ph:'영문/숫자/_ 3~16자',         max:16, defMode:'en',  pw:false, box:'rgIdBox',   txt:'rgIdTxt',     clr:null },
+  rg_nick: { lbl:'닉네임',      ph:'표시 이름 1~10자',           max:10, defMode:'ko',  pw:false, box:'rgNickBox', txt:'rgNickTxt',   clr:null },
+  rg_pw:   { lbl:'비밀번호',    ph:'비밀번호 4자 이상',          max:20, defMode:'en',  pw:true,  box:'rgPwBox',   txt:'rgPwTxt',     clr:null },
+  code:    { lbl:'쿠폰 코드',   ph:'영문·숫자 코드 입력',        max:24, defMode:'en',  pw:false, box:'redeemBox', txt:'redeemTxt',   clr:null }
+};
 const R1_B=['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'], R1_S=['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'];
 const R2=['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'], R3=['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ'];
+const EN_NUM=['1','2','3','4','5','6','7','8','9','0'];
+const EN_R1=['q','w','e','r','t','y','u','i','o','p'];
+const EN_R2=['a','s','d','f','g','h','j','k','l'];
+const EN_R3=['z','x','c','v','b','n','m'];
+const NUM_R1=['1','2','3','4','5','6','7','8','9','0'];
+const NUM_R2=['_','-','!','@','#','$','%','&','*'];
+const NUM_R3=['.','?','+','=','/','(',')'];
+
 function getQuery(ctx){ return composeHangul(KB.bufs[ctx]||[]); }
+function fmtKbVal(ctx){
+  const m=KB_META[ctx]||KB_META.deck, q=getQuery(ctx);
+  if(!q) return '';
+  return m.pw ? '•'.repeat(q.length) : q;
+}
 function renderKeyboard(){
   const el=document.getElementById('dotKeyboard'), app=document.getElementById('app');
   if(!KB.open){ el.classList.add('hidden'); app.classList.remove('kb-open'); return; }
   el.classList.remove('hidden'); app.classList.add('kb-open');
-  const q=getQuery(KB.ctx), r1=KB.shift?R1_S:R1_B;
+  const m=KB_META[KB.ctx]||KB_META.deck, disp=fmtKbVal(KB.ctx);
+  const modeLbl=KB.mode==='ko'?'한글':(KB.mode==='en'?(KB.shift?'ENG':'eng'):'숫자');
+  let rowsHtml='';
+  if(KB.mode==='ko'){
+    const r1=KB.shift?R1_S:R1_B;
+    rowsHtml=`
+      <div class="kb-row">${EN_NUM.map(k=>`<button class="kb-key sm" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
+      <div class="kb-row">${r1.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
+      <div class="kb-row" style="padding:0 10px;">${R2.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
+      <div class="kb-row"><button class="kb-key fn ${KB.shift?'on':''}" onclick="kbShift()">⇧쌍</button>${R3.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}<button class="kb-key del" onclick="kbBack()">←지움</button></div>
+      <div class="kb-row"><button class="kb-key fn on" onclick="kbCycleMode()">한/영</button><button class="kb-key fn" onclick="kbType('_')">_</button><button class="kb-key fn" style="flex:2.4;" onclick="kbType(' ')">띄어쓰기</button><button class="kb-key ok" onclick="kbClose()">입력 완료</button></div>`;
+  } else if(KB.mode==='en'){
+    const up=k=>KB.shift?k.toUpperCase():k;
+    rowsHtml=`
+      <div class="kb-row">${EN_NUM.map(k=>`<button class="kb-key sm" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
+      <div class="kb-row">${EN_R1.map(k=>`<button class="kb-key" onclick="kbType('${up(k)}')">${up(k)}</button>`).join('')}</div>
+      <div class="kb-row" style="padding:0 10px;">${EN_R2.map(k=>`<button class="kb-key" onclick="kbType('${up(k)}')">${up(k)}</button>`).join('')}</div>
+      <div class="kb-row"><button class="kb-key fn ${KB.shift?'on':''}" onclick="kbShift()">⇧대</button>${EN_R3.map(k=>`<button class="kb-key" onclick="kbType('${up(k)}')">${up(k)}</button>`).join('')}<button class="kb-key del" onclick="kbBack()">←지움</button></div>
+      <div class="kb-row"><button class="kb-key fn on" onclick="kbCycleMode()">영/숫</button><button class="kb-key fn" onclick="kbType('_')">_</button><button class="kb-key fn" style="flex:2.4;" onclick="kbType(' ')">띄어쓰기</button><button class="kb-key ok" onclick="kbClose()">입력 완료</button></div>`;
+  } else {
+    rowsHtml=`
+      <div class="kb-row">${NUM_R1.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
+      <div class="kb-row" style="padding:0 6px;">${NUM_R2.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
+      <div class="kb-row">${NUM_R3.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}<button class="kb-key del" onclick="kbBack()">←지움</button></div>
+      <div class="kb-row"><button class="kb-key fn on" onclick="kbCycleMode()">숫/한</button><button class="kb-key fn" style="flex:2.4;" onclick="kbType(' ')">띄어쓰기</button><button class="kb-key ok" onclick="kbClose()">입력 완료</button></div>`;
+  }
   el.innerHTML=`
-    <div class="kb-head"><span style="font-size:9px;color:#38bdf8;flex-shrink:0;">도트타자</span>
-      <div class="kb-disp" id="kbDisp">${q||'<span style="color:#64748b;">이름 · 초성(ㅍㅋㅊ) · 타입 입력</span>'}<span class="kb-cur"></span></div>
-      <button class="s-clr" onclick="kbClear()">전체지움</button></div>
-    <div class="kb-row">${r1.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
-    <div class="kb-row" style="padding:0 10px;">${R2.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}</div>
-    <div class="kb-row"><button class="kb-key fn ${KB.shift?'on':''}" onclick="kbShift()">⇧쌍</button>${R3.map(k=>`<button class="kb-key" onclick="kbType('${k}')">${k}</button>`).join('')}<button class="kb-key del" onclick="kbBack()">←지움</button></div>
-    <div class="kb-row"><button class="kb-key fn" onclick="kbType('X')">X</button><button class="kb-key fn" onclick="kbType('Y')">Y</button><button class="kb-key fn" style="flex:2.6;" onclick="kbType(' ')">띄어쓰기</button><button class="kb-key ok" onclick="kbClose()">검색 완료</button></div>`;
+    <div class="kb-head"><span style="font-size:9px;color:#38bdf8;flex-shrink:0;">${m.lbl}·${modeLbl}</span>
+      <div class="kb-disp" id="kbDisp">${disp||`<span style="color:#64748b;">${m.ph}</span>`}<span class="kb-cur"></span></div>
+      <button class="s-clr" onclick="kbClear()">지움</button></div>
+    ${rowsHtml}`;
 }
 function syncLiveSearch(){
-  const ctx=KB.ctx, q=getQuery(ctx);
-  const d=document.getElementById('kbDisp'); if(d) d.innerHTML=(q||'<span style="color:#64748b;">이름 · 초성(ㅍㅋㅊ) · 타입 입력</span>')+'<span class="kb-cur"></span>';
-  const bt=document.getElementById('sBoxTxt'); if(bt) bt.innerHTML=q||'<span class="s-ph">포켓몬 검색 (도트 타자 · 초성 가능)</span>';
-  const cb=document.getElementById('sBoxClr'); if(cb) cb.classList.toggle('hidden',!q);
+  const ctx=KB.ctx, m=KB_META[ctx]||KB_META.deck, q=getQuery(ctx), disp=fmtKbVal(ctx);
+  const d=document.getElementById('kbDisp'); if(d) d.innerHTML=(disp||`<span style="color:#64748b;">${m.ph}</span>`)+'<span class="kb-cur"></span>';
+  const bt=document.getElementById(m.txt); if(bt) bt.innerHTML=disp||`<span class="${m.box==='sBox'?'s-ph':'ph'}">${m.ph}</span>`;
+  if(m.clr){ const cb=document.getElementById(m.clr); if(cb) cb.classList.toggle('hidden',!q); }
   if(ctx==='deck'){ const g=document.getElementById('ownedGrid'); if(g) g.innerHTML=buildTowerCardsHtml(getFilteredOwnedTowers(),'owned'); }
   else if(ctx==='dex_t'){ const g=document.getElementById('dexGrid'); if(g) g.innerHTML=buildTowerCardsHtml(getFilteredDexTowers(),'dex'); }
   else if(ctx==='dex_e'){ const g=document.getElementById('dexGrid'); if(g) g.innerHTML=buildEnemyCardsHtml(getFilteredDexEnemies()); }
 }
-window.openKb=function(ctx){ SFX.click(); KB.ctx=ctx; KB.open=true; KB.shift=false; renderKeyboard(); document.getElementById('sBox')?.classList.add('active'); };
-window.kbClose=function(){ SFX.click(); KB.open=false; KB.shift=false; renderKeyboard(); document.getElementById('sBox')?.classList.remove('active'); };
-window.kbType=function(ch){ SFX.tone(620,0.022,'square',0.018); const b=KB.bufs[KB.ctx]; if(b.length>=14) return; b.push(ch); if(KB.shift){KB.shift=false;renderKeyboard();} syncLiveSearch(); };
+function clearActiveKbBoxHighlights(){
+  Object.values(KB_META).forEach(m=>{ document.getElementById(m.box)?.classList.remove('active'); });
+}
+window.openKb=function(ctx){
+  SFX.click();
+  clearActiveKbBoxHighlights();
+  KB.ctx=ctx; KB.open=true; KB.shift=(ctx==='code');
+  KB.mode=(KB_META[ctx]?.defMode)||'ko';
+  renderKeyboard();
+  document.getElementById(KB_META[ctx]?.box)?.classList.add('active');
+};
+window.kbClose=function(){ SFX.click(); KB.open=false; KB.shift=false; clearActiveKbBoxHighlights(); renderKeyboard(); };
+window.kbCycleMode=function(){ SFX.click(); const o=['ko','en','num']; KB.mode=o[(o.indexOf(KB.mode)+1)%3]; KB.shift=false; renderKeyboard(); };
+window.kbType=function(ch){
+  SFX.tone(620,0.022,'square',0.018);
+  const m=KB_META[KB.ctx]||KB_META.deck, b=KB.bufs[KB.ctx];
+  if(getQuery(KB.ctx).length>=m.max && KB.mode!=='ko') return;
+  if(b.length>=m.max*3) return;
+  if(KB.ctx==='code') ch=ch.toUpperCase();
+  b.push(ch);
+  if(KB.shift && KB.mode==='ko'){ KB.shift=false; renderKeyboard(); }
+  syncLiveSearch();
+};
 window.kbBack=function(){ SFX.tone(360,0.025,'triangle',0.02); const b=KB.bufs[KB.ctx]; if(b.length) b.pop(); syncLiveSearch(); };
-window.kbClear=function(ev,cOvr){ if(ev) ev.stopPropagation(); SFX.click(); const c=cOvr||KB.ctx; KB.bufs[c]=[]; if(KB.open&&KB.ctx===c) syncLiveSearch(); else renderLobby(); };
+window.kbClear=function(ev,cOvr){ if(ev) ev.stopPropagation(); SFX.click(); const c=cOvr||KB.ctx; KB.bufs[c]=[]; if(KB.open&&KB.ctx===c) syncLiveSearch(); else { const m=KB_META[c]; if(m&&m.txt){ const bt=document.getElementById(m.txt); if(bt) bt.innerHTML=`<span class="${m.box==='sBox'?'s-ph':'ph'}">${m.ph}</span>`; } if(c==='deck'||c==='dex_t'||c==='dex_e') renderLobby(); } };
 window.kbShift=function(){ SFX.click(); KB.shift=!KB.shift; renderKeyboard(); };
 window.cycleTowerSort=function(){ const o=['rar','dex','cost','name']; towerSortMode=o[(o.indexOf(towerSortMode)+1)%4]; SFX.click(); renderLobby(); };
 window.cycleEnemySort=function(){ const o=['dex','hp','spd','name']; enemySortMode=o[(o.indexOf(enemySortMode)+1)%4]; SFX.click(); renderLobby(); };
+
 function makeSearchToolbarHtml(ctx,sortLbl,sortFn){
   const q=getQuery(ctx), act=KB.open&&KB.ctx===ctx;
   return `<div class="s-tools"><div id="sBox" class="s-box ${act?'active':''}" onclick="openKb('${ctx}')"><span id="sBoxTxt" class="s-txt">${q||'<span class="s-ph">포켓몬 검색 (도트 타자 · 초성 가능)</span>'}</span><button id="sBoxClr" class="s-clr ${q?'':'hidden'}" onclick="kbClear(event,'${ctx}')">X</button></div><button class="px-btn slate s-sort" onclick="${sortFn}()">정렬:${sortLbl}</button></div>`;
@@ -3148,10 +3468,10 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v4.2 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v4.3 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
-    const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)+':'+(isXmasSkinOn(k)?1:0)).join('|');
+    const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)+':'+(getActiveSkinType(k)||0)).join('|');
     if(sig!==lastPlateSig){
       lastPlateSig=sig;
       document.getElementById('plateLayer').innerHTML=showIds.map((k,i)=>{
@@ -3164,7 +3484,7 @@ function drawStadium(now){
       const t=TOWERS[k]; if(!t) return;
       const x=xs[i], y=82, ang=[Math.PI/2,0,-Math.PI/2,Math.PI][Math.floor((now+i*900)/2200)%4];
       g.fillStyle='rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(x,y+3,12,4,0,0,Math.PI*2); g.fill();
-      drawMon(g,t.pmd,t.apiId,ang,now*0.005,x,y,t.size===3?34:(t.size===1?22:28),isShiny(k),getDrawSkinArg(k));
+      const _ds=getDispSprite(k); drawMon(g,_ds.pmd,_ds.apiId,ang,now*0.005,x,y,t.size===3?34:(t.size===1?22:28),isShiny(k),getDrawSkinArg(k));
     });
   }
   requestAnimationFrame(drawStadium);
@@ -3190,6 +3510,7 @@ function openModal(title,html,closable=true){
 }
 function closeModal(){
   if(edexRaf){ cancelAnimationFrame(edexRaf); edexRaf=null; }
+  if(KB.open && !['deck','dex_t','dex_e'].includes(KB.ctx)){ KB.open=false; KB.shift=false; clearActiveKbBoxHighlights(); renderKeyboard(); }
   const ov=document.getElementById('modalOv');
   ov.classList.add('hidden'); ov.onclick=null;
   if(G && G.active && !G.ended && G._modalPrevPaused!==undefined){
@@ -3219,7 +3540,9 @@ function getTowerLimit(key){
   const t=TOWERS[key]; if(!t) return 3;
   if(t.key==='delibird') return 3;
   if(t.cat==='농장') return t.rar==='UR'?1:(t.rar==='R'?3:2);
-  if(t.cat==='지원'||t.cat==='소환'||t.cat==='장벽'||t.rar==='UR'||AWAKEN_INFO[key]) return 2;
+  if(t.rar==='SECRET') return 1;
+  if(t.cat==='지원'||t.cat==='소환'||t.cat==='장벽'||t.rar==='UR') return 2;
+  if(AWAKEN_INFO[key]) return t.rar==='R'?3:2;
   if(t.rar==='SSR') return 3; if(t.rar==='SR') return 4; return 5;
 }
 function isAllBlockList(arr){ return Array.isArray(arr)&&arr.includes('지상')&&arr.includes('공중')&&arr.includes('수중')&&arr.includes('고스트'); }
@@ -3336,7 +3659,7 @@ function renderTowerInspector(t){
   const pRole=PARADOX_ROLES[t.key]?`<div class="tbox" style="border-color:#22d3ee;"><span class="role-tag">패러독스 특화</span><strong style="color:#a5f3fc;">${PARADOX_ROLES[t.key]}</strong></div>`:'';
   return `<div class="px-panel" style="padding:8px;display:flex;flex-direction:column;gap:5px;border-color:#60a5fa;font-size:10px;">
     <div style="display:flex;gap:8px;align-items:center;">
-      <span style="background:#090e1d;border:2px solid ${isXmasSkinOn(t.key)?'#ef4444':'#3b4f82'};display:inline-flex;">${monImgHtml(t.key,t.apiId,shOn,48)}</span>
+      <span style="background:#090e1d;border:2px solid ${isLuxSkinOn(t.key)?'#facc15':(isXmasSkinOn(t.key)?'#ef4444':'#3b4f82')};display:inline-flex;">${monImgHtml(t.key,t.apiId,shOn,48)}</span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:12px;color:#facc15;">${shOn?'★':''}${t.name} <span class="rb rb-${t.rar}">${t.rar}</span> 기본Lv.${ow.lv}</div>
         <div style="margin:2px 0;">${typeTags(t.types)} <span class="pill" style="font-size:8px;color:#38bdf8;">${t.size}x${t.size}칸 · ${t.cost}G · ${t.cat}/${t.stage}</span>${getTowerExtraRoles(t).map(r=>`<span class="erole-pill">${r}</span>`).join('')} <span class="pill" style="font-size:8px;color:#facc15;border-color:#ca8a04;">최대 ${lim}기</span></div>
@@ -3381,7 +3704,7 @@ function passMultiFilter(t){
   return true;
 }
 function makeMultiFilterHtml(){
-  const rars=['all','R','SR','SSR','UR'], specs=curTab==='dex'?[['all','전체'],['owned','보유'],['unowned','미보유'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']]:[['all','전체'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']];
+  const rars=['all','R','SR','SSR','UR','SECRET'], specs=curTab==='dex'?[['all','전체'],['owned','보유'],['unowned','미보유'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']]:[['all','전체'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']];
   const tStyle=fType!=='all'?`background:${TYPE_COL[fType]||'#223057'};color:#fff;border-color:#facc15;text-shadow:1px 1px 0 #000;`:'';
   return `<div class="flt-bar">
     <div class="flt-row">
@@ -3428,7 +3751,7 @@ function buildTowerCardsHtml(list,mode){
     const has=!!save.owned[t.key];
     return `<div class="c-tile rar-${t.rar} ${has?'':'locked'}" onclick="openTowerDexItem('${t.key}')">
       <span class="sz-badge">${t.size}x${t.size}</span><span class="cat-badge">${t.cat}</span>
-      <img src="${apiUrl(t.apiId,sh)}" alt="">
+      ${monImgHtml(t.key,t.apiId,sh,38)}
       <div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sh?'★':''}${t.name}</div>
       <div style="font-size:7.5px;color:#fef08a;">#${String(t.id).padStart(3,'0')} · ${t.rar}</div>${meta}</div>`;
   }).join('');
@@ -3653,10 +3976,10 @@ function renderLobby(){
             <strong style="font-size:11px;color:#fef08a;">${ico('shiny')} 고급 스킨 상자 (전용 ${lOwnCnt}/${Object.keys(LUX_SKINS).length}종)</strong>
             <button class="px-btn slate" style="padding:2px 6px;font-size:8.5px;" onclick="openLuxSkinPoolModal()">목록</button>
           </div>
-          <div style="font-size:8px;color:#e9d5ff;line-height:1.35;">전용 스킨 장착 시 <strong>공격 방식 변경 · 스펙 상승 · 전용 이펙트!</strong> (저등급 9종 + 개굴닌자)</div>
+          <div style="font-size:8px;color:#e9d5ff;line-height:1.35;">실제 공식 특수 도트 교체! <strong>지우개굴닌자 · 지우모자 피카츄 · 다다 자루도 · 붉은달 다투곰</strong></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-            <button class="px-btn lux" style="padding:6px 3px;font-size:9px;" ${save.gold<20000?'disabled':''} onclick="buyLuxSkinBox('gold')">${ico('gold')} 20,000G (확정)</button>
-            <button class="px-btn mega" style="padding:6px 3px;font-size:9px;" ${save.gems<4500?'disabled':''} onclick="buyLuxSkinBox('gem')">${ico('gem')} 4,500젬 (확정)</button>
+            <button class="px-btn lux" style="padding:6px 3px;font-size:9px;" ${save.gold<80000?'disabled':''} onclick="buyLuxSkinBox('gold')">${ico('gold')} 80,000G (확정)</button>
+            <button class="px-btn mega" style="padding:6px 3px;font-size:9px;" ${save.gems<18000?'disabled':''} onclick="buyLuxSkinBox('gem')">${ico('gem')} 18,000젬 (확정)</button>
           </div>
         </div>`;
       const pboxCard=`
@@ -3864,7 +4187,7 @@ window.openTraitTicketPicker=function(){
 };
 
 function rollTowers(count, minR='R', urBonus=false){
-  const all=Object.values(TOWERS).filter(t=>!PARADOX_KEYS.has(t.key)&&t.key!=='eternatus'&&t.key!=='delibird'), allUr=all.filter(t=>t.rar==='UR');
+  const all=Object.values(TOWERS).filter(t=>!PARADOX_KEYS.has(t.key)&&t.key!=='eternatus'&&t.key!=='delibird'&&t.rar!=='SECRET'), allUr=all.filter(t=>t.rar==='UR');
   const urRate=urBonus?0.022:0.010, ssrRate=urBonus?0.140:0.100, srRate=urBonus?0.350:0.340, res=[];
   for(let i=0;i<count;i++){
     save.pityUr++;
@@ -3918,7 +4241,7 @@ function playGachaCinematic(resList, ballType, onComplete){
   const top=sorted[0];
   const bestRar = isLuxBox ? 'UR' : (isXmasBox ? (hasNewSkin?'UR':((top.prio||1)>=4?'SSR':'SR')) : (top.c?.rar||'R'));
   const hasShiny=resList.some(x=>x.sh);
-  const featImg=top.c ? getTrimApi(top.c.apiId, top.sh, false) : null;
+  const featImg=top.c ? getTrimApi((isLuxBox&&LUX_SKINS[top.c.key])?LUX_SKINS[top.c.key].apiId:top.c.apiId, top.sh, false) : null;
   const giftIconImg=(!top.c && top.iconKey && PX[top.iconKey]) ? (()=>{ const im=new Image(); im.src=PX[top.iconKey]; return im; })() : null;
 
   const isPastPdx = isPdxBox && top.c && ['greattusk','screamtail','brutebonnet','fluttermane','sandyshocks','roaringmoon','walkingwake','koraidon'].includes(top.c.key);
@@ -4164,7 +4487,7 @@ function playGachaCinematic(resList, ballType, onComplete){
       if(top.c){
         const sz=Math.round(80+popScale*26);
         if(top.isSkin){
-          drawMon(g,'',top.c.apiId,Math.PI/2,revT*6,CX,CY+10,sz,false,isLuxBox?('lux:'+top.c.key):top.c.key);
+          drawMon(g,'',(isLuxBox&&LUX_SKINS[top.c.key])?LUX_SKINS[top.c.key].apiId:top.c.apiId,Math.PI/2,revT*6,CX,CY+10,sz,false,isLuxBox?('lux:'+top.c.key):top.c.key);
         } else if(featImg && featImg.ready){
           const ratio=featImg.sw/Math.max(1,featImg.sh);
           let dh=sz, dw=Math.round(dh*ratio);
@@ -4297,11 +4620,11 @@ window.openParadoxBoxes=function(n=1){
 
 window.buyLuxSkinBox=function(payType){
   if(payType==='gold'){
-    if(save.gold<20000) return showToast('골드가 부족합니다! (필요: 20,000G)','warn');
-    save.gold-=20000;
+    if(save.gold<80000) return showToast('골드가 부족합니다! (필요: 80,000G)','warn');
+    save.gold-=80000;
   } else {
-    if(save.gems<4500) return showToast('젬이 부족합니다! (필요: 4,500젬)','warn');
-    save.gems-=4500;
+    if(save.gems<18000) return showToast('젬이 부족합니다! (필요: 18,000젬)','warn');
+    save.gems-=18000;
   }
   const allKeys=Object.keys(LUX_SKINS).filter(k=>TOWERS[k]);
   const ownedUn=allKeys.filter(k=>save.owned[k]&&!save.luxSkins[k]);
@@ -4312,10 +4635,10 @@ window.buyLuxSkinBox=function(payType){
     const pk=pool[Math.floor(Math.random()*pool.length)];
     save.luxSkins[pk]=true;
     save.skinEquip[pk]='lux';
-    res.push({isSkin:true, c:TOWERS[pk], sh:false, prio:10, skinName:LUX_SKINS[pk].name, note:save.owned[pk]?'NEW 전용스킨!':'NEW (보유 시 적용)'});
+    res.push({isSkin:true, c:TOWERS[pk], sh:false, prio:10, skinName:LUX_SKINS[pk].name, note:save.owned[pk]?'NEW 전용스킨!':'NEW (본체 획득 시 적용)'});
   } else {
-    save.gold+=10000; save.gems+=2000; save.traitTickets=(save.traitTickets||0)+1;
-    res.push({isSkin:false, c:null, iconKey:'ticket', prio:5, label:'올컬렉 환급!', note:'+10,000G · +2,000젬 · 특성권+1'});
+    save.gold+=40000; save.gems+=8000; save.traitTickets=(save.traitTickets||0)+2;
+    res.push({isSkin:false, c:null, iconKey:'ticket', prio:5, label:'올컬렉 환급!', note:'+40,000G · +8,000젬 · 특성권+2'});
   }
   lastPlateSig=''; persist(); renderLobby();
   const showRes=()=>{
@@ -4324,12 +4647,12 @@ window.buyLuxSkinBox=function(payType){
     openModal(`${ico('shiny')} 고급 스킨 상자 개봉 결과`, `
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;background:#090e1d;border:2px solid #facc15;">
         ${x.isSkin
-          ? `${monImgHtml(x.c.key,x.c.apiId,false,64,'lux')}<strong style="color:#fef08a;font-size:14px;">${x.skinName}</strong><div style="font-size:9px;color:#4ade80;">${x.note}</div><div style="font-size:9px;color:#cbd5e1;text-align:center;line-height:1.45;">${LUX_SKINS[x.c.key].desc}</div>`
+          ? `${monImgHtml(x.c.key,x.c.apiId,false,68,'lux')}<strong style="color:#fef08a;font-size:14px;">${x.skinName}</strong><div style="font-size:9px;color:#4ade80;">${x.note}</div><div style="font-size:9px;color:#cbd5e1;text-align:center;line-height:1.45;">${LUX_SKINS[x.c.key].desc}</div>`
           : `<img width="48" height="48" src="${PX.ticket}"><strong style="color:#fef08a;font-size:13px;">${x.label}</strong><div style="font-size:9px;color:#4ade80;">${x.note}</div>`}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-        <button class="px-btn lux" style="padding:7px;font-size:9px;" ${save.gold<20000?'disabled':''} onclick="closeModal();buyLuxSkinBox('gold')">한 번 더 (20,000G)</button>
-        <button class="px-btn mega" style="padding:7px;font-size:9px;" ${save.gems<4500?'disabled':''} onclick="closeModal();buyLuxSkinBox('gem')">한 번 더 (4,500젬)</button>
+        <button class="px-btn lux" style="padding:7px;font-size:9px;" ${save.gold<80000?'disabled':''} onclick="closeModal();buyLuxSkinBox('gold')">한 번 더 (80,000G)</button>
+        <button class="px-btn mega" style="padding:7px;font-size:9px;" ${save.gems<18000?'disabled':''} onclick="closeModal();buyLuxSkinBox('gem')">한 번 더 (18,000젬)</button>
       </div>`);
   };
   closeModal(); playGachaCinematic(res, 'luxury', showRes);
@@ -4340,13 +4663,13 @@ window.openLuxSkinPoolModal=function(){
   const ownN=list.filter(([k])=>hasLuxSkin(k)).length;
   openModal(`${ico('shiny')} 고급 전용 스킨 도감 (${ownN}/${list.length})`, `
     <div class="px-sub" style="padding:6px 7px;border-color:#facc15;font-size:8.5px;color:#fef08a;line-height:1.45;">
-      <strong>고급 스킨 상자 (20,000G / 4,500젬 · 확정 지급):</strong><br>
-      장착 시 공격 방식·컨셉·스펙·투사체가 모두 바뀝니다! 미보유 스킨 우선 지급 (보유 포켓몬 우선). 올컬렉 시 <strong>+10,000G · +2,000젬 · 특성권+1</strong> 환급!
+      <strong>고급 스킨 상자 (80,000G / 18,000젬 · 1종 확정):</strong><br>
+      실제 공식 특수 도트로 본체가 통째로 바뀌며, 공격 방식·스펙·컨셉이 대폭 업그레이드됩니다! 4종 올컬렉 시 <strong>+40,000G · +8,000젬 · 특성권+2</strong> 환급!
     </div>
     <div style="display:flex;flex-direction:column;gap:5px;">${list.map(([k,sk])=>{
       const t=TOWERS[k], got=hasLuxSkin(k), hasMon=!!save.owned[k];
       return `<div class="px-sub" style="padding:5px 6px;display:flex;align-items:center;gap:7px;font-size:9px;border-color:${got?'#facc15':'#334155'};">
-        ${monImgHtml(k,t.apiId,false,38,'lux')}
+        ${monImgHtml(k,t.apiId,false,42,'lux')}
         <div style="min-width:0;flex:1;line-height:1.4;">
           <div><strong style="color:${got?'#fef08a':'#e2e8f0'};">${sk.name}</strong> <span class="rb rb-${t.rar}">${t.rar}</span> ${got?'<span style="color:#4ade80;">(보유)</span>':(!hasMon?'<span style="color:#94a3b8;">(본체 미보유)</span>':'')}</div>
           <div style="font-size:8px;color:#cbd5e1;">${sk.desc}</div>
@@ -4453,13 +4776,13 @@ window.openTowerDetail=function(k){
   const lim=getTowerLimit(k);
   openModal(`${t.name} (${t.rar})`, `
     <div style="display:flex;gap:8px;align-items:center;">
-      <span style="background:#090e1d;border:2px solid ${XMAS_SKINS[k]?'#ef4444':'#facc15'};display:inline-flex;">${monImgHtml(k,t.apiId,isShiny(k),54)}</span>
+      <span style="background:#090e1d;border:2px solid ${t.rar==='SECRET'?'#f97316':(LUX_SKINS[k]?'#facc15':(XMAS_SKINS[k]?'#ef4444':'#38bdf8'))};display:inline-flex;">${monImgHtml(k,t.apiId,isShiny(k),54)}</span>
       <div><div>${typeTags(t.types)} · <strong>${t.size}x${t.size}칸</strong> · ${t.cost}G · ${t.cat}/${t.stage}${getTowerExtraRoles(t).map(r=>`<span class="erole-pill">${r}</span>`).join('')}</div><div style="color:#cbd5e1;margin-top:3px;font-size:10px;">${t.desc}</div></div>
     </div>
     <div class="px-sub" style="padding:4px 6px;border-color:#ca8a04;font-size:9.5px;color:#fef08a;">배치 제한: 최대 ${lim}기${t.unlockCond?` · 해금: ${t.unlockCond}`:''}</div>${XMAS_SKINS[k]?`<div class="px-sub" style="padding:4px 6px;border-color:#ef4444;font-size:9px;color:#fecaca;">${ico('santa')} <strong>크리스마스 스킨: ${XMAS_SKINS[k].name}</strong> (${hasXmasSkin(k)?'<span style="color:#4ade80;">보유 중</span>':'크리스마스 상자 획득'}) — ${XMAS_SKINS[k].desc}</div>`:''}${LUX_SKINS[k]?`<div class="px-sub" style="padding:4px 6px;border-color:#facc15;background:#1b122b;font-size:9px;color:#fef08a;">${ico('shiny')} <strong>고급 전용 스킨: ${LUX_SKINS[k].name}</strong> (${hasLuxSkin(k)?'<span style="color:#4ade80;">보유 중</span>':'고급 스킨 상자 획득'}) — ${LUX_SKINS[k].desc}</div>`:''}
     ${buildTraitPanelHtml(k,true)}
     ${fmtSupportBox(t)}
-    ${t.atks.map((a,i)=>fmtAtkLine(a,i)).join('')}
+    ${(isLuxSkinOn(k)?LUX_SKINS[k].atks:t.atks).map((a,i)=>fmtAtkLine(a,i)).join('')}
     ${buildAwakenDetailHtml(k,false)}`);
 };
 
@@ -4551,18 +4874,19 @@ const REDEEM_HASH_MAP={
   '17bd5fe5':{ id:'pub_paradox', once:true, fn:()=>{ save.paradoxBoxes=(save.paradoxBoxes||0)+2; save.gold+=1000; return '패러독스 쿠폰: 패러독스 상자 +2개 · +1,000G!'; } },
   '29da1de1':{ id:'pub_xmas2026', once:true, fn:()=>{ save.gold+=3000; save.gems+=1000; save.traitTickets=(save.traitTickets||0)+1; save.paradoxBoxes=(save.paradoxBoxes||0)+2; save.roulette.bonusLeft=(save.roulette.bonusLeft||0)+2; return '메리 크리스마스 2026! +3,000G · +1,000젬 · 특성권+1 · 패러독스상자+2 · 룰렛+2회!'; } },
   '9741414b':{ id:'dev_console', once:false, dev:true, fn:()=>{ save.devMode=true; return '★ 개발자 콘솔(DEV) 활성화 완료!'; } },
+  '94a1b5d2':{ id:'secret_primal_dialga', once:false, fn:()=>{ if(!save.owned.primal_dialga){ save.owned.primal_dialga={lv:1,cnt:0}; return '★★ SECRET! [어둠의 디아루가] 지급 완료! ★★'; } save.owned.primal_dialga.cnt+=3; return '★★ SECRET! [어둠의 디아루가] 조각 +3 지급! ★★'; } },
   '32a40275':{ id:'dev_pack', once:false, dev:true, fn:()=>{ save.gold+=100000; save.gems+=20000; save.traitTickets=(save.traitTickets||0)+10; save.paradoxBoxes=(save.paradoxBoxes||0)+10; return '★ 개발자 테스트 팩: +100,000G · +20,000젬 · 특성권+10 · 상자+10!'; } }
 };
 window.submitRedeemCode=function(){
-  const inp=document.getElementById('redeemIn'); if(!inp) return;
-  const raw=(inp.value||'').trim();
+  const raw=getQuery('code').trim();
   if(!raw) return showToast('코드를 입력해주세요!','warn');
   const h=hashCodeStr(raw), entry=REDEEM_HASH_MAP[h];
   if(!entry){ SFX.stun(); return showToast('유효하지 않은 코드입니다!','warn'); }
   if(entry.once && save.usedCodes[entry.id]){ SFX.stun(); return showToast('이미 사용한 코드입니다!','warn'); }
   if(entry.once) save.usedCodes[entry.id]=true;
   const msg=entry.fn();
-  SFX.mega(); persist(); inp.value=''; renderLobby();
+  KB.bufs.code=[]; KB.open=false; renderKeyboard();
+  SFX.mega(); persist(); renderLobby();
   if(entry.id==='dev_console'){ openDevModal(); showToast(msg); return; }
   openBackupModal('code'); showToast(msg);
 };
@@ -4589,6 +4913,7 @@ window.openDevModal=function(){
       <button class="px-btn xmas" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('xbox')">크리스마스상자 +5</button>
       <button class="px-btn xmas" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_xskins')">전 성탄스킨 해금</button>
       <button class="px-btn lux" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_luxskins')">전 고급스킨 해금</button>
+      <button class="px-btn red" style="grid-column:1/-1;padding:6px 4px;font-size:9.5px;border-color:#facc15;" onclick="devAct('primal_dialga')">★ SECRET 어둠의 디아루가 지급</button>
     </div>
     ${inBattle?`<div style="font-size:10px;color:#4ade80;margin-top:4px;">전투 실시간 테스트</div>
     <div class="opt-grid">
@@ -4605,7 +4930,8 @@ window.devAct=function(act){
   else if(act==='gem'){ save.gems+=10000; showToast('DEV: +10,000젬'); }
   else if(act==='tickets'){ save.traitTickets=(save.traitTickets||0)+5; showToast('DEV: 확정특성권 +5장'); }
   else if(act==='pbox'){ save.paradoxBoxes=(save.paradoxBoxes||0)+10; showToast('DEV: 패러독스 상자 +10개'); }
-  else if(act==='all_mon'){ Object.keys(TOWERS).forEach(k=>{ if(!save.owned[k]) save.owned[k]={lv:1,cnt:0}; }); showToast(`DEV: 전 포켓몬 ${Object.keys(TOWERS).length}종 해금!`); }
+  else if(act==='all_mon'){ Object.keys(TOWERS).forEach(k=>{ if(TOWERS[k].rar!=='SECRET'&&!save.owned[k]) save.owned[k]={lv:1,cnt:0}; }); showToast('DEV: 일반/전설 전 포켓몬 해금! (SECRET은 전용 버튼 사용)'); }
+  else if(act==='primal_dialga'){ if(!save.owned.primal_dialga) save.owned.primal_dialga={lv:1,cnt:0}; else save.owned.primal_dialga.cnt+=3; showToast('DEV: ★SECRET [어둠의 디아루가] 지급 완료!'); }
   else if(act==='all_items'){ Object.keys(TD_ITEMS).forEach(k=>{ save.inv[k]=(save.inv[k]||0)+1; }); showToast('DEV: 전 도구·각성석 +1개 지급!'); }
   else if(act==='all_traits'){ Object.keys(V24_TRAITS).forEach(k=>{ save.traitUnlocked[k]=true; save.mastery[k]=V24_TRAITS[k].goal; }); showToast('DEV: 전 특성 해금!'); }
   else if(act==='all_shiny'){ Object.keys(TOWERS).forEach(k=>{ save.shiny[k]=true; save.shinyOn[k]=true; }); showToast('DEV: 전 이로치 해금!'); }
@@ -4645,7 +4971,7 @@ window.openBackupModal=function(tab){
     body=`<div class="px-sub" style="padding:8px;display:flex;flex-direction:column;gap:6px;">
       <div style="font-size:10px;color:#facc15;"><strong>쿠폰 / 프로모션 코드 입력</strong></div>
       <div style="font-size:8.5px;color:#94a3b8;">영문·숫자 코드를 입력해 보상을 수령하세요. (대소문자 구분 없음)</div>
-      <input id="redeemIn" class="code-in" type="text" maxlength="24" placeholder="코드 입력..." onkeydown="if(event.key==='Enter') submitRedeemCode();">
+      <div id="redeemBox" class="auth-box ${KB.open&&KB.ctx==='code'?'active':''}" onclick="openKb('code')"><span id="redeemTxt">${fmtKbVal('code')||'<span class="ph">터치해서 도트 타자로 코드 입력...</span>'}</span><span style="font-size:8px;color:#facc15;">CODE</span></div>
       <button class="px-btn gold" style="width:100%;padding:7px;" onclick="submitRedeemCode()">코드 적용</button>
       <div style="font-size:8.5px;color:#93c5fd;">사용 완료한 쿠폰: ${usedCnt}개</div>
     </div>
@@ -4703,7 +5029,7 @@ window.openTutorialModal=function(){
 // Boss Rush & Daily Random Deck Modals
 function makeSeededRng(str){ let h=2166136261>>>0; for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);} return ()=>{ h+=0x6D2B79F5; let t=Math.imul(h^(h>>>15),1|h); t^=t+Math.imul(t^(t>>>7),61|t); return ((t^(t>>>14))>>>0)/4294967296; }; }
 function getDailyRandomDeck(){
-  const rnd=makeSeededRng('PTD_DAILY_DECK_'+todayStr()), all=Object.values(TOWERS), used=new Set();
+  const rnd=makeSeededRng('PTD_DAILY_DECK_'+todayStr()), all=Object.values(TOWERS).filter(t=>t.rar!=='SECRET'), used=new Set();
   const pick=pred=>{ const pool=all.filter(t=>!used.has(t.key)&&pred(t)), src=pool.length?pool:all.filter(t=>!used.has(t.key)), c=src[Math.floor(rnd()*src.length)]; used.add(c.key); return c.key; };
   const deck=[pick(t=>t.stage==='초반'&&t.cost<=265&&t.atks.length>0),pick(t=>t.cat==='농장'||t.cat==='지원'),pick(t=>t.atks.some(a=>!a.melee&&a.hit.includes('공중')&&a.hit.includes('수중'))),pick(t=>['소환','스턴','장벽','넉백'].includes(t.cat)),pick(t=>(t.rar==='SR'||t.rar==='SSR')&&t.atks.length>0),pick(t=>t.rar==='UR'||!!AWAKEN_INFO[t.key])];
   return { date:todayStr(), deck, boss:['boss_pidgeot','boss_onix','boss_gyarados'][Math.floor(rnd()*3)] };
@@ -4832,7 +5158,7 @@ let G=null, rafId=null, lastTs=0;
 
 function showBanner(txt){ const el=document.getElementById('bBanner'); el.textContent=txt; el.classList.remove('hidden'); clearTimeout(window._bnT); window._bnT=setTimeout(()=>el.classList.add('hidden'),2000); }
 function distSeg(px,py,x1,y1,x2,y2){ const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1; const p=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l2)); return Math.hypot(px-(x1+p*dx),py-(y1+p*dy)); }
-function isStunImmune(t){ return !!(t&&(t.def?.sup?.cureCd || t.key==='gholdengo' || (t.key==='garganacl'&&hasTrait('garganacl')) || (t.key==='absol'&&t.awakened))); }
+function isStunImmune(t){ return !!(t&&(t.def?.sup?.cureCd || t.key==='gholdengo' || (t.key==='garganacl'&&hasTrait('garganacl')) || (t.key==='absol'&&t.awakened) || (t.key==='alakazam'&&hasTrait('alakazam')) || t.key==='primal_dialga')); }
 function getDittoCopyPeer(t){
   if(!t||t.key!=='ditto'||!G||!G.placed) return null;
   const rng=130*getTowerRangeMult(t);
@@ -4930,6 +5256,10 @@ function getTowerBuffs(t){
     const d=Math.hypot(a.x-t.x,a.y-t.y), ae=getEff(a.key);
     if(a.def.sup && d<=a.def.sup.rng*getTowerRangeMult(a)){
       if(a.def.sup.dmgBuff) dmgB+=a.def.sup.dmgBuff;
+      const _aLx=getActiveLuxSkin(a.key); if(_aLx?.auraDmgB) dmgB+=_aLx.auraDmgB;
+      if(a.key==='audino'&&a.awakened) dmgB+=0.18;
+      if(a.key==='altaria'&&a.awakened) dmgB+=0.10;
+      if(ae==='enaLove') dmgB+=0.10;
       if(a.def.sup.spdBuff){ let sb=a.def.sup.spdBuff; if(a.key==='ludicolo'&&(env.weather==='rain'||env.weather==='har_rain')) sb=hasTrait('ludicolo')?0.32:0.26; spdB+=sb; }
       if(ae==='traceAura') spdB+=0.10;
       if(a.key==='xerneas'&&hasTrait('xerneas')&&tps.includes('페어리')) dmgB+=0.18;
@@ -5831,8 +6161,22 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(key==='umbreon'&&a.name==='속임수'){ e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,0.10); }
   if(key==='weavile'&&(e.slowT>0||e.eStunT>0)&&Math.random()<0.25) dmg*=1.45;
   if(key==='glaceon'&&a.name==='프리즈드라이'&&e.traits.includes('수중')) dmg*=1.35;
-  if(key==='meowth'&&isLuxSkinOn('meowth')&&G){ const mg=a.name==='보스 돈받기'?3:2; G.cash+=mg; addMastery('meowth','f',mg); }
-  if(key==='greninja'&&a.name==='영혼 참격'){ e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); }
+  if(key==='greninja'&&a.name==='유대 악의파동'){ e.vulnT=Math.max(e.vulnT||0,2.8); e.vulnAmt=Math.max(e.vulnAmt||0,0.15); }
+  if(key==='zarude'&&a.name==='부성애 악의파동'){ e.vulnT=Math.max(e.vulnT||0,2.6); e.vulnAmt=Math.max(e.vulnAmt||0,0.14); }
+  if(key==='pinsir'&&(e.shield>0||e.def?.role==='taunt')) dmg*=(trOn?1.55:1.35);
+  if(key==='aerodactyl'&&e.traits.includes('공중')) dmg*=(trOn?1.55:1.35);
+  if(key==='sharpedo'){ e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); if((srcTower?.awakened||trOn)&&e.traits.includes('수중')) dmg*=1.45; }
+  if(key==='houndoom'&&(env.weather==='sun'||env.weather==='har_sun')) dmg*=1.22;
+  if(key==='houndoom'&&(srcTower?.awakened||trOn)&&e.burnT>0) dmg*=1.35;
+  if(eff==='beeAdapt'&&(a.type==='벌레'||a.type==='독')) dmg*=1.28;
+  if(eff==='pidgeAir'&&e.traits.includes('공중')) dmg*=1.40;
+  if(eff==='alaGuard'&&(e.burnT>0||e.slowT>0||e.eStunT>0||e.vulnT>0)) dmg*=1.25;
+  if(eff==='maneIntim'){ e.slowT=Math.max(e.slowT,2.5); e.slowAmt=Math.max(e.slowAmt,0.18); e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); }
+  if(eff==='camRock'&&e.burnT>0) dmg*=1.32;
+  if(eff==='glalIce'&&(e.slowT>0||e.eStunT>0)) dmg*=1.32;
+  if(eff==='lopScrappy'&&(e.traits.includes('고스트')||e.def?.role==='taunt')) dmg*=1.30;
+  if(eff==='landForce') dmg*=(e.burnT>0?1.46:1.28);
+  if(eff==='enaLove'&&(e.def?.role==='fast'||e.def?.role==='buff')) dmg*=1.30;
   if(key==='gholdengo'&&a.name==='골드러시'&&G){ const g=trOn?5:2; G.cash+=g; addMastery('gholdengo','f',g); }
   if(key==='sandyshocks'&&a.name==='전자포'&&trOn&&G){ G.cash+=3; addMastery('sandyshocks','f',3); }
   if(key==='greattusk'&&(e.shield>0||e.def?.role==='taunt')) dmg*=(trOn?1.85:1.50);
@@ -5926,7 +6270,7 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(a._critMult) dmg*=a._critMult;
 
   // Defense Reduction & Piercing
-  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn)||key==='melmetal'||a.style==='snipe'||(key==='kartana'&&a.name==='성스러운칼')||(key==='gyarados'&&(srcTower?.awakened||trOn))||hasAug('armor_pierce'));
+  const pierce = (eff==='pierceDef'||eff==='primalTime'||(key==='ursaluna'&&isLuxSkinOn('ursaluna')&&a.name==='블러드문')||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn)||key==='melmetal'||a.style==='snipe'||(key==='kartana'&&a.name==='성스러운칼')||(key==='gyarados'&&(srcTower?.awakened||trOn))||hasAug('armor_pierce'));
   if(e.ironDefT>0 && !pierce) dmg*=0.62;
   if(e.shield>0 && e.key==='boss_eternamax' && !pierce) dmg*=0.85;
   // Area Zero Terastal 50% Halving (applied once)
@@ -5940,7 +6284,7 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(finalDmg>0){ dealt+=Math.min(Math.max(0,e.hp),finalDmg); e.hp-=finalDmg; }
   creditDamage(srcTower,dealt);
   if(srcTower&&dealt>0) addMastery(srcTower.key,'d',dealt);
-  if(!a._noTimeMark&&e.timeMarkT>0) e.timeMarkPool=(e.timeMarkPool||0)+dealt*0.35;
+  if(!a._noTimeMark&&e.timeMarkT>0) e.timeMarkPool=(e.timeMarkPool||0)+dealt*(e.timeMarkRate||0.35);
 
   e.flashT=0.08; SFX.hit(mult);
   if(a.slow){ e.slowT=Math.max(e.slowT,a.slowT||2.2); e.slowAmt=Math.max(e.slowAmt,a.slow); }
@@ -6062,10 +6406,11 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
     if(G.v24Beams.length<10){ G.v24Beams=G.v24Beams.filter(b=>b.src!==t); G.v24Beams.push({src:t,tgt,atk,baseDmg:Math.round(dmg*0.24),rng,life:2.3,max:2.3,tick:0,ramp:1.0,maxRamp:eff==='laserRamp'?2.3:1.8}); }
     return;
   }
-  if(key==='dialga'&&atk.name==='시간의포효'){
+  if((key==='dialga'&&atk.name==='시간의포효')||(key==='primal_dialga'&&atk.name==='어둠의 시간의포효')){
+    const isPrimal=(key==='primal_dialga');
     const ex=t.x+Math.cos(ang)*rng, ey=t.y+Math.sin(ang)*rng;
-    G.vfx.push({kind:'line',type:'드래곤',x1:t.x,y1:t.y,x2:ex,y2:ey,life:0.36,max:0.36});
-    G.enemies.forEach(e=>{ if(!e.dead&&canAtkHit(atk,e)&&distSeg(e.x,e.y,t.x,t.y,ex,ey)<=18){ hitEnemy(e,Math.round(dmg*0.72),Object.assign({},atk,{_noTimeMark:true}),t); if(!e.dead){e.timeMarkT=2.2;e.timeMarkPool=e.timeMarkPool||0;e.timeMarkSrc=t;} } });
+    G.vfx.push({kind:'line',type:isPrimal?'불꽃':'드래곤',x1:t.x,y1:t.y,x2:ex,y2:ey,life:0.40,max:0.40});
+    G.enemies.forEach(e=>{ if(!e.dead&&canAtkHit(atk,e)&&distSeg(e.x,e.y,t.x,t.y,ex,ey)<=(isPrimal?24:18)){ hitEnemy(e,Math.round(dmg*(isPrimal?0.85:0.72)),Object.assign({},atk,{_noTimeMark:true}),t); if(!e.dead){e.timeMarkT=2.2;e.timeMarkPool=e.timeMarkPool||0;e.timeMarkSrc=t;e.timeMarkRate=isPrimal?(trOn?0.65:0.45):0.35;} } });
     return;
   }
   // Palkia Spacial Rend (Dimensional Rift Slash) + Pretty Accretion Disk Black Hole
@@ -6249,10 +6594,10 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
       cur=nxt;
     }
   } else if(atk.style==='web'){
-    const _emp=isLuxSkinOn('galvantula'), r=trOn?48:(_emp?44:36), dur=trOn?6.0:(_emp?5.6:4.5), sl=(trOn||_emp)?0.48:0.38;
+    const r=trOn?48:36, dur=trOn?6.0:4.5, sl=trOn?0.48:0.38;
     const spot=findNearestRoadPoint(tgt.x,tgt.y,60)||{x:tgt.x,y:tgt.y};
     if(G.v33Webs.length>=12) G.v33Webs.shift();
-    G.v33Webs.push({src:t,atk,x:spot.x,y:spot.y,r,slow:sl,life:dur,max:dur,dps:_emp?Math.round(dmg*0.65):0});
+    G.v33Webs.push({src:t,atk,x:spot.x,y:spot.y,r,slow:sl,life:dur,max:dur,dps:0});
     hitEnemy(tgt,dmg,atk,t);
     G.vfx.push({kind:'slash',type:'벌레',x:spot.x,y:spot.y,ang,r:24,life:0.24,max:0.24});
   } else if(atk.style==='mine'){
@@ -6509,7 +6854,7 @@ function updateTD(dt){
       const wDps=rawDps*Math.max(0.25,1-(blockedBy.dmgCut||0));
       blockedBy.hp-=wDps*dt; blockedBy.flashT=0.08;
       if(blockedBy.counterMul>0){
-        const cMul=blockedBy.src&&isLuxSkinOn('wobbuffet')?2.8:(blockedBy.src&&hasTrait('wobbuffet')?2.6:blockedBy.counterMul);
+        const cMul=blockedBy.src&&hasTrait('wobbuffet')?2.6:blockedBy.counterMul;
         const cd=wDps*cMul*dt; e.hp-=cd; creditDamage(blockedBy.src,cd); if(e.hp<=0){killEnemy(e);return;}
       }
       if(blockedBy.thorns>0){ const rd=blockedBy.thorns*dt; e.hp-=rd; creditDamage(blockedBy.src,rd); if(e.hp<=0){killEnemy(e);return;} }
@@ -6527,11 +6872,6 @@ function updateTD(dt){
           G.vfx.push({kind:'splash',type:'독',skill:'토치카',x:blockedBy.x,y:blockedBy.y,r:58,life:0.44,max:0.44,seed:Math.random()*6});
           const td=Math.round(140*getTowerStatMult(blockedBy.src));
           G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=58){ o.slowT=Math.max(o.slowT,2.5); o.slowAmt=Math.max(o.slowAmt,0.30); hitEnemy(o,td,{type:'독',burn:1,hit:HGAWG,melee:false},blockedBy.src); } });
-        }
-        if(blockedBy.src&&isLuxSkinOn('wobbuffet')){
-          G.vfx.push({kind:'splash',type:'에스퍼',skill:'황금충격파',x:blockedBy.x,y:blockedBy.y,r:56,life:0.42,max:0.42,seed:Math.random()*6});
-          const wd=Math.round(140*getTowerStatMult(blockedBy.src));
-          G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=56) hitEnemy(o,wd,{type:'에스퍼',stun:0.80,hit:HGAW,melee:false},blockedBy.src); });
         }
         if(blockedBy.src&&blockedBy.src.key==='aggron'&&hasTrait('aggron')){
           G.vfx.push({kind:'splash',type:'강철',skill:'강철충격',x:blockedBy.x,y:blockedBy.y,r:58,life:0.42,max:0.42,seed:Math.random()*6});
@@ -6588,7 +6928,7 @@ function updateTD(dt){
       if(t.cureT<=0){
         const cR=t.def.sup.rng*rngM, need=G.placed.filter(a=>(a.stunT>0||a.poisonDebuffT>0)&&Math.hypot(a.x-t.x,a.y-t.y)<=cR);
         if(need.length){
-          t.cureT=t.def.sup.cureCd; addMastery(t.key,'w',2);
+          const _cLx=getActiveLuxSkin(t.key); t.cureT=Math.max(1.8, (_cLx?.cureCdOvr||t.def.sup.cureCd)-(eff==='audHeal'?0.8:0)); addMastery(t.key,'w',2);
           need.forEach(a=>{ a.stunT=0; a.poisonDebuffT=0; if(eff==='cureHaste'||eff==='tailAura'||eff==='vapHeal'){a.v24SpdT=3.0;a.v24SpdAmt=eff==='vapHeal'?0.14:0.16;} if(eff==='cureAtk'||eff==='latiasDew'){a.v24AtkT=3.5;a.v24AtkAmt=eff==='latiasDew'?0.18:0.22;} });
           if(eff==='cureFarm') t._blisBonus=Math.min(75,(t._blisBonus||0)+15);
           G.vfx.push({kind:'cure',type:'풀',x:t.x,y:t.y,r:cR,life:0.56,max:0.56,seed:Math.random()*6}); SFX.cure();
@@ -6640,6 +6980,7 @@ function updateTD(dt){
     }
     const atks=getTowerAtks(t); if(!atks.length) return;
     const {dmgB,spdB}=getTowerBuffs(t), atkStatM=statM*(1+dmgB), cdSpd=Math.max(0.45,(1+(t.lv-1)*0.07)*(1+spdB));
+    while(t.cds.length<atks.length) t.cds.push(0);
     for(let ai=0;ai<atks.length;ai++){
       if(t.cds[ai]>0) t.cds[ai]=Math.max(0,t.cds[ai]-dt*cdSpd);
       if(t.cds[ai]>0) continue;
@@ -6877,7 +7218,7 @@ function drawTD(now){
     const cost=G._movingTower?getMoveCost(G._movingTower):def.cost, ok=canPlaceAt(sz,pv.c,pv.r)&&G.cash>=cost;
     g.fillStyle=ok?'rgba(74,222,128,0.38)':'rgba(239,68,68,0.42)'; g.fillRect(pv.c*TILE,pv.r*TILE,sz*TILE,sz*TILE);
     drawRangesForTower(g,cx,cy,def,G._movingTower?getTowerRangeMult(G._movingTower):1,G._movingTower,ok?null:'#ef4444');
-    g.save(); g.globalAlpha=0.72; drawMon(g,def.pmd,def.apiId,Math.PI/2,now*0.004,cx,cy,sz===1?22:(sz===2?32:46),isShiny(def.key),getDrawSkinArg(def.key)); g.restore();
+    g.save(); g.globalAlpha=0.72; const _dp=getDispSprite(def.key); drawMon(g,_dp.pmd,_dp.apiId,Math.PI/2,now*0.004,cx,cy,sz===1?22:(sz===2?32:46),isShiny(def.key),getDrawSkinArg(def.key)); g.restore();
   }
   if(G.selPlaced) drawRangesForTower(g,G.selPlaced.x,G.selPlaced.y,G.selPlaced.def,getTowerRangeMult(G.selPlaced),G.selPlaced);
 
@@ -6993,7 +7334,7 @@ function drawTD(now){
   // Depth-sorted Towers & Enemies
   [...G.placed.map(t=>({k:'t',y:t.y,o:t})),...G.enemies.map(e=>({k:'e',y:e.y,o:e}))].sort((a,b)=>a.y-b.y).forEach(it=>{
     if(it.k==='t'){
-      const t=it.o, pmd=(t.awakened&&t.megaSpec)?t.megaSpec.pmd:t.def.pmd, api=(t.awakened&&t.megaSpec)?t.megaSpec.apiId:t.def.apiId;
+      const t=it.o, _dt=getDispSprite(t.key,t.awakened,t.megaSpec), pmd=_dt.pmd, api=_dt.apiId;
       drawMon(g,pmd,api,t.ang,t.phase,t.x+Math.cos(t.ang)*t.lunge*5,t.y+Math.sin(t.ang)*t.lunge*5,t.size===1?22:(t.size===2?32:46),t.shiny,getDrawSkinArg(t.key));
       g.fillStyle='#060913'; g.fillRect(t.x-10,t.y+t.size*TILE/2-9,20,9); g.fillStyle=t.lv===5?'#f472b6':'#facc15'; g.font='8px DungGeunMo,monospace'; g.textAlign='center';
       g.fillText('L'+t.lv,t.x,t.y+t.size*TILE/2-1);
