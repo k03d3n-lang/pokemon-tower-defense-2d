@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v3.8</title>
+<title>포켓몬 타워 디펜스 DX v3.9</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -353,6 +353,31 @@
   .px-btn.locked-on { background: #78350f !important; border-color: #facc15 !important; color: #fef08a !important; }
   .spd-5 { background: #1d4ed8 !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
   .spd-10 { background: linear-gradient(135deg,#9333ea,#db2777) !important; border-color: #facc15 !important; color: #fef08a !important; }
+
+  /* v3.9 High-Quality Gacha Cinematic & Card Pop */
+  #gachaOv {
+    position: absolute; inset: 0; z-index: 175;
+    background: #040712; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; overflow: hidden;
+  }
+  #gachaCv { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+  .gacha-skip {
+    position: absolute; top: 12px; right: 12px; z-index: 180;
+    background: rgba(15,23,42,0.88); border: 2px solid #facc15;
+    color: #fef08a; padding: 4px 10px; font-size: 10px;
+  }
+  .gacha-hint {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 180; font-size: 9.5px; color: #cbd5e1;
+    background: rgba(6,9,19,0.78); border: 1px solid #334155;
+    padding: 3px 10px; pointer-events: none; white-space: nowrap;
+  }
+  @keyframes cardPop {
+    0% { opacity: 0; transform: scale(0.72) translateY(8px); }
+    70% { opacity: 1; transform: scale(1.04) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .g-pop { animation: cardPop 0.28s ease-out both; }
 </style>
 </head>
 <body>
@@ -428,12 +453,13 @@
   <div id="modalOv" class="modal-ov hidden"></div>
   <div id="toastBox"></div>
   <div id="dotKeyboard" class="hidden"></div>
+  <div id="gachaOv" class="hidden"><canvas id="gachaCv" width="320" height="480"></canvas><button class="gacha-skip" onclick="skipGachaAnimNow()">스킵 &gt;&gt;</button><div class="gacha-hint">화면을 터치하면 결과를 바로 확인합니다</div></div>
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v3.8 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v3.9 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v3.8';
+const VERSION = 'v3.9';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
@@ -1226,6 +1252,71 @@ regT('minun', 312, '마이농', 'R', '지원', '초반', 1, 195, ['전기'], {
   desc:'1x1 칸에서 범위 112 아군 공속 +14% · 5.2초 치유를 주고, 135px 안 플러시와 연결되면 서로 공 +20% · 공속 +25% 및 적 20% 감속 오라가 켜집니다'
 });
 
+
+// [v3.9 신규 12종 — 백마 · 마기아나 · 프리져 · 파이어 · 지라치 · 테오키스 · 앱솔 · 보스로라 · 갸라도스 · 나무킹 · 마자용 · 메타몽]
+regT('ditto', 132, '메타몽', 'R', '지원', '초반', 1, 190, ['노말'], {
+  pmd:'0132',
+  atks:[A('변신복사','노말','single',18,1.10,126,HGAW,0)],
+  desc:'1x1 칸에서 범위 130 안 가장 비싼 공격 아군 1기의 1번 기술을 복사해 78%(특성 92% · 2번 기술 포함) 위력으로 사용합니다'
+});
+regT('wobbuffet', 202, '마자용', 'R', '장벽', '초반', 2, 235, ['에스퍼'], {
+  pmd:'0202',
+  sup:{ rng:104, wall:{ apiId:202, pmd:'0202', name:'카운터 방벽', hp:920, cd:10.5, block:['지상','공중','수중'], thorns:30, counterMul:2.0, size:24, col:'#38bdf8' } },
+  atks:[],
+  desc:'직접 공격은 없지만 체력 920 카운터 방벽으로 지상·공중·수중 적을 막고, 방벽이 받은 피해의 2.0배(특성 2.6배)를 적에게 되돌려줍니다'
+});
+regT('sceptile', 254, '나무킹', 'SR', '단일', '중반', 2, 360, ['풀'], {
+  pmd:'0254',
+  atks:[A('리프블레이드','풀','single',36,0.46,84,HGA,1), A('에너지볼','풀','splash',52,1.48,118,HGW,0,{splashR:36})],
+  desc:'0.46초 리프블레이드와 반경 36 에너지볼을 쓰며, 130px 안 전기 타워와 연계 시 공속 +18% · 공격 +12%를 얻습니다 (5강 메가 각성)'
+});
+regT('gyarados', 130, '갸라도스', 'SR', '광역', '중반', 2, 390, ['물','비행'], {
+  pmd:'0130',
+  atks:[A('폭포오르기','물','splash',64,1.18,106,HGW,0,{splashR:38}), A('얼음엄니','얼음','single',48,0.85,82,HGAW,0,{slow:0.25,slowT:2.0})],
+  desc:'적 처치마다 공격력이 +2.5% 누적(최대 +45%, 특성 +65%)되고 폭포오르기(20% 0.4초 기절)와 얼음엄니를 씁니다 (5강 메가 각성)'
+});
+regT('aggron', 306, '보스로라', 'SR', '장벽', '중반', 2, 385, ['강철','바위'], {
+  pmd:'0306',
+  sup:{ rng:104, wall:{ apiId:306, pmd:'0306', name:'강철 요새 방벽', hp:1680, cd:12.5, block:['지상','공중','수중'], thorns:46, dmgCut:0.30, size:26, col:'#94a3b8' } },
+  atks:[A('헤비봄버','강철','splash',68,1.48,94,HG,0,{splashR:40,knock:18}), A('스톤에지','바위','single',62,1.12,114,HGA,0)],
+  desc:'받는 피해를 30%(메가 45%) 줄이는 체력 1,680 강철 방벽을 세우고, 18px 넉백 헤비봄버와 스톤에지를 씁니다 (5강 메가 각성)'
+});
+regT('absol', 359, '앱솔', 'SR', '단일', '중반', 2, 355, ['악'], {
+  pmd:'0359',
+  atks:[A('깜짝베기','악','single',64,0.78,88,HGA,1), A('사이코커터','에스퍼','line',58,1.32,124,HGAW,0)],
+  desc:'깜짝베기(급소 35%)와 관통 사이코커터(급소 30%)로 1.6배 급소 공격을 날리며, 5강 메가앱솔 각성 시 기절·독 면역이 됩니다'
+});
+regT('jirachi', 385, '지라치', 'SSR', '농장', '경제', 1, 420, ['강철','에스퍼'], {
+  pmd:'0385', farm:140, sup:{ cureCd:5.5, rng:112 },
+  atks:[A('파멸의소원','강철','splash',168,2.95,138,HGAW,0,{splashR:48}), A('사이코키네시스','에스퍼','single',96,2.25,124,HGAW,0)],
+  desc:'1x1 칸에서 매 웨이브 140G와 5.5초 치유를 제공하고, 공속은 느리지만 1.35초 뒤 별빛이 낙하하는 고화력 파멸의소원을 씁니다'
+});
+regT('deoxys', 386, '테오키스', 'SSR', '광역', '후반', 2, 540, ['에스퍼'], {
+  pmd:'0386',
+  atks:[A('사이코부스트','에스퍼','line',96,1.35,136,HGAW,0), A('전자포','전기','splash',76,1.48,124,HGAW,0,{splashR:40,stun:0.45})],
+  desc:'관통 사이코부스트와 기절 전자포를 쓰며, 운석핵 도구 3종 장착 후 5강 시 어택·스피드·디펜스 폼으로 각성합니다'
+});
+regT('articuno', 144, '프리져', 'SSR', '지원', '중반', 2, 500, ['얼음','비행'], {
+  pmd:'0144', sup:{ slowAura:0.24, rng:122 },
+  atks:[A('냉동빔','얼음','line',74,1.18,138,HGAW,0,{slow:0.38,slowT:2.8}), A('절대영도','얼음','splash',92,2.35,126,HGAW,0,{splashR:46,stun:0.95})],
+  desc:'설경 날씨와 범위 122 적 24% 감속을 걸며, 150px 안 썬더·파이어와 삼새 연계 시 각 새마다 공 +12% · 공속 +10%를 얻습니다'
+});
+regT('moltres', 146, '파이어', 'SSR', '광역', '중반', 2, 510, ['불꽃','비행'], {
+  pmd:'0146',
+  atks:[A('불새','불꽃','line',96,1.42,142,HGAW,0,{burn:1}), A('열풍','불꽃','cone',78,1.12,114,HGAW,0,{deg:62,burn:1})],
+  desc:'쾌청 날씨와 경로에 3.4초 화염 길을 남기는 불새를 쓰며, 150px 안 썬더·프리져와 삼새 연계 시 각 새마다 공 +12% · 공속 +10%를 얻습니다'
+});
+regT('magearna', 801, '마기아나', 'UR', '광역', '후반', 2, 820, ['강철','페어리'], {
+  pmd:'', sup:{ dmgBuff:0.14, rng:118 },
+  atks:[A('플뢰르캐논','페어리','line',128,1.55,144,HGAW,0), A('러스터캐논','강철','splash',96,1.25,130,HGAW,0,{splashR:44})],
+  desc:'범위 118 아군 공 +14%를 주고, 165px 안 적 처치마다 소울 스택(최대 10 · 스택당 공+4%)이 쌓여 만충 시 대형 플뢰르캐논을 방출합니다'
+});
+regT('calyrex_ice', 898, '백마 버드렉스', 'UR', '스플래쉬', '후반', 2, 950, ['에스퍼','얼음'], {
+  apiId:10193, pmd:'',
+  atks:[A('블리자드랜스','얼음','splash',134,1.48,134,HGAW,0,{splashR:54,slow:0.38,slowT:2.6}), A('사념의박치기','에스퍼','single',86,0.76,108,HGAW,0,{stun:0.40})],
+  desc:'처치마다 공격력 +3% 누적(최대 +36%)되고, 블리자드랜스로 반경 54 빙결(25% 0.75초)과 2.6초 서리 장판을 생성합니다'
+});
+
 // 붐볼(히스이) 일반폼(0101) 덮어쓰기 영구 차단
 (function(){
   let _elPmd = '';
@@ -1271,7 +1362,16 @@ const AWAKEN_INFO = {
     { stone:'dna_splicers_b', spec:{ name:'블랙큐레무', apiId:10022, pmd:'0646/0001', types:['드래곤','얼음'], atks:[A('프리즈볼트','얼음','line',194,1.32,154,HGAW,0,{stun:0.75,slow:0.35,slowT:2.6}), A('크로스썬더','전기','chain',148,1.02,148,HGAW,0,{chains:5})] } }
   ] },
   terapagos_t: { kind:'form', badge:'각성', forms:[{ stone:'hero_crest', spec:{ name:'테라파고스(테라스탈)', apiId:10276, pmd:'', types:['노말'], atks:[A('테라클러스터','페어리','line',178,1.15,146,HGAW,0), A('프리즘실드파','에스퍼','full',142,1.65,118,HGAW,0,{slow:0.35,slowT:2.2})] } }] },
-  eternatus:   { kind:'form', badge:'다이맥스', forms:[{ stone:'hero_crest', spec:{ name:'무한다이맥스', apiId:10190, pmd:'', types:['독','드래곤'], atks:[A('무한포','드래곤','line',245,1.42,200,HGAW,0), A('다이맥스캐논','독','splash',180,1.28,160,HGAW,0,{splashR:60})] } }] }
+  eternatus:   { kind:'form', badge:'다이맥스', forms:[{ stone:'hero_crest', spec:{ name:'무한다이맥스', apiId:10190, pmd:'', types:['독','드래곤'], atks:[A('무한포','드래곤','line',245,1.42,200,HGAW,0), A('다이맥스캐논','독','splash',180,1.28,160,HGAW,0,{splashR:60})] } }] },
+  sceptile:    { kind:'mega', badge:'메가', forms:[{ stone:'sceptilite', spec:{ name:'메가나무킹', apiId:10065, pmd:'0254/0001', types:['풀','드래곤'], atks:[A('리프스톰','풀','cone',118,0.96,108,HGAW,0,{deg:64}), A('용의파동','드래곤','line',128,1.38,138,HGAW,0)] } }] },
+  gyarados:    { kind:'mega', badge:'메가', forms:[{ stone:'gyaradosite', spec:{ name:'메가갸라도스', apiId:10041, pmd:'0130/0001', types:['물','악'], atks:[A('깨물어부수기','악','cone',126,0.92,96,HGAW,0,{deg:62}), A('하이드로펌프','물','line',146,1.48,140,HGAW,0)] } }] },
+  aggron:      { kind:'mega', badge:'메가', forms:[{ stone:'aggronite', spec:{ name:'메가보스로라', apiId:10053, pmd:'0306/0001', types:['강철'], atks:[A('아이언테일','강철','cone',132,1.10,96,HGAW,0,{deg:64,knock:24}), A('지진','땅','full',118,1.65,102,HGW,0,{stun:0.65})] } }] },
+  absol:       { kind:'mega', badge:'메가', forms:[{ stone:'absolite', spec:{ name:'메가앱솔', apiId:10057, pmd:'0359/0001', types:['악'], atks:[A('기습','악','single',136,0.62,104,HGAW,0), A('치근거리기','페어리','cone',122,1.15,96,HGAW,0,{deg:62})] } }] },
+  deoxys:      { kind:'form', badge:'폼전환', forms:[
+    { stone:'meteor_atk', spec:{ name:'테오키스(어택)', apiId:10001, pmd:'0386/0001', types:['에스퍼'], atks:[A('사이코부스트','에스퍼','line',215,1.45,154,HGAW,0), A('파괴광선','노말','line',195,1.75,160,HGAW,0)] } },
+    { stone:'meteor_spd', spec:{ name:'테오키스(스피드)', apiId:10003, pmd:'0386/0003', types:['에스퍼'], atks:[A('신속','노말','single',74,0.36,134,HGAW,0), A('사이코커터','에스퍼','line',92,0.62,146,HGAW,0)] } },
+    { stone:'meteor_def', spec:{ name:'테오키스(디펜스)', apiId:10002, pmd:'0386/0002', types:['에스퍼'], atks:[A('나이트헤드','고스트','splash',110,1.15,134,HGAW,0,{splashR:44,slow:0.38,slowT:2.6}), A('코스믹파워','에스퍼','full',96,1.65,118,HGAW,0,{stun:0.75})] } }
+  ] }
 };
 
 const PARADOX_KEYS = new Set([
@@ -1339,7 +1439,14 @@ const TD_ITEMS = {
   ultranecrozium_z:{ cat:'stone', name:'울트라네크로Z', price:2400, slug:'ultranecrozium-z', for:['f_necrozma'], desc:'5강 → 울트라네크로즈마 각성' },
   dna_splicers_w: { cat:'stone',  name:'유전자쐐기(백)',price:2350, slug:'dna-splicers', for:['kyurem'], desc:'5강 → 화이트큐레무 각성' },
   dna_splicers_b: { cat:'stone',  name:'유전자쐐기(흑)',price:2350, slug:'dna-splicers', for:['kyurem'], desc:'5강 → 블랙큐레무 각성' },
-  hero_crest:     { cat:'stone',  name:'전설의 문장',   price:2350, slug:'star-piece', for:['f_zygarde','f_palafin','terapagos_t','eternatus'], desc:'5강 → 지가르데·돌핀맨·테라파고스·무한다이노 각성' }
+  hero_crest:     { cat:'stone',  name:'전설의 문장',   price:2350, slug:'star-piece', for:['f_zygarde','f_palafin','terapagos_t','eternatus'], desc:'5강 → 지가르데·돌핀맨·테라파고스·무한다이노 각성' },
+  sceptilite:     { cat:'stone',  name:'나무킹나이트',  price:1800, slug:'sceptilite', for:['sceptile'], desc:'5강 → 메가나무킹 각성' },
+  gyaradosite:    { cat:'stone',  name:'갸라도스나이트',price:1800, slug:'gyaradosite', for:['gyarados'], desc:'5강 → 메가갸라도스 각성' },
+  aggronite:      { cat:'stone',  name:'보스로라나이트',price:1800, slug:'aggronite', for:['aggron'], desc:'5강 → 메가보스로라 각성' },
+  absolite:       { cat:'stone',  name:'앱솔나이트',    price:1800, slug:'absolite', for:['absol'], desc:'5강 → 메가앱솔 각성' },
+  meteor_atk:     { cat:'stone',  name:'운석핵·어택',   price:2100, slug:'red-shard', for:['deoxys'], desc:'5강 → 테오키스(어택폼) 전환' },
+  meteor_spd:     { cat:'stone',  name:'운석핵·스피드', price:2100, slug:'yellow-shard', for:['deoxys'], desc:'5강 → 테오키스(스피드폼) 전환' },
+  meteor_def:     { cat:'stone',  name:'운석핵·디펜스', price:2100, slug:'blue-shard', for:['deoxys'], desc:'5강 → 테오키스(디펜스폼) 전환' }
 };
 function tdItemIco(key, cls='ico-lg'){
   const it = TD_ITEMS[key], fb = PX.gem || PX.gold;
@@ -1463,7 +1570,19 @@ const V24_MECHS = {
   kartana:{ title:'비스트부스트 킬 각성', desc:'직접 처치할 때마다 공격력 +2.5%(특성 +3.5%)가 쌓이고, 25킬(특성 20킬) 달성 시 공속 +25%와 45px 관통 검기 각성이 발동됩니다.' },
   pecharunt:{ title:'악독사슬 혼란 역주행', desc:'맞춘 일반 적을 1.5초(특성 2.2초) 동안 길을 거꾸로 되돌아가게 만들고, 반경 44px(특성 56px)에 3초 독과 받는 피해 +14%를 전파합니다.' },
   plusle:{ title:'전기쥐 플러스 링크', desc:'135px 안 마이농과 전기 링크로 연결되어 서로 공 +20% · 공속 +25%(특성 +30%/+35%)를 얻고, 방전 시 추가 4연쇄 합동 스파크가 나갑니다.' },
-  minun:{ title:'전기쥐 마이너스 링크', desc:'135px 안 플러시와 전기 링크로 연결되어 서로 공 +20% · 공속 +25%(특성 +30%/+35%)를 얻고, 범위 112 적에게 20% 둔화 오라를 겁니다.' }
+  minun:{ title:'전기쥐 마이너스 링크', desc:'135px 안 플러시와 전기 링크로 연결되어 서로 공 +20% · 공속 +25%(특성 +30%/+35%)를 얻고, 범위 112 적에게 20% 둔화 오라를 겁니다.' },
+  ditto:{ title:'변신 복사', desc:'범위 130 안 가장 비싼 공격 아군 1기의 1번 공격을 복사해 78%(특성 92% · 2번 공격 포함) 위력으로 사용합니다.' },
+  wobbuffet:{ title:'카운터 반사 방벽', desc:'체력 920 방벽이 적에게 받은 피해의 2.0배(특성 2.6배)를 그대로 되돌려줍니다.' },
+  sceptile:{ title:'피뢰침 고속 연타', desc:'130px 안 전기 타워가 있으면 공속 +18% · 공격 +12%(메가 +22%/+18%)를 얻습니다.' },
+  gyarados:{ title:'자기과신 킬 누적', desc:'직접 처치할 때마다 공격력 +2.5%가 쌓이며(최대 +45%, 특성 +65%), 메가 각성 시 철벽·보호막을 무시합니다.' },
+  aggron:{ title:'강철 필터 요새', desc:'체력 1,680 방벽이 받는 피해를 30%(메가 45%) 줄이며, 18~24px 넉백과 메가 지진 기절을 사용합니다.' },
+  absol:{ title:'급소 암살 · 매직미러', desc:'기본 급소율 30~35%(메가 55%)로 1.6배 피해를 주며, 5강 메가앱솔 각성 시 기절·독에 면역이 됩니다.' },
+  jirachi:{ title:'소원 농장 · 파멸의소원', desc:'매 웨이브 140G와 5.5초 치유를 제공하고, 1.35초 뒤 별빛이 떨어지는 반경 48 광역 폭격을 날립니다.' },
+  deoxys:{ title:'DNA 3폼 전환', desc:'운석핵 장착 5강 시 어택(초폭딜) · 스피드(초연사) · 디펜스(광역 기절·감속·아군 스턴-50%) 폼으로 변신합니다.' },
+  articuno:{ title:'설경 · 관동 삼새 연계', desc:'설경 날씨와 절대영도 빙결을 쓰며, 150px 안 썬더·파이어와 연결 시 각 새당 공 +12% · 공속 +10%를 얻습니다.' },
+  moltres:{ title:'쾌청 · 불새 화염 길', desc:'쾌청 날씨와 3.4초 화염 길을 남기며, 150px 안 썬더·프리져와 연결 시 각 새당 공 +12% · 공속 +10%를 얻습니다.' },
+  magearna:{ title:'소울하트 포대', desc:'165px 안 적 처치마다 소울 스택(최대 10 · 스택당 공+4%)이 쌓이고, 만충 시 다음 플뢰르캐논이 반경 62px 초대형 포화로 방출됩니다.' },
+  calyrex_ice:{ title:'백의울음 · 서리 창격', desc:'처치마다 공격력 +3%(최대 +36%)가 쌓이며, 블리자드랜스 착탄 지점에 2.6초 서리 장판을 생성합니다.' }
 };
 
 const M_LABEL = { d:'누적 피해', f:'누적 수금(G)', w:'방어/지원 웨이브', s:'아군 소환', b:'장벽 전개/방어', c:'기절·넉백 발동' };
@@ -1639,6 +1758,18 @@ const TRAIT_ROWS = [
   ['pecharunt','독조종','c',700,'pechaCtrl','혼란 지속 1.5s→2.2s · 독 전파 반경 56px · 혼란 적 초당 1.5% 피해'],
   ['plusle','플러스','w',90,'plusleLink','마이농 링크 시 서로 공+30%/속+35% · 합동 스파크 15% 확률 0.45초 마비'],
   ['minun','마이너스','w',90,'minunLink','플러시 링크 시 서로 공+30%/속+35% · 둔화 오라 20%→30% 강화'],
+  ['ditto','괴짜','d',350000,'dittoPro','복사 위력 78%→92% · 복사 대상의 2번 기술도 함께 복사'],
+  ['wobbuffet','그림자밟기','b',100,'wobbTrap','방벽 주변 52px 적 이속 -25% · 카운터 반사 2.0배→2.6배'],
+  ['sceptile','곡예','d',880000,'scepUnb','도구 미장착 시 공속 +28% · 메가 각성 시 전기 타워 시너지 1.5배'],
+  ['gyarados','틀깨기(갸라)','d',920000,'gyaraBrk','철벽·보호막 감쇄 무시 · 자기과신 킬 누적 상한 +45%→+65%'],
+  ['aggron','필터(강철)','b',140,'aggFilter','방벽 받는 피해 추가 -20% · 방벽 파괴 시 반경 58 충격파(0.8s 기절)'],
+  ['absol','대운','d',860000,'absolLuck','급소 확률 +25% · 급소 배율 1.6배→1.85배'],
+  ['jirachi','하늘의은총(별)','f',90000,'jiraGrace','파멸의소원 0.9초 기절 추가 · 농장 수익 +25% · 명중마다 +4G'],
+  ['deoxys','DNA적응','d',2400000,'deoAdapt','노말(피해+15%)·어택(보스+25%)·스피드(공속+20%)·디펜스(적 방감+18%)'],
+  ['articuno','눈숨기(삼새)','d',2300000,'artiBird','절대영도 빙결 0.95s→1.45s · 감속/빙결 적에게 모든 삼새 피해 +22%'],
+  ['moltres','불꽃몸(삼새)','d',2300000,'moltBird','화염 길 피해 +40% · 화상 적에게 모든 삼새 피해 +22%'],
+  ['magearna','소울하트 과충전','d',5600000,'magSoul','소울 만충 10→7스택 · 방출 반경 78px 확장 및 0.8초 기절 추가'],
+  ['calyrex_ice','인마일체(백)','d',5800000,'iceNeigh','블리자드랜스 빙결 확률 25%→45% · 빙결/감속 적 피해 +28%'],
   ['arceus','멀티타입','d',6500000,'multiType','빛기둥이 각 적의 최대 약점 속성으로 자동 변화']
 ];
 const V24_TRAITS = {};
@@ -1658,6 +1789,10 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       { dex:'0646', re:/white/i, apply:p=>{ if(AWAKEN_INFO.kyurem?.forms?.[0]?.spec) AWAKEN_INFO.kyurem.forms[0].spec.pmd=p; } },
       { dex:'0646', re:/black/i, apply:p=>{ if(AWAKEN_INFO.kyurem?.forms?.[1]?.spec) AWAKEN_INFO.kyurem.forms[1].spec.pmd=p; } },
       { dex:'0898', re:/shadow/i, apply:p=>{ if(TOWERS.calyrex) TOWERS.calyrex.pmd=p; } },
+      { dex:'0898', re:/ice/i, apply:p=>{ if(TOWERS.calyrex_ice) TOWERS.calyrex_ice.pmd=p; } },
+      { dex:'0386', re:/attack/i, apply:p=>{ if(AWAKEN_INFO.deoxys?.forms?.[0]?.spec) AWAKEN_INFO.deoxys.forms[0].spec.pmd=p; } },
+      { dex:'0386', re:/speed/i, apply:p=>{ if(AWAKEN_INFO.deoxys?.forms?.[1]?.spec) AWAKEN_INFO.deoxys.forms[1].spec.pmd=p; } },
+      { dex:'0386', re:/defense/i, apply:p=>{ if(AWAKEN_INFO.deoxys?.forms?.[2]?.spec) AWAKEN_INFO.deoxys.forms[2].spec.pmd=p; } },
       { dex:'1024', re:/terastal/i, apply:p=>{
         if(TOWERS.terapagos_t?.sup?.wall) TOWERS.terapagos_t.sup.wall.pmd=p;
         if(AWAKEN_INFO.terapagos_t?.forms?.[0]?.spec) AWAKEN_INFO.terapagos_t.forms[0].spec.pmd=p;
@@ -1677,7 +1812,7 @@ fetch('https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/tracker.j
       gallade:'0475', corviknight:'0823', dondozo:'0977', annihilape:'0979', baxcalibur:'0998', archaludon:'1018', eternatus:'0890',
       kleavor:'0900', ursaluna:'0901', basculegion:'0902', sneasler:'0903', overqwil:'0904', kingambit:'0983',
       chi_yu:'1004', chien_pao:'1002', wo_chien:'1001', decidueye:'0724', chandelure:'0609', gliscor:'0472',
-      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025', plusle:'0311', minun:'0312'
+      keldeo:'0647', reshiram:'0643', yveltal:'0717', hydreigon:'0635', haxorus:'0612', heatran:'0485', xerneas:'0716', kyurem:'0646', solgaleo:'0791', lunala:'0792', eevee:'0133', vaporeon:'0134', flareon:'0136', espeon:'0196', leafeon:'0470', glaceon:'0471', swellow:'0277', miltank:'0241', sableye:'0302', donphan:'0232', starmie:'0121', heracross:'0214', skarmory_t:'0227', kingdra:'0230', ludicolo:'0272', roserade:'0407', togekiss:'0468', ferrothorn:'0598', galvantula:'0596', garganacl:'0934', tatsugiri:'0978', maushold:'0925', glimmora:'0970', inteleon:'0818', armarouge:'0936', ting_lu:'1003', dracovish:'0882', melmetal:'0809', turtonator:'0776', toxapex:'0748', porygon_z:'0474', latias:'0380', latios:'0381', kartana:'0798', pecharunt:'1025', plusle:'0311', minun:'0312', magearna:'0801', ditto:'0132', wobbuffet:'0202', sceptile:'0254', gyarados:'0130', aggron:'0306', absol:'0359', jirachi:'0385', deoxys:'0386', articuno:'0144', moltres:'0146'
     };
     Object.entries(DIRECT_DEX).forEach(([k,dex])=>{
       const e=tr[dex];
@@ -1825,7 +1960,7 @@ const FIELDS = {
   elec:{ name:'일렉트릭필드', col:'#facc15', desc:'전기 +12% · 아군 기절 시간 반감' },
   psy:{ name:'사이코필드', col:'#f472b6', desc:'에스퍼·페어리 +12% · 사거리 +12% · 스플래쉬 범위 +15%' }
 };
-const WEATHER_SRC = { torkoal:'sun', koraidon:'sun', pelipper:'rain', milotic:'rain', p_kyogre:'rain', p_groudon:'sun', flygon:'sand', tyranitar:'sand', abomasnow:'snow' };
+const WEATHER_SRC = { torkoal:'sun', koraidon:'sun', moltres:'sun', pelipper:'rain', milotic:'rain', p_kyogre:'rain', p_groudon:'sun', flygon:'sand', tyranitar:'sand', abomasnow:'snow', articuno:'snow' };
 const FIELD_SRC = { miraidon:'elec', mewtwo:'psy', cresselia:'psy' };
 
 
@@ -1865,6 +2000,12 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v3.9', title:'고퀄 16비트 뽑기 연출 · 신규 포켓몬 12종 · 크리스마스 쿠폰 & 편의성 개편', items:[
+    '<strong>고퀄 16비트 뽑기 연출 추가:</strong> 젬 소환·골드 볼 상자·패러독스 상자 개봉 시 소환진 전개 → 볼 낙하 → 등급 승급 오라/번개 → <strong>UR 무지개 차원 균열 &amp; 대표 포켓몬 스포트라이트</strong> 연출이 재생됩니다! (화면 터치 즉시 스킵 · 상점/설정에서 연출 ON/OFF 가능)',
+    '<strong>신규 포켓몬 12종 &amp; 전용 각성석 7종 추가 (총 184종):</strong> 백마 버드렉스(UR) · 마기아나(UR·소울하트 포대) · 프리져·파이어(SSR·관동 삼새 연계) · 지라치(SSR·1x1 농장 겸 공속 느린 파멸의소원 딜러) · 테오키스(SSR·운석핵 3폼 전환) · 앱솔·보스로라·갸라도스·나무킹(SR·각각 5강 메가 각성) · 마자용(R·2배 카운터 방벽) · 메타몽(R·주변 최강 아군 기술 복사).',
+    '<strong>크리스마스 기념 쿠폰 코드 추가:</strong> [설정 → 코드]에서 크리스마스 기념 코드를 입력해 특별 보상을 받아보세요!',
+    '<strong>기타 편의성 개선:</strong> 프리셋 불러오기 시 <strong>저장된 도구 자동 복원</strong>, 파티 탭 <strong>[일괄 기본강화]</strong>, 도구 가방 <strong>[비출전 도구 일괄 해제]</strong>, 도감 <strong>[보유/미보유]</strong> 필터, PC 전투 <strong>키보드 단축키(1~6 · Space · Q · E · U · L · Esc)</strong>를 추가했습니다.'
+  ]},
   { ver:'v3.8', title:'뽑기 UI/재뽑기 개편 · 큐레무 각성 외형 수정 · 신규 증강 [처형 본능]', items:[
     '<strong>뽑기/상자 UI 전면 재배치 & 연속 뽑기:</strong> 자주 쓰는 <strong>프리미엄 젬 소환(1/5/10연차)</strong>과 <strong>골드 볼 상자</strong>를 상단으로 올렸고(패러독스 상자는 보유 중일 때 최상단 자동 표시), 모든 뽑기·상자 결과창에 남은 재화/천장 표시와 <strong>[한 번 더]</strong> 버튼을 추가했습니다.',
     '<strong>큐레무 각성 외형 반전 버그 수정:</strong> 전장에서 화이트큐레무(0646/0002)와 블랙큐레무(0646/0001) 도트가 서로 뒤바뀌어 나오던 문제를 수정하고, PMDCollab 폼 매핑도 자동 검증되도록 보강했습니다.',
@@ -1937,7 +2078,7 @@ const TD_PATCH_NOTES = [
 ];
 
 // 9. SAVE DATA, MIGRATION, INDEXEDDB GUARD & PWA UPDATE FIX
-const DEF_OPTS = { vfxMode:'full', hideFloats:false, noShake:false, dblPlace:true, miniDps:false };
+const DEF_OPTS = { vfxMode:'full', hideFloats:false, noShake:false, dblPlace:true, miniDps:false, skipGachaAnim:false };
 const LEGACY_MERGE = {
   m_char_x:{to:'charizard',stone:'charizardite_x'}, m_char_y:{to:'charizard',stone:'charizardite_y'},
   m_blast:{to:'blastoise',stone:'blastoisinite'}, m_gengar:{to:'gengar',stone:'gengarite'},
@@ -2442,7 +2583,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v3.8 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v3.9 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)).join('|');
@@ -2497,9 +2638,9 @@ function switchTab(t){ SFX.click(); curTab=t; swapPendingKey=null; KB.open=false
 
 
 const EXTRA_ROLES = {
-  연계: new Set(['latias','latios','tatsugiri','dondozo','miraidon','plusle','minun']),
-  함정: new Set(['galvantula','glimmora','turtonator','toxapex']),
-  디버프: new Set(['pecharunt','porygon_z','chi_yu','wo_chien','darkrai','sneasler','overqwil','garganacl','maushold','umbreon','gliscor','ironmoth'])
+  연계: new Set(['latias','latios','tatsugiri','dondozo','miraidon','plusle','minun','zapdos','articuno','moltres','sceptile','ditto']),
+  함정: new Set(['galvantula','glimmora','turtonator','toxapex','wobbuffet']),
+  디버프: new Set(['pecharunt','porygon_z','chi_yu','wo_chien','darkrai','sneasler','overqwil','garganacl','maushold','umbreon','gliscor','ironmoth','articuno','calyrex_ice'])
 };
 function getTowerExtraRoles(t){
   const out=[];
@@ -2545,7 +2686,7 @@ function fmtSupportBox(t){
   if(er.length){
     const rNotes=[];
     if(er.includes('연계')){
-      const mapL={latias:'라티오스(145px) 소울링크 공+25%/속+20%',latios:'라티아스(145px) 소울링크 공+25%/속+20% + 합동광선',tatsugiri:'어써러셔(130px) 사령탑 공+45%/속+35%/방벽+40%',dondozo:'싸리용(130px)과 함께 배치 시 대폭 강화',miraidon:'주변 아군 최대 3기 전류선 감전 링크',plusle:'마이농(135px) 전기쥐 링크 공+20%/속+25% + 합동스파크',minun:'플러시(135px) 전기쥐 링크 공+20%/속+25% + 둔화오라'};
+      const mapL={latias:'라티오스(145px) 소울링크 공+25%/속+20%',latios:'라티아스(145px) 소울링크 공+25%/속+20% + 합동광선',tatsugiri:'어써러셔(130px) 사령탑 공+45%/속+35%/방벽+40%',dondozo:'싸리용(130px)과 함께 배치 시 대폭 강화',miraidon:'주변 아군 최대 3기 전류선 감전 링크',plusle:'마이농(135px) 전기쥐 링크 공+20%/속+25% + 합동스파크',minun:'플러시(135px) 전기쥐 링크 공+20%/속+25% + 둔화오라',zapdos:'프리져·파이어(150px) 관동 삼새 연계 각 새당 공+12%/속+10%',articuno:'썬더·파이어(150px) 관동 삼새 연계 각 새당 공+12%/속+10%',moltres:'썬더·프리져(150px) 관동 삼새 연계 각 새당 공+12%/속+10%',sceptile:'전기 타워(130px) 피뢰침 연계 공속+18%/공+12%',ditto:'범위 130 최강 공격 아군 1기 기술 복사(78%, 특성 92%)'};
       if(mapL[t.key]) rNotes.push(`연계: ${mapL[t.key]}`);
     }
     if(er.includes('함정')) rNotes.push(`함정: ${V24_MECHS[t.key]?.title||'경로 함정/카운터'}`);
@@ -2660,10 +2801,12 @@ function passMultiFilter(t){
   if(fSpec==='untrait'&&(hasTrait(t.key)||!V24_TRAITS[t.key])) return false;
   if(fSpec==='awaken'&&!AWAKEN_INFO[t.key]) return false;
   if(fSpec==='shiny'&&!save.shiny[t.key]) return false;
+  if(fSpec==='owned'&&!save.owned[t.key]) return false;
+  if(fSpec==='unowned'&&save.owned[t.key]) return false;
   return true;
 }
 function makeMultiFilterHtml(){
-  const rars=['all','R','SR','SSR','UR'], specs=[['all','전체'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']];
+  const rars=['all','R','SR','SSR','UR'], specs=curTab==='dex'?[['all','전체'],['owned','보유'],['unowned','미보유'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']]:[['all','전체'],['untrait','미해금특성'],['awaken','각성가능'],['shiny','이로치']];
   const tStyle=fType!=='all'?`background:${TYPE_COL[fType]||'#223057'};color:#fff;border-color:#facc15;text-shadow:1px 1px 0 #000;`:'';
   return `<div class="flt-bar">
     <div class="flt-row">
@@ -2890,8 +3033,9 @@ function renderLobby(){
       </div>
       ${renderTowerInspector(TOWERS[inspectKey])}
       <div class="px-panel" style="padding:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px;">
-          <span style="color:#facc15;">보유 포켓몬 (${cntTxt})</span><span style="font-size:9px;color:#94a3b8;">클릭해 상세·편성</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px;gap:4px;">
+          <span style="color:#facc15;">보유 포켓몬 (${cntTxt})</span>
+          ${(() => { const upN=Object.entries(save.owned).filter(([k,o])=>TOWERS[k]&&o.lv<10&&o.cnt>=o.lv*2&&save.gold>=o.lv*350).length; return upN>0?`<button class="px-btn green" style="padding:2px 6px;font-size:8.5px;" onclick="upgradeAllBaseTowers()">일괄 기본강화 (${upN})</button>`:'<span style="font-size:9px;color:#94a3b8;">클릭해 상세·편성</span>'; })()}
         </div>
         ${makeSearchToolbarHtml('deck',TOWER_SORT_LBL[towerSortMode],'cycleTowerSort')}
         ${makeMultiFilterHtml()}
@@ -2916,7 +3060,10 @@ function renderLobby(){
         </div>`;
       body.innerHTML=`${tabs}
         <div class="pity-box">
-          <div style="display:flex;justify-content:space-between;color:#fbcfe8;"><strong>UR 확정 천장 (50회)</strong><span>${save.pityUr||0} / 50 (40회~ 확률↑)</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;color:#fbcfe8;gap:4px;">
+            <strong>UR 확정 천장 (${save.pityUr||0}/50)</strong>
+            <button class="px-btn ${save.opts.skipGachaAnim?'slate':'purple'}" style="padding:1px 6px;font-size:8px;" onclick="save.opts.skipGachaAnim=!save.opts.skipGachaAnim;SFX.click();persist();renderLobby();">연출 ${save.opts.skipGachaAnim?'스킵중':'ON'}</button>
+          </div>
           <div class="pity-bar"><div class="pity-fill" style="width:${pityPct}%;"></div></div>
         </div>
         ${pCnt>0?pboxCard:''}
@@ -2964,6 +3111,7 @@ function renderLobby(){
       const list=isShop?Object.entries(TD_ITEMS).filter(([,v])=>v.cat===itemSubCat):Object.entries(save.inv).filter(([k,q])=>q>0&&TD_ITEMS[k]&&TD_ITEMS[k].cat===itemSubCat);
       body.innerHTML=`${tabs}
         <div class="subtabs">${cats.map(([c,l])=>`<button class="stab ${itemSubCat===c?'active':''}" onclick="itemSubCat='${c}';SFX.click();renderLobby();">${l}</button>`).join('')}</div>
+        ${!isShop?`<button class="px-btn slate" style="width:100%;padding:4px;font-size:9px;" onclick="unequipNonDeckItems()">비출전 포켓몬 도구 일괄 해제</button>`:''}
         <div class="px-panel" style="padding:5px;">
           ${list.length?`<div class="igrid">${list.map(([k,val])=>{
             const it=isShop?val:TD_ITEMS[k], own=save.inv[k]||0;
@@ -3023,8 +3171,40 @@ window.onDeckSlotClick=function(slotIdx){
 window.savePreset=function(i){ save.presets[i]={deck:[...save.deck],equip:Object.assign({},save.equip)}; save.curPreset=i; SFX.click(); persist(); renderLobby(); showToast(`프리셋 ${i+1} 저장 완료!`); };
 window.loadPreset=function(i){
   const pr=save.presets[i]; if(!pr||!pr.deck) return savePreset(i);
-  const before=[...save.deck]; save.deck=cleanDeckArray(pr.deck); save.curPreset=i;
-  autoUnequipOutOfDeck(before); SFX.click(); persist(); renderLobby(); showToast(`프리셋 ${i+1} 적용!`);
+  // Return current deck items to bag, then restore preset's saved equipment cleanly
+  Object.entries(save.equip||{}).forEach(([tk,ik])=>{ save.inv[ik]=(save.inv[ik]||0)+1; });
+  save.equip={};
+  save.deck=cleanDeckArray(pr.deck); save.curPreset=i;
+  if(pr.equip){
+    save.deck.forEach(tk=>{
+      const ik=pr.equip[tk];
+      if(ik&&TD_ITEMS[ik]&&(save.inv[ik]||0)>0){
+        save.inv[ik]--; if(save.inv[ik]<=0) delete save.inv[ik];
+        save.equip[tk]=ik;
+      }
+    });
+  }
+  SFX.click(); persist(); renderLobby(); showToast(`프리셋 ${i+1} 적용! (덱 + 도구 복원)`);
+};
+window.upgradeAllBaseTowers=function(){
+  let cnt=0, spent=0;
+  const keys=Object.keys(save.owned).filter(k=>TOWERS[k]).sort((a,b)=>(save.owned[a].lv||1)-(save.owned[b].lv||1));
+  for(const k of keys){
+    const ow=save.owned[k];
+    while(ow.lv<10 && ow.cnt>=ow.lv*2 && save.gold>=ow.lv*350){
+      const c=ow.lv*350; ow.cnt-=ow.lv*2; save.gold-=c; ow.lv++; cnt++; spent+=c;
+    }
+  }
+  if(!cnt) return showToast('기본강화 가능한 포켓몬이나 골드가 부족합니다.','warn');
+  SFX.up(); persist(); renderLobby(); showToast(`일괄 기본강화 ${cnt}회 완료! (-${spent.toLocaleString()}G)`);
+};
+window.unequipNonDeckItems=function(){
+  const dSet=new Set(save.deck||[]); let cnt=0;
+  Object.entries(save.equip||{}).forEach(([tk,ik])=>{
+    if(!dSet.has(tk)){ save.inv[ik]=(save.inv[ik]||0)+1; delete save.equip[tk]; cnt++; }
+  });
+  if(!cnt) return showToast('비출전 포켓몬이 장착 중인 도구가 없습니다.');
+  SFX.click(); persist(); renderLobby(); showToast(`비출전 도구 ${cnt}개 가방 회수 완료!`);
 };
 window.upgradeBaseTower=function(k){
   const ow=save.owned[k]; if(!ow) return;
@@ -3091,21 +3271,268 @@ function rollTowers(count, minR='R', urBonus=false){
   }
   persist(); return res;
 }
+
+// High-Quality 16-bit Pixel Gacha Summon Cinematic Engine (v3.9)
+let _gachaRaf=null, _gachaDoneCb=null;
+function skipGachaAnimNow(){
+  if(_gachaRaf){ cancelAnimationFrame(_gachaRaf); _gachaRaf=null; }
+  const ov=document.getElementById('gachaOv'); if(ov) ov.classList.add('hidden');
+  const cb=_gachaDoneCb; _gachaDoneCb=null;
+  if(cb) cb();
+}
+window.skipGachaAnimNow=skipGachaAnimNow;
+
+function playGachaCinematic(resList, ballType, onComplete){
+  if(save.opts?.skipGachaAnim || !resList || !resList.length){ onComplete(); return; }
+  const ov=document.getElementById('gachaOv'), cv=document.getElementById('gachaCv');
+  if(!ov||!cv){ onComplete(); return; }
+  if(_gachaRaf) cancelAnimationFrame(_gachaRaf);
+  _gachaDoneCb=onComplete;
+  ov.classList.remove('hidden');
+
+  // Determine highest rarity & featured pull
+  const rankMap={UR:4,SSR:3,SR:2,R:1};
+  const sorted=[...resList].sort((a,b)=>(rankMap[b.c.rar]-rankMap[a.c.rar])||((b.sh?1:0)-(a.sh?1:0)));
+  const top=sorted[0], bestRar=top.c.rar, hasShiny=resList.some(x=>x.sh);
+  const featImg=getTrimApi(top.c.apiId, top.sh, false);
+
+  const pal={
+    R:{main:'#38bdf8',sub:'#93c5fd',bg:'#071529',lbl:'RARE'},
+    SR:{main:'#c084fc',sub:'#e9d5ff',bg:'#1a0b2e',lbl:'SUPER RARE'},
+    SSR:{main:'#facc15',sub:'#fef08a',bg:'#261805',lbl:'★ SSR ★'},
+    UR:{main:'#f472b6',sub:'#fde047',bg:'#210726',lbl:'★★ ULTRA RARE ★★'}
+  }[bestRar];
+
+  const stars=Array.from({length:54},()=>({x:Math.random()*320,y:Math.random()*480,s:Math.random()<0.3?2:1,sp:18+Math.random()*55,ph:Math.random()*6}));
+  const parts=[];
+  const spawnBurst=(x,y,cnt,cols,spd)=>{
+    for(let i=0;i<cnt;i++){
+      const a=Math.random()*Math.PI*2, v=spd*(0.3+Math.random()*0.9);
+      parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:cols[i%cols.length],sz:Math.random()<0.4?4:2,l:0.75,m:0.75});
+    }
+  };
+  const drawBallSprite=(g,cx,cy,r,kind)=>{
+    const topCol={poke:'#ef4444',great:'#2563eb',ultra:'#1e293b',master:'#9333ea',gem:'#0284c7',paradox:'#7e22ce'}[kind]||'#ef4444';
+    const accCol={great:'#ef4444',ultra:'#facc15',master:'#f472b6',gem:'#38bdf8',paradox:'#22d3ee'}[kind]||null;
+    g.save(); g.translate(Math.round(cx),Math.round(cy));
+    if(kind==='paradox'){
+      g.fillStyle='#060913'; g.fillRect(-r-2,-r-2,r*2+4,r*2+4);
+      g.fillStyle='#6b21a8'; g.fillRect(-r,-r,r*2,r*2);
+      g.fillStyle='#22d3ee'; g.fillRect(-r,-r,r*2,5); g.fillRect(-r,r-5,r*2,5); g.fillRect(-3,-r,6,r*2);
+      g.fillStyle='#facc15'; g.fillRect(-6,-6,12,12); g.fillStyle='#f0f9ff'; g.fillRect(-3,-3,6,6);
+      g.restore(); return;
+    }
+    // Outer black pixel ring
+    g.fillStyle='#060913'; g.beginPath(); g.arc(0,0,r+2,0,Math.PI*2); g.fill();
+    // Top half
+    g.fillStyle=topCol; g.beginPath(); g.arc(0,0,r,Math.PI,0); g.fill();
+    // Bottom half
+    g.fillStyle='#f8fafc'; g.beginPath(); g.arc(0,0,r,0,Math.PI); g.fill();
+    // Accent stripes
+    if(accCol){ g.fillStyle=accCol; g.fillRect(-r*0.65,-r*0.72,r*0.35,r*0.42); g.fillRect(r*0.30,-r*0.72,r*0.35,r*0.42); }
+    // Center band + button
+    g.fillStyle='#060913'; g.fillRect(-r,-3,r*2,6);
+    g.beginPath(); g.arc(0,0,8,0,Math.PI*2); g.fill();
+    g.fillStyle='#f8fafc'; g.beginPath(); g.arc(0,0,5,0,Math.PI*2); g.fill();
+    g.fillStyle='#ffffff'; g.fillRect(-r*0.55,-r*0.55,5,5);
+    g.restore();
+  };
+
+  // Cinematic audio timeline
+  const t0=performance.now();
+  const totalDur=bestRar==='UR'?2.35:(bestRar==='SSR'?2.05:1.75);
+  let lastTick=t0, sfxStage=0;
+  SFX.tone(240,0.18,'triangle',0.03,220);
+
+  cv.onclick=()=>skipGachaAnimNow();
+
+  function frame(now){
+    const dt=Math.min(0.05,(now-lastTick)/1000); lastTick=now;
+    const el=(now-t0)/1000;
+    if(el>=totalDur){ skipGachaAnimNow(); return; }
+
+    const g=cv.getContext('2d');
+    g.imageSmoothingEnabled=false;
+    const W=320, H=480, CX=160, CY=235;
+
+    // Background gradient feel (pixel bands)
+    g.fillStyle='#040712'; g.fillRect(0,0,W,H);
+    const bgAlpha=Math.min(1,el/0.9);
+    g.fillStyle=pal.bg; g.globalAlpha=bgAlpha*0.85; g.fillRect(0,0,W,H); g.globalAlpha=1;
+
+    // Starfield
+    stars.forEach(st=>{
+      st.y=(st.y+st.sp*dt)%H;
+      const tw=0.45+0.55*Math.sin(el*8+st.ph);
+      g.fillStyle=`rgba(255,255,255,${tw.toFixed(2)})`;
+      g.fillRect(Math.round(st.x),Math.round(st.y),st.s*2,st.s*2);
+    });
+
+    const openT=bestRar==='UR'?1.35:(bestRar==='SSR'?1.15:0.95);
+    const shakeAmt=(el>0.48 && el<openT) ? ((el-0.48)/(openT-0.48))*(bestRar==='UR'?9:(bestRar==='SSR'?6:3.5)) : ((el>=openT&&el<openT+0.25)?8*(1-(el-openT)/0.25):0);
+    g.save();
+    if(shakeAmt>0.2 && !save.opts?.noShake) g.translate(Math.round((Math.random()-0.5)*shakeAmt),Math.round((Math.random()-0.5)*shakeAmt));
+
+    // Rotating Pixel Summon Circle
+    g.save(); g.translate(CX,CY); g.rotate(el*(bestRar==='UR'?2.4:1.4));
+    const circR=Math.min(118, el*260);
+    g.strokeStyle=el<0.55?'#38bdf8':(el<0.85&&(bestRar==='SSR'||bestRar==='UR')?'#c084fc':pal.main);
+    g.lineWidth=2; g.beginPath(); g.arc(0,0,circR,0,Math.PI*2); g.stroke();
+    g.strokeStyle='rgba(255,255,255,0.28)'; g.beginPath(); g.arc(0,0,circR*0.76,0,Math.PI*2); g.stroke();
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4;
+      g.fillStyle=bestRar==='UR'?['#f472b6','#facc15','#38bdf8','#4ade80'][k%4]:pal.sub;
+      g.fillRect(Math.round(Math.cos(a)*circR-3),Math.round(Math.sin(a)*circR-3),6,6);
+    }
+    g.restore();
+
+    if(el < openT){
+      // Stage 1: Drop (0 ~ 0.45s)
+      const dropP=Math.min(1, el/0.45);
+      const easeOut=1-Math.pow(1-dropP,3);
+      const by = el<0.45 ? (-40 + (CY+40)*easeOut) : CY + Math.sin(el*38)*((el-0.45)*5);
+
+      // Escalating Aura & Energy
+      if(el>=0.45){
+        if(sfxStage<1){ sfxStage=1; SFX.tone(360,0.08,'square',0.03,90); spawnBurst(CX,CY,14,['#38bdf8','#ffffff'],90); }
+        const chargeP=(el-0.45)/(openT-0.45);
+        // Step-up rarity visual escalation
+        let curCol='#38bdf8';
+        if(chargeP>0.32 && rankMap[bestRar]>=2){
+          curCol='#c084fc';
+          if(sfxStage<2){ sfxStage=2; SFX.tone(520,0.09,'square',0.035,120); spawnBurst(CX,CY,16,['#c084fc','#e9d5ff'],110); }
+        }
+        if(chargeP>0.60 && rankMap[bestRar]>=3){
+          curCol='#facc15';
+          if(sfxStage<3){ sfxStage=3; SFX.tone(720,0.12,'sawtooth',0.035,180); spawnBurst(CX,CY,22,['#facc15','#fef08a','#ffffff'],145); }
+        }
+        if(chargeP>0.82 && bestRar==='UR'){
+          curCol='#f472b6';
+          if(sfxStage<4){ sfxStage=4; [523,659,784,1046].forEach((f,i)=>SFX.tone(f,0.12,'sine',0.04,60,i*0.04)); spawnBurst(CX,CY,32,['#f472b6','#38bdf8','#facc15','#4ade80','#c084fc'],190); }
+        }
+        // Converging energy sparks
+        for(let i=0;i<10;i++){
+          const a=i*Math.PI/5+el*4.5, d=Math.max(12,(1-chargeP)*115);
+          g.fillStyle=bestRar==='UR'&&chargeP>0.82?['#f472b6','#facc15','#38bdf8','#4ade80'][i%4]:curCol;
+          g.fillRect(Math.round(CX+Math.cos(a)*d-2),Math.round(CY+Math.sin(a)*d-2),4,4);
+        }
+        // Lightning bolts for SSR / UR
+        if((bestRar==='SSR'&&chargeP>0.58)||(bestRar==='UR'&&chargeP>0.55)){
+          const bolts=bestRar==='UR'?8:5;
+          for(let b=0;b<bolts;b++){
+            const ba=b*(Math.PI*2/bolts)+Math.floor(el*14)*0.4;
+            g.strokeStyle=bestRar==='UR'&&chargeP>0.82?['#f472b6','#38bdf8','#facc15','#4ade80'][b%4]:'#fef08a';
+            g.lineWidth=2; g.beginPath(); g.moveTo(CX,CY);
+            for(let s=1;s<=4;s++){
+              const r=s*32, j=(Math.random()-0.5)*16;
+              g.lineTo(Math.round(CX+Math.cos(ba)*r-Math.sin(ba)*j),Math.round(CY+Math.sin(ba)*r+Math.cos(ba)*j));
+            }
+            g.stroke();
+          }
+        }
+        // Expanding glow core
+        g.fillStyle=curCol; g.globalAlpha=0.22+chargeP*0.35;
+        g.beginPath(); g.arc(CX,CY,34+chargeP*28,0,Math.PI*2); g.fill();
+        g.globalAlpha=1;
+      }
+
+      drawBallSprite(g, CX, by, 24, ballType);
+      // Rarity preview teaser bar
+      if(el>=0.52){
+        g.fillStyle='#060913'; g.fillRect(CX-64,340,128,16);
+        g.strokeStyle=pal.main; g.lineWidth=2; g.strokeRect(CX-64,340,128,16);
+        g.fillStyle='#e2e8f0'; g.font='10px DungGeunMo,monospace'; g.textAlign='center';
+        g.fillText(bestRar==='UR'&&el>openT-0.25?'차원 균열 감지!!':'소환 에너지 응축 중...', CX, 352);
+      }
+    } else {
+      // Stage 3: Burst & Featured Pokémon Spotlight Reveal!
+      const revT=el-openT;
+      if(sfxStage<5){
+        sfxStage=5;
+        if(bestRar==='UR') SFX.mega(); else SFX.win();
+        const bCols=bestRar==='UR'?['#f472b6','#facc15','#38bdf8','#4ade80','#c084fc','#ffffff']:[pal.main,pal.sub,'#ffffff'];
+        spawnBurst(CX,CY,bestRar==='UR'?56:(bestRar==='SSR'?38:24),bCols,bestRar==='UR'?230:175);
+      }
+      // Rotating God-Rays behind featured Pokémon
+      const rayCnt=bestRar==='UR'?12:8;
+      g.save(); g.translate(CX,CY); g.rotate(revT*1.1);
+      for(let i=0;i<rayCnt;i++){
+        const a=i*(Math.PI*2/rayCnt);
+        g.fillStyle=bestRar==='UR'?['rgba(244,114,182,0.22)','rgba(56,189,248,0.22)','rgba(250,204,21,0.22)','rgba(74,222,128,0.22)'][i%4]:(bestRar==='SSR'?'rgba(250,204,21,0.22)':'rgba(192,132,252,0.18)');
+        g.beginPath(); g.moveTo(0,0); g.arc(0,0,260,a,a+0.18); g.closePath(); g.fill();
+      }
+      g.restore();
+
+      // Expanding shockwave rings
+      const r1=Math.min(200, revT*360);
+      g.strokeStyle=pal.main; g.lineWidth=4; g.beginPath(); g.arc(CX,CY,r1,0,Math.PI*2); g.stroke();
+      if(hasShiny){
+        g.strokeStyle='#fef08a'; g.lineWidth=2; g.beginPath(); g.arc(CX,CY,r1*0.72,0,Math.PI*2); g.stroke();
+      }
+
+      // Featured Pokémon Sprite (pop scale)
+      const popScale=Math.min(1, revT/0.18);
+      const sz=Math.round((78+popScale*26));
+      if(featImg && featImg.ready){
+        const ratio=featImg.sw/Math.max(1,featImg.sh);
+        let dh=sz, dw=Math.round(dh*ratio);
+        if(dw>130){ dw=130; dh=Math.round(dw/ratio); }
+        g.save();
+        if(revT<0.12) g.filter='brightness(3)';
+        g.drawImage(featImg.img,featImg.sx,featImg.sy,featImg.sw,featImg.sh,Math.round(CX-dw/2),Math.round(CY-dh/2-6),dw,dh);
+        g.restore();
+      }
+
+      // Rarity Banner & Featured Name
+      g.fillStyle='rgba(6,9,19,0.92)'; g.fillRect(36,312,248,54);
+      g.strokeStyle=pal.main; g.lineWidth=2; g.strokeRect(36,312,248,54);
+      g.textAlign='center';
+      g.fillStyle=pal.sub; g.font='12px DungGeunMo,monospace';
+      g.fillText(`${pal.lbl}${hasShiny?' · ★SHINY!':''}`, CX, 332);
+      g.fillStyle='#ffffff'; g.font='14px DungGeunMo,monospace';
+      g.fillText(`${top.sh?'★':''}${top.c.name}${resList.length>1?` 외 ${resList.length-1}종`:''}`, CX, 354);
+
+      // White initial flash fadeout
+      if(revT<0.28){
+        g.fillStyle=`rgba(255,255,255,${((1-revT/0.28)*0.88).toFixed(2)})`;
+        g.fillRect(0,0,W,H);
+      }
+    }
+
+    // Update & Draw Pixel Particles
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i]; p.x+=p.vx*dt; p.y+=p.vy*dt; p.l-=dt;
+      if(p.l<=0){ parts.splice(i,1); continue; }
+      g.fillStyle=p.col; g.globalAlpha=Math.max(0,p.l/p.m);
+      g.fillRect(Math.round(p.x),Math.round(p.y),p.sz,p.sz);
+    }
+    g.globalAlpha=1;
+    g.restore();
+
+    _gachaRaf=requestAnimationFrame(frame);
+  }
+  _gachaRaf=requestAnimationFrame(frame);
+}
+
 window.buyGoldBox=function(tier){
   const cfg={poke:{nm:'몬스터볼',cost:400,n:2,minR:'R',ub:false},great:{nm:'슈퍼볼',cost:950,n:3,minR:'SR',ub:false},ultra:{nm:'하이퍼볼',cost:2200,n:5,minR:'SSR',ub:false},master:{nm:'마스터볼',cost:4800,n:8,minR:'SSR',ub:true}}[tier];
   if(!cfg||save.gold<cfg.cost) return showToast('골드가 부족합니다!','warn');
   save.gold-=cfg.cost; save.stats.gacha++; save.daily.gacha++;
-  const res=rollTowers(cfg.n,cfg.minR,cfg.ub); persist(); SFX.win(); renderLobby();
-  openModal(`${cfg.nm} 상자 결과 (${cfg.n}회)`, `
-    <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;background:#090e1d;border:1px solid #2b3a63;padding:4px 7px;">
-      <span>보유 골드: <strong style="color:#facc15;">${save.gold.toLocaleString()}G</strong></span>
-      <span>UR 천장: <strong style="color:#f472b6;">${save.pityUr}/50</strong></span>
-    </div>
-    <div class="${res.length>=8?'grid-4':'grid-3'}">${res.map(x=>`<div class="c-tile rar-${x.c.rar}" style="padding:5px;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.note.includes('NEW')?'#4ade80':'#facc15'};">${x.note}</span></div>`).join('')}</div>
-    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
-      <button class="px-btn gold" style="padding:7px;" ${save.gold<cfg.cost?'disabled':''} onclick="buyGoldBox('${tier}')">한 번 더 (${cfg.cost.toLocaleString()}G)</button>
-      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
-    </div>`);
+  const res=rollTowers(cfg.n,cfg.minR,cfg.ub); persist(); renderLobby();
+  const showRes=()=>{
+    if(save.opts?.skipGachaAnim) SFX.win();
+    openModal(`${cfg.nm} 상자 결과 (${cfg.n}회)`, `
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;background:#090e1d;border:1px solid #2b3a63;padding:4px 7px;">
+        <span>보유 골드: <strong style="color:#facc15;">${save.gold.toLocaleString()}G</strong></span>
+        <span>UR 천장: <strong style="color:#f472b6;">${save.pityUr}/50</strong></span>
+      </div>
+      <div class="${res.length>=8?'grid-4':'grid-3'}">${res.map((x,idx)=>`<div class="c-tile g-pop rar-${x.c.rar}" style="padding:5px;animation-delay:${idx*0.04}s;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.note.includes('NEW')?'#4ade80':'#facc15'};">${x.note}</span></div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+        <button class="px-btn gold" style="padding:7px;" ${save.gold<cfg.cost?'disabled':''} onclick="closeModal();buyGoldBox('${tier}')">한 번 더 (${cfg.cost.toLocaleString()}G)</button>
+        <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+      </div>`);
+  };
+  closeModal(); playGachaCinematic(res, tier, showRes);
 };
 window.buyShinyPaint=function(){
   if(save.gold<1500) return showToast('골드가 부족합니다!','warn');
@@ -3128,17 +3555,21 @@ window.buyShinyPaint=function(){
 window.doGacha=function(count){
   const cost=count===10?900:(count===5?450:100); if(save.gems<cost) return showToast('젬이 부족합니다!','warn');
   save.gems-=cost; save.stats.gacha+=count; save.daily.gacha+=count;
-  const res=rollTowers(count,count>=5?'SR':'R',false); persist(); SFX.win(); renderLobby();
-  openModal(`프리미엄 소환 결과 (${count}회)`, `
-    <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;background:#090e1d;border:1px solid #2b3a63;padding:4px 7px;">
-      <span>보유 젬: <strong style="color:#38bdf8;">${save.gems.toLocaleString()}젬</strong></span>
-      <span>UR 천장: <strong style="color:#f472b6;">${save.pityUr}/50</strong></span>
-    </div>
-    <div class="${count>=10?'grid-4':'grid-3'}">${res.map(x=>`<div class="c-tile rar-${x.c.rar}" style="padding:5px;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.sh?'#38bdf8':(x.note.includes('NEW')?'#4ade80':'#facc15')};">${x.note}</span></div>`).join('')}</div>
-    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
-      <button class="px-btn mega" style="padding:7px;" ${save.gems<cost?'disabled':''} onclick="doGacha(${count})">한 번 더 (${count}회 · ${cost}젬)</button>
-      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
-    </div>`);
+  const res=rollTowers(count,count>=5?'SR':'R',false); persist(); renderLobby();
+  const showRes=()=>{
+    if(save.opts?.skipGachaAnim) SFX.win();
+    openModal(`프리미엄 소환 결과 (${count}회)`, `
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;background:#090e1d;border:1px solid #2b3a63;padding:4px 7px;">
+        <span>보유 젬: <strong style="color:#38bdf8;">${save.gems.toLocaleString()}젬</strong></span>
+        <span>UR 천장: <strong style="color:#f472b6;">${save.pityUr}/50</strong></span>
+      </div>
+      <div class="${count>=10?'grid-4':'grid-3'}">${res.map((x,idx)=>`<div class="c-tile g-pop rar-${x.c.rar}" style="padding:5px;animation-delay:${idx*0.035}s;"><img src="${apiUrl(x.c.apiId,x.sh)}"><strong style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.sh?'★':''}${x.c.name}</strong><span style="font-size:8px;color:${x.sh?'#38bdf8':(x.note.includes('NEW')?'#4ade80':'#facc15')};">${x.note}</span></div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+        <button class="px-btn mega" style="padding:7px;" ${save.gems<cost?'disabled':''} onclick="closeModal();doGacha(${count})">한 번 더 (${count}회 · ${cost}젬)</button>
+        <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+      </div>`);
+  };
+  closeModal(); playGachaCinematic(res, 'gem', showRes);
 };
 window.openParadoxBoxes=function(n=1){
   const cnt=Math.min(n,save.paradoxBoxes||0);
@@ -3152,15 +3583,19 @@ window.openParadoxBoxes=function(n=1){
     if(sh){ save.shiny[c.key]=true; save.shinyOn[c.key]=true; }
     res.push({c,sh,note});
   }
-  SFX.mega(); persist(); renderLobby();
+  persist(); renderLobby();
   const nextCnt=Math.min(n,save.paradoxBoxes||0);
-  openModal(`${ico('pbox')} 패러독스 상자 개봉 (${cnt}개)`, `
-    <div class="grid-3">${res.map(r=>`<div class="c-tile rar-${r.c.rar}" style="padding:5px 3px;"><img src="${apiUrl(r.c.apiId,r.sh)}"><div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.sh?'★':''}${r.c.name}</div><div style="font-size:8px;color:${r.note==='NEW!'?'#4ade80':'#facc15'};">${r.note}</div></div>`).join('')}</div>
-    <div style="font-size:9px;color:#93c5fd;text-align:center;">남은 패러독스 상자: <strong>${save.paradoxBoxes}개</strong></div>
-    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
-      <button class="px-btn blue" style="padding:7px;" ${nextCnt<=0?'disabled':''} onclick="openParadoxBoxes(${n})">${nextCnt>0?`한 번 더 (${nextCnt}개)`:'상자 없음'}</button>
-      <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
-    </div>`);
+  const showRes=()=>{
+    if(save.opts?.skipGachaAnim) SFX.mega();
+    openModal(`${ico('pbox')} 패러독스 상자 개봉 (${cnt}개)`, `
+      <div class="grid-3">${res.map((r,idx)=>`<div class="c-tile g-pop rar-${r.c.rar}" style="padding:5px 3px;animation-delay:${idx*0.045}s;"><img src="${apiUrl(r.c.apiId,r.sh)}"><div style="width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.sh?'★':''}${r.c.name}</div><div style="font-size:8px;color:${r.note==='NEW!'?'#4ade80':'#facc15'};">${r.note}</div></div>`).join('')}</div>
+      <div style="font-size:9px;color:#93c5fd;text-align:center;">남은 패러독스 상자: <strong>${save.paradoxBoxes}개</strong></div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px;">
+        <button class="px-btn blue" style="padding:7px;" ${nextCnt<=0?'disabled':''} onclick="closeModal();openParadoxBoxes(${n})">${nextCnt>0?`한 번 더 (${nextCnt}개)`:'상자 없음'}</button>
+        <button class="px-btn slate" style="padding:7px;" onclick="closeModal()">닫기</button>
+      </div>`);
+  };
+  closeModal(); playGachaCinematic(res, 'paradox', showRes);
 };
 window.openParadoxPoolModal=function(){
   SFX.click(); const list=[...PARADOX_KEYS].map(k=>TOWERS[k]).filter(Boolean);
@@ -3269,6 +3704,7 @@ const REDEEM_HASH_MAP={
   'f42b0869':{ id:'pub_v36', once:true, fn:()=>{ save.gold+=2000; save.gems+=500; return 'v3.6 기념 보상: +2,000G · +500젬 지급!'; } },
   'b759f40d':{ id:'pub_pokedx', once:true, fn:()=>{ save.gold+=1500; save.gems+=300; save.roulette.bonusLeft=(save.roulette.bonusLeft||0)+1; return '스페셜 쿠폰: +1,500G · +300젬 · 룰렛 +1회!'; } },
   '17bd5fe5':{ id:'pub_paradox', once:true, fn:()=>{ save.paradoxBoxes=(save.paradoxBoxes||0)+2; save.gold+=1000; return '패러독스 쿠폰: 패러독스 상자 +2개 · +1,000G!'; } },
+  '29da1de1':{ id:'pub_xmas2026', once:true, fn:()=>{ save.gold+=3000; save.gems+=1000; save.traitTickets=(save.traitTickets||0)+1; save.paradoxBoxes=(save.paradoxBoxes||0)+2; save.roulette.bonusLeft=(save.roulette.bonusLeft||0)+2; return '메리 크리스마스 2026! +3,000G · +1,000젬 · 특성권+1 · 패러독스상자+2 · 룰렛+2회!'; } },
   '9741414b':{ id:'dev_console', once:false, dev:true, fn:()=>{ save.devMode=true; return '★ 개발자 콘솔(DEV) 활성화 완료!'; } },
   '32a40275':{ id:'dev_pack', once:false, dev:true, fn:()=>{ save.gold+=100000; save.gems+=20000; save.traitTickets=(save.traitTickets||0)+10; save.paradoxBoxes=(save.paradoxBoxes||0)+10; return '★ 개발자 테스트 팩: +100,000G · +20,000젬 · 특성권+10 · 상자+10!'; } }
 };
@@ -3350,7 +3786,8 @@ window.openBackupModal=function(tab){
       <div class="tcard ${o.hideFloats?'':'on'}" onclick="toggleOpt('hideFloats')"><span>전투 텍스트</span><span class="tval">${o.hideFloats?'숨김':'표시'}</span></div>
       <div class="tcard ${o.noShake?'':'on'}" onclick="toggleOpt('noShake')"><span>화면 흔들림</span><span class="tval">${o.noShake?'끄기':'켜기'}</span></div>
       <div class="tcard ${o.miniDps?'on':''}" onclick="toggleOpt('miniDps')"><span>미니 딜표</span><span class="tval">${o.miniDps?'표시':'숨김'}</span></div>
-      <div class="tcard" style="border-color:#38bdf8;" onclick="pnIdx=0;openPatchNotesModal(false)"><span>업데이트 로그</span><span class="tval" style="color:#38bdf8;">${VERSION} 보기</span></div>
+      <div class="tcard ${o.skipGachaAnim?'warn':'on'}" onclick="toggleOpt('skipGachaAnim')"><span>뽑기 연출</span><span class="tval">${o.skipGachaAnim?'스킵':'고퀄 ON'}</span></div>
+      <div class="tcard" style="grid-column:1/-1;border-color:#38bdf8;" onclick="pnIdx=0;openPatchNotesModal(false)"><span>업데이트 로그</span><span class="tval" style="color:#38bdf8;">${VERSION} 패치노트 보기</span></div>
     </div>`;
   } else if(setTab==='code'){
     const usedCnt=Object.keys(save.usedCodes||{}).length;
@@ -3543,8 +3980,31 @@ let G=null, rafId=null, lastTs=0;
 
 function showBanner(txt){ const el=document.getElementById('bBanner'); el.textContent=txt; el.classList.remove('hidden'); clearTimeout(window._bnT); window._bnT=setTimeout(()=>el.classList.add('hidden'),2000); }
 function distSeg(px,py,x1,y1,x2,y2){ const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1; const p=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l2)); return Math.hypot(px-(x1+p*dx),py-(y1+p*dy)); }
-function isStunImmune(t){ return !!(t&&(t.def?.sup?.cureCd || t.key==='gholdengo' || (t.key==='garganacl'&&hasTrait('garganacl')))); }
-function getTowerAtks(t){ return (t.awakened&&t.megaSpec?.atks)?t.megaSpec.atks:t.def.atks; }
+function isStunImmune(t){ return !!(t&&(t.def?.sup?.cureCd || t.key==='gholdengo' || (t.key==='garganacl'&&hasTrait('garganacl')) || (t.key==='absol'&&t.awakened))); }
+function getDittoCopyPeer(t){
+  if(!t||t.key!=='ditto'||!G||!G.placed) return null;
+  const rng=130*getTowerRangeMult(t);
+  let best=null, bv=-1;
+  for(const a of G.placed){
+    if(a===t||a.key==='ditto'||a.stunT>0) continue;
+    const at=a.awakened&&a.megaSpec?.atks?a.megaSpec.atks:a.def.atks;
+    if(!at||!at.length) continue;
+    if(Math.hypot(a.x-t.x,a.y-t.y)<=rng && a.def.cost>bv){ bv=a.def.cost; best=a; }
+  }
+  return best;
+}
+function getTowerAtks(t){
+  if(t.key==='ditto'){
+    const peer=getDittoCopyPeer(t);
+    if(peer){
+      const srcAtks=(peer.awakened&&peer.megaSpec?.atks)?peer.megaSpec.atks:peer.def.atks;
+      const mul=hasTrait('ditto')?0.92:0.78;
+      const take=hasTrait('ditto')?srcAtks.slice(0,2):srcAtks.slice(0,1);
+      return take.map(a=>Object.assign({},a,{dmg:Math.max(8,Math.round(a.dmg*mul)),_copiedFrom:peer.key}));
+    }
+  }
+  return (t.awakened&&t.megaSpec?.atks)?t.megaSpec.atks:t.def.atks;
+}
 function getTowerRangeMult(t){
   let m=1+(t.lv-1)*0.08+(t.awakened?0.14:0);
   const it=getEqItem(t.key); if(it?.rng) m*=(1+it.rng);
@@ -3637,6 +4097,24 @@ function getTowerBuffs(t){
     const kt=hasTrait('kartana'), kills=t._kills||0, req=kt?20:25;
     dmgB+=Math.min(kt?1.05:0.75, kills*(kt?0.035:0.025));
     if(kills>=req) spdB+=0.25;
+  }
+  if(t.key==='sceptile'){
+    if(hasTrait('sceptile')&&!getEqItem('sceptile')) spdB+=0.28;
+    const hasElec=G.placed.some(a=>a!==t&&a.stunT<=0&&(a.def.types||[]).includes('전기')&&Math.hypot(a.x-t.x,a.y-t.y)<=130);
+    if(hasElec){
+      const mMul=(t.awakened&&hasTrait('sceptile'))?1.5:1;
+      spdB+=(t.awakened?0.22:0.18)*mMul; dmgB+=(t.awakened?0.18:0.12)*mMul;
+    }
+  }
+  if(t.key==='zapdos'||t.key==='articuno'||t.key==='moltres'){
+    const birds=new Set();
+    G.placed.forEach(a=>{ if(a!==t&&a.stunT<=0&&(a.key==='zapdos'||a.key==='articuno'||a.key==='moltres')&&a.key!==t.key&&Math.hypot(a.x-t.x,a.y-t.y)<=150) birds.add(a.key); });
+    if(birds.size>0){ dmgB+=birds.size*0.12; spdB+=birds.size*0.10; }
+  }
+  if(t.key==='magearna'&&t._soulStacks>0) dmgB+=Math.min(0.40, t._soulStacks*0.04);
+  if(t.key==='deoxys'&&hasTrait('deoxys')){
+    if(!t.awakened) dmgB+=0.15;
+    else if(t.stoneKey==='meteor_spd') spdB+=0.20;
   }
   if(hasAug('haste25')) spdB+=0.25;
   if(hasAug('atk28')) dmgB+=0.28;
@@ -4266,6 +4744,7 @@ function payoutWave(w, isSkip=false){
       if(getEff(t.key)==='cureFarm'&&t._blisBonus){ amt+=t._blisBonus; t._blisBonus=0; }
       if(t.key==='sandyshocks'&&hasTrait('sandyshocks')&&G.env?.weather==='sand') amt=Math.round(amt*1.25);
       if(t.key==='leafeon'&&hasTrait('leafeon')&&(G.env?.weather==='sun'||G.env?.weather==='har_sun')) amt=Math.round(amt*1.25);
+      if(t.key==='jirachi'&&hasTrait('jirachi')) amt=Math.round(amt*1.25);
       farmTotal+=amt; t.totalFarm=(t.totalFarm||0)+amt; G.farmByKey[t.key]=(G.farmByKey[t.key]||0)+amt;
       addMastery(t.key,'f',amt);
       if(!save.opts.hideFloats) G.floats.push({x:t.x,y:t.y-16,txt:`+${amt}G`,col:'#facc15',life:0.9});
@@ -4367,6 +4846,14 @@ function killEnemy(e){
   G.cash+=e.gold+extraG+(e._coinBonus?Math.max(1,Math.round(e.gold*e._coinBonus)):0);
   save.stats.kills++; save.daily.kills++; save.enemyKills[e.key]=(save.enemyKills[e.key]||0)+1;
   if(e.isBoss){ save.stats.bossKills++; G._bossKills++; }
+  if(G.placed){
+    G.placed.forEach(mt=>{
+      if(mt.key==='magearna'&&mt.stunT<=0&&Math.hypot(mt.x-e.x,mt.y-e.y)<=165){
+        const cap=hasTrait('magearna')?7:10;
+        mt._soulStacks=Math.min(cap,(mt._soulStacks||0)+1);
+      }
+    });
+  }
   spawnParts(e.x,e.y,TYPE_COL[e.types[0]]||'#facc15',e.isBoss?20:6,e.isBoss?100:60);
   if(e.ab&&e.ab.startsWith('split_')){
     const sm={split_rat:'rattata',split_bug:'zubat',split_gas:'gastly',split_fish:'magikarp',split_ghost:'shuppet'}[e.ab];
@@ -4468,6 +4955,28 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(key==='haxorus'&&trOn&&Math.random()<0.15) dmg*=1.45;
   if(key==='heatran'&&trOn&&e.burnT>0) dmg*=1.20;
   if(key==='kyurem'&&trOn&&(e.slowT>0||e.eStunT>0)) dmg*=1.22;
+  if(key==='absol'){
+    const baseC=a.name==='기습'?0.55:(a.name==='깜짝베기'?0.35:0.30);
+    const critP=Math.min(0.95, baseC+(trOn?0.25:0));
+    if(Math.random()<critP) dmg*=(trOn?1.85:1.60);
+  }
+  if(key==='gyarados'&&a.name==='폭포오르기'&&Math.random()<0.20) miniStun(e,0.40);
+  if(key==='jirachi'){
+    if(a.name==='사이코키네시스'&&Math.random()<0.30) miniStun(e,0.60);
+    if(trOn&&G){ G.cash+=4; addMastery('jirachi','f',4); }
+  }
+  if(key==='deoxys'&&trOn){
+    if(srcTower?.stoneKey==='meteor_atk'&&e.isBoss) dmg*=1.25;
+    if(srcTower?.stoneKey==='meteor_def'){ e.vulnT=Math.max(e.vulnT||0,3.2); e.vulnAmt=Math.max(e.vulnAmt||0,0.18); }
+  }
+  if(key==='calyrex_ice'){
+    if(a.name==='블리자드랜스'&&Math.random()<(trOn?0.45:0.25)) miniStun(e,0.75);
+    if(trOn&&(e.slowT>0||e.eStunT>0)) dmg*=1.28;
+  }
+  if(key==='zapdos'||key==='articuno'||key==='moltres'){
+    if((e.slowT>0||e.eStunT>0)&&G.placed.some(b=>b.key==='articuno'&&hasTrait('articuno')&&Math.hypot(b.x-srcTower.x,b.y-srcTower.y)<=150)) dmg*=1.22;
+    if(e.burnT>0&&G.placed.some(b=>b.key==='moltres'&&hasTrait('moltres')&&Math.hypot(b.x-srcTower.x,b.y-srcTower.y)<=150)) dmg*=1.22;
+  }
   if(key==='solgaleo'&&trOn&&(e.isBoss||e.def?.role==='taunt')) dmg*=1.25;
   if(key==='lunala'&&trOn&&e.hp>=e.maxHp*0.70) dmg*=1.25;
   if(key==='eevee'&&trOn&&a.type==='노말') dmg*=1.25;
@@ -4508,7 +5017,7 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(a._critMult) dmg*=a._critMult;
 
   // Defense Reduction & Piercing
-  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn)||key==='melmetal'||a.style==='snipe'||(key==='kartana'&&a.name==='성스러운칼')||hasAug('armor_pierce'));
+  const pierce = (eff==='pierceDef'||eff==='infiltrator'||key==='gallade'||key==='chien_pao'||key==='keldeo'||key==='reshiram'||key==='solgaleo'||key==='lunala'||(key==='f_necrozma'&&srcTower?.awakened)||(key==='haxorus'&&trOn)||key==='melmetal'||a.style==='snipe'||(key==='kartana'&&a.name==='성스러운칼')||(key==='gyarados'&&(srcTower?.awakened||trOn))||hasAug('armor_pierce'));
   if(e.ironDefT>0 && !pierce) dmg*=0.62;
   if(e.shield>0 && e.key==='boss_eternamax' && !pierce) dmg*=0.85;
   // Area Zero Terastal 50% Halving (applied once)
@@ -4548,6 +5057,8 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
     }
     if(eff==='execReset'&&a.name==='원념의칼'&&srcTower.cds) srcTower.cds[0]*=0.35;
     if(eff==='grimNeigh') srcTower.v24RampDmg=Math.min(0.40,(srcTower.v24RampDmg||0)+0.04);
+    if(key==='gyarados') srcTower.v24RampDmg=Math.min(trOn?0.65:0.45,(srcTower.v24RampDmg||0)+0.025);
+    if(key==='calyrex_ice') srcTower.v24RampDmg=Math.min(0.36,(srcTower.v24RampDmg||0)+0.03);
     if(key==='ironthorns'&&trOn&&e.traits.includes('공중')){ srcTower.v24SpdT=2.5; srcTower.v24SpdAmt=0.35; }
     if(key==='keldeo'&&trOn){ srcTower.v24SpdT=2.0; srcTower.v24SpdAmt=0.25; }
     if(key==='yveltal'&&srcTower._yvHealW!==G.wave&&G.hp<G.maxHp){ srcTower._yvHealW=G.wave; G.hp=Math.min(G.maxHp,G.hp+1); if(!save.opts.hideFloats) G.floats.push({x:srcTower.x,y:srcTower.y-18,txt:'HP +1 흡수!',col:'#f43f5e',life:0.9}); }
@@ -4584,6 +5095,39 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
   if(key==='ironhands'&&trOn) (G.walls||[]).forEach(w=>{ if(!w.dead&&Math.hypot(w.x-t.x,w.y-t.y)<=120) w.hp=Math.min(w.maxHp,w.hp+Math.round(w.maxHp*0.10)); });
 
   // Signature & Special Attacks
+  if(key==='jirachi'&&atk.name==='파멸의소원'){
+    const px=tgt.x, py=tgt.y, sR=atk.splashR||48;
+    G.v24Fx.push({kind:'doom_mark',x:px,y:py,r:sR,life:1.35,max:1.35});
+    if(G.v24Delays.length<40) G.v24Delays.push({t:1.35,fn:()=>{
+      G.v24Fx.push({kind:'pillar',x:px,y:py,col:'#fde047',life:0.52,max:0.52});
+      G.vfx.push({kind:'splash',type:'강철',skill:'파멸의소원',x:px,y:py,r:sR,life:0.46,max:0.46,seed:Math.random()*6});
+      SFX.mega(); spawnParts(px,py,'#fde047',16,95);
+      const hitAtk=trOn?Object.assign({},atk,{stun:0.90}):atk;
+      G.enemies.forEach(e=>{ if(!e.dead&&canAtkHit(atk,e)&&Math.hypot(e.x-px,e.y-py)<=sR) hitEnemy(e,dmg,hitAtk,t); });
+    }});
+    return;
+  }
+  if(key==='moltres'&&atk.name==='불새'){
+    const ex=t.x+Math.cos(ang)*rng, ey=t.y+Math.sin(ang)*rng;
+    if(G.v24Zones.length<18) G.v24Zones.push({kind:'lava_line',x1:t.x,y1:t.y,x2:ex,y2:ey,col:'#f97316',life:3.4,max:3.4,tick:0,dps:Math.round(dmg*(trOn?0.48:0.34)),src:t});
+  }
+  if(key==='articuno'&&atk.name==='절대영도'&&trOn){ atk.stun=1.45; }
+  if(key==='calyrex_ice'&&atk.name==='블리자드랜스'){
+    if(G.v24Zones.length<18) G.v24Zones.push({kind:'mud',x:tgt.x,y:tgt.y,r:atk.splashR||54,col:'#67e8f9',life:2.6,max:2.6,tick:0,dps:Math.round(dmg*0.26),slow:0.35,src:t});
+  }
+  if(key==='magearna'&&atk.name==='플뢰르캐논'){
+    const cap=trOn?7:10;
+    if((t._soulStacks||0)>=cap){
+      t._soulStacks=0;
+      const bR=trOn?78:62, bDmg=Math.round(dmg*1.45);
+      G.v24Fx.push({kind:'soul_beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,life:0.42,max:0.42});
+      G.vfx.push({kind:'splash',type:'페어리',skill:'소울하트포',x:tgt.x,y:tgt.y,r:bR,life:0.50,max:0.50,seed:Math.random()*6});
+      SFX.mega(); spawnParts(tgt.x,tgt.y,'#f472b6',18,105);
+      const bAtk=trOn?Object.assign({},atk,{stun:0.80}):atk;
+      G.enemies.forEach(e=>{ if(!e.dead&&canAtkHit(atk,e)&&Math.hypot(e.x-tgt.x,e.y-tgt.y)<=bR) hitEnemy(e,bDmg,bAtk,t); });
+      return;
+    }
+  }
   if(key==='arceus'&&atk.name==='심판의뭉치'){
     const top5=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.hp-a.hp).slice(0,5), cols=['#f472b6','#facc15','#38bdf8','#4ade80','#c084fc'];
     top5.forEach((e,i)=>{ G.v24Fx.push({kind:'pillar',x:e.x,y:e.y,col:cols[i%5],life:0.48,max:0.48}); hitEnemy(e,dmg,atk,t); });
@@ -4946,6 +5490,7 @@ function updateTD(dt){
     if(hasAirLock&&e.tailwindT>0) e.tailwindT=0;
 
     if(G.env.weather==='snow'){ e.slowT=Math.max(e.slowT,0.25); e.slowAmt=Math.max(e.slowAmt,0.12*G.env.wAmp); }
+    if(G.walls.some(w=>!w.dead&&w.src?.key==='wobbuffet'&&hasTrait('wobbuffet')&&Math.hypot(w.x-e.x,w.y-e.y)<=52)){ e.slowT=Math.max(e.slowT,0.35); e.slowAmt=Math.max(e.slowAmt,0.25); }
     if(G.env.weather==='har_sun'&&e.types.includes('물')){ e.slowT=Math.max(e.slowT,0.25); e.slowAmt=Math.max(e.slowAmt,0.12); }
     if(G.env.weather==='har_rain'&&e.types.includes('불꽃')){ e.slowT=Math.max(e.slowT,0.25); e.slowAmt=Math.max(e.slowAmt,0.12); }
     if(G.env.weather==='sand'&&!e.types.some(x=>['바위','땅','강철'].includes(x))){ e.hp-=Math.max(1,e.maxHp*0.006*G.env.wAmp)*dt; if(e.hp<=0){killEnemy(e);return;} }
@@ -5028,8 +5573,13 @@ function updateTD(dt){
     // Wall Collision
     const blockedBy=G.walls.find(w=>!w.dead&&Math.hypot(w.x-e.x,w.y-e.y)<=17&&wallBlocksEnemy(w,e));
     if(blockedBy){
-      const wDps=e.isBoss?Math.max(240,blockedBy.maxHp*0.42):Math.max(38,Math.min(220,e.maxHp*0.16));
+      const rawDps=e.isBoss?Math.max(240,blockedBy.maxHp*0.42):Math.max(38,Math.min(220,e.maxHp*0.16));
+      const wDps=rawDps*Math.max(0.25,1-(blockedBy.dmgCut||0));
       blockedBy.hp-=wDps*dt; blockedBy.flashT=0.08;
+      if(blockedBy.counterMul>0){
+        const cMul=blockedBy.src&&hasTrait('wobbuffet')?2.6:blockedBy.counterMul;
+        const cd=wDps*cMul*dt; e.hp-=cd; creditDamage(blockedBy.src,cd); if(e.hp<=0){killEnemy(e);return;}
+      }
       if(blockedBy.thorns>0){ const rd=blockedBy.thorns*dt; e.hp-=rd; creditDamage(blockedBy.src,rd); if(e.hp<=0){killEnemy(e);return;} }
       if(blockedBy.toxic){ e.slowT=Math.max(e.slowT,1.0); e.slowAmt=Math.max(e.slowAmt,0.30); e.saltT=Math.max(e.saltT||0,3.5); e.saltPct=Math.max(e.saltPct||0,0.014); e.saltSrc=blockedBy.src; e.saltCap=360; }
       if(blockedBy.bombR&&!blockedBy._bombed&&blockedBy.hp<=blockedBy.maxHp*0.35){
@@ -5045,6 +5595,11 @@ function updateTD(dt){
           G.vfx.push({kind:'splash',type:'독',skill:'토치카',x:blockedBy.x,y:blockedBy.y,r:58,life:0.44,max:0.44,seed:Math.random()*6});
           const td=Math.round(140*getTowerStatMult(blockedBy.src));
           G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=58){ o.slowT=Math.max(o.slowT,2.5); o.slowAmt=Math.max(o.slowAmt,0.30); hitEnemy(o,td,{type:'독',burn:1,hit:HGAWG,melee:false},blockedBy.src); } });
+        }
+        if(blockedBy.src&&blockedBy.src.key==='aggron'&&hasTrait('aggron')){
+          G.vfx.push({kind:'splash',type:'강철',skill:'강철충격',x:blockedBy.x,y:blockedBy.y,r:58,life:0.42,max:0.42,seed:Math.random()*6});
+          const ad=Math.round(180*getTowerStatMult(blockedBy.src));
+          G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=58) hitEnemy(o,ad,{type:'강철',stun:0.80,hit:HGAW,melee:false},blockedBy.src); });
         }
       }
       return;
@@ -5080,7 +5635,7 @@ function updateTD(dt){
         else if(eff==='voltAbsorb'){ t.stunT=0; t.v24SpdT=4.0; t.v24SpdAmt=0.45; }
         else {
           let cut=(it?.stunRes||0)+(G.env.field==='elec'?0.5:0);
-          if(eff==='innerExec') cut+=0.6; if(eff==='bossFocus'||eff==='heavyQuake'||eff==='thickFat'||eff==='glisToxic') cut+=0.5;
+          if(eff==='innerExec') cut+=0.6; if(eff==='bossFocus'||eff==='heavyQuake'||eff==='thickFat'||eff==='glisToxic') cut+=0.5; if(G.placed.some(d=>d.key==='deoxys'&&d.stoneKey==='meteor_def'&&d.stunT<=0&&Math.hypot(d.x-t.x,d.y-t.y)<=125)) cut+=0.5;
           if(t.key==='hydreigon'&&hasTrait('hydreigon')) cut+=0.4; if((t.key==='solgaleo'||t.key==='lunala')&&hasTrait(t.key)) cut+=0.5; if((t.key==='espeon'||t.key==='miltank')&&hasTrait(t.key)) cut+=0.5; if(t.key==='donphan'&&hasTrait('donphan')) cut+=0.4; if(t.key==='ting_lu'&&hasTrait('ting_lu')) cut+=0.45; if(t.key==='turtonator'&&hasTrait('turtonator')) cut+=0.50; if(t.key==='heracross'&&hasTrait('heracross')){t.v24AtkT=5.0;t.v24AtkAmt=0.30;}
           t.stunT=Math.max(0,t.stunT-dt*(1+cut));
           if(t.key==='ursaluna'&&hasTrait('ursaluna')){ t.v24AtkT=5.0; t.v24AtkAmt=0.35; }
@@ -5137,7 +5692,7 @@ function updateTD(dt){
           if(spot){
             t.wallT=wl.cd; const cmdHp=(t.key==='dondozo'&&G.placed.some(a=>a.key==='tatsugiri'&&a.stunT<=0&&Math.hypot(a.x-t.x,a.y-t.y)<=130*getTowerRangeMult(a)))?1.40:1;
             const hp=Math.round(wl.hp*statM*(t.awakened?1.45:1)*(1+(it?.wallHp||0))*cmdHp);
-            G.walls.push({src:t,name:wl.name,apiId:wl.apiId,pmd:wl.pmd,x:spot.x,y:spot.y,hp,maxHp:hp,block:wl.block,thorns:Math.round((wl.thorns||0)*statM*(1+(it?.thorns||0)+(t.key==='skarmory_t'&&hasTrait('skarmory_t')?0.35:0)+(t.key==='ferrothorn'&&hasTrait('ferrothorn')?0.50:0))),size:wl.size||24,col:wl.col||'#38bdf8',bombR:wl.bombR||0,bombDmg:wl.bombDmg||0,toxic:!!wl.toxic,flashT:0,dead:false});
+            G.walls.push({src:t,name:wl.name,apiId:wl.apiId,pmd:wl.pmd,x:spot.x,y:spot.y,hp,maxHp:hp,block:wl.block,thorns:Math.round((wl.thorns||0)*statM*(1+(it?.thorns||0)+(t.key==='skarmory_t'&&hasTrait('skarmory_t')?0.35:0)+(t.key==='ferrothorn'&&hasTrait('ferrothorn')?0.50:0))),counterMul:wl.counterMul||0,dmgCut:(wl.dmgCut||0)+(t.key==='aggron'&&t.awakened?0.15:0)+(t.key==='aggron'&&hasTrait('aggron')?0.20:0),size:wl.size||24,col:wl.col||'#38bdf8',bombR:wl.bombR||0,bombDmg:wl.bombDmg||0,toxic:!!wl.toxic,flashT:0,dead:false});
             addMastery(t.key,'b',2); SFX.place();
           } else t.wallT=1.5;
         }
@@ -5447,6 +6002,19 @@ function drawTD(now){
           drawSoftLink(t.x,t.y,m.x,m.y,hi?'rgba(250,204,21,0.55)':'rgba(250,204,21,0.32)','rgba(56,189,248,0.85)',hi);
         }});
       }
+      if(t.key==='ditto'){
+        const dp=getDittoCopyPeer(t);
+        if(dp){
+          const hi=(G.selPlaced===t||G.selPlaced===dp);
+          drawSoftLink(t.x,t.y,dp.x,dp.y,hi?'rgba(232,121,249,0.55)':'rgba(232,121,249,0.30)','rgba(245,208,254,0.85)',hi);
+        }
+      }
+      if(t.key==='articuno'||t.key==='moltres'){
+        G.placed.forEach(b=>{ if(b.uid>t.uid&&b.stunT<=0&&(b.key==='zapdos'||b.key==='articuno'||b.key==='moltres')&&b.key!==t.key&&Math.hypot(b.x-t.x,b.y-t.y)<=150){
+          const hi=(G.selPlaced===t||G.selPlaced===b);
+          drawSoftLink(t.x,t.y,b.x,b.y,hi?'rgba(250,204,21,0.52)':'rgba(148,163,184,0.28)','rgba(254,240,138,0.80)',hi);
+        }});
+      }
     });
     g.restore();
   }
@@ -5595,7 +6163,12 @@ function drawTD(now){
     G.v24Beams.forEach(b=>{ if(b.tgt&&!b.tgt.dead) pBeam(b.src.x/2,b.src.y/2,b.tgt.x/2,b.tgt.y/2,'#ec4899',3+b.ramp*2); });
     G.v24Fx.forEach(f=>{
       const a=Math.max(0,f.life/f.max), t=1-a;
-      if(f.kind==='soul_beam'){
+      if(f.kind==='doom_mark'){
+        const r=(f.r/2)*(0.55+0.45*Math.sin(t*Math.PI*3));
+        pRing(f.x/2,f.y/2,f.r/2,'#facc15',true,fr);
+        pRing(f.x/2,f.y/2,r,'#fef08a',false,0);
+        pRect(f.x/2-1,f.y/2-12*a,2,12*a,'#fde047');
+      } else if(f.kind==='soul_beam'){
         pBeam(f.x1/2,f.y1/2,f.x2/2,f.y2/2,'#f472b6',Math.max(2,Math.round(5*a)));
         pRing(f.x2/2,f.y2/2,9*t,'#bae6fd',false,0);
       } else if(f.kind==='pecha_chain'){
@@ -5849,6 +6422,8 @@ function getPlacedEffectLines(t){
   if(Math.round(spdB*100)>0) pills.push(`<span class="buff-chip">속+${Math.round(spdB*100)}%</span>`);
   if(isStunImmune(t)) pills.push(`<span class="buff-chip link">스턴면역</span>`);
   if(t.key==='kartana') pills.push(`<span class="buff-chip link">킬 ${t._kills||0}/${hasTrait('kartana')?20:25}</span>`);
+  if(t.key==='magearna') pills.push(`<span class="buff-chip link">소울 ${t._soulStacks||0}/${hasTrait('magearna')?7:10}</span>`);
+  if(t.key==='ditto'){ const dp=getDittoCopyPeer(t); pills.push(`<span class="buff-chip link">${dp?'복사:'+dp.def.name:'대기중'}</span>`); }
   if(t.def.farm>0){
     const amt=Math.round(t.def.farm*statM*(1+(it?.farm||0))*(hasAug('farm50')?1.50:1));
     lines.push(`<span style="color:#facc15;">[농장]</span> 매 웨이브 +${amt.toLocaleString()}G (누적 +${Math.round(t.totalFarm||0).toLocaleString()}G)`);
@@ -6037,6 +6612,29 @@ tdCv.addEventListener('pointerdown',e=>{
 });
 
 window.addEventListener('error',ev=>{ try{ showToast('오류: '+ev.message,'warn'); }catch(e){} });
+
+
+// v3.9 PC Keyboard Shortcuts during Battle (ignores INPUT/TEXTAREA)
+window.addEventListener('keydown', e=>{
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA') return;
+  if(!document.getElementById('gachaOv').classList.contains('hidden')){
+    if(e.code==='Space'||e.code==='Escape'||e.code==='Enter'){ e.preventDefault(); skipGachaAnimNow(); }
+    return;
+  }
+  if(!G||!G.active||G.ended) return;
+  if(!document.getElementById('modalOv').classList.contains('hidden')){
+    if(e.code==='Escape') closeModal();
+    return;
+  }
+  if(e.key>='1'&&e.key<='6'){ const idx=parseInt(e.key,10)-1; if(save.deck[idx]) selectHandTower(idx); }
+  else if(e.code==='Space'){ e.preventDefault(); togglePause(); }
+  else if(e.key==='q'||e.key==='Q'){ cycleSpeed(); }
+  else if(e.key==='e'||e.key==='E'){ skipWave(false); }
+  else if((e.key==='u'||e.key==='U')&&G.selPlaced){ upgradePlacedTower(); }
+  else if((e.key==='l'||e.key==='L')&&G.selPlaced){ toggleTowerLock(); }
+  else if(e.code==='Escape'){ if(G._pvTile||G._movingTower||G.selHand>=0) cancelPreview(); else if(G.selPlaced){ G.selPlaced=null; renderInspector(); } }
+});
 
 // SINGLE CLEAN BOOT SEQUENCE
 bakeAllIcons();
