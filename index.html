@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>포켓몬 타워 디펜스 DX v4.1</title>
+<title>포켓몬 타워 디펜스 DX v4.2</title>
 <meta name="apple-mobile-web-app-title" content="포켓몬 TD">
 <meta name="theme-color" content="#090e1d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -388,9 +388,37 @@
   /* v4.1 Crisp Pixel Skin Overlay on UI Sprites */
   .mon-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .mon-wrap > img.mon-base { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .mon-wrap > img.skin-ov { position: absolute; pointer-events: none; image-rendering: pixelated; }
   .c-tile > .mon-wrap { margin-top: 10px; margin-bottom: 1px; }
   .tb-slot > .mon-wrap { flex-shrink: 0; }
+
+  /* v4.2 Unobstructed Portrait Badges, Luxury Skins & Account Login */
+  .mon-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 2px; }
+  .mon-wrap > img.mon-base { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .mon-wrap.sk-xmas { box-shadow: inset 0 0 0 1px rgba(239,68,68,0.65), 0 0 6px rgba(34,197,94,0.28); background: radial-gradient(circle at 50% 65%, rgba(239,68,68,0.18), transparent 72%); }
+  .mon-wrap.sk-lux { box-shadow: inset 0 0 0 1.5px #facc15, 0 0 8px rgba(250,204,21,0.45); background: radial-gradient(circle at 50% 65%, rgba(250,204,21,0.24), rgba(88,28,135,0.20) 75%); }
+  .mon-wrap > .sk-pin {
+    position: absolute; top: -4px; right: -4px; width: 15px; height: 15px;
+    background: #060913; border: 1px solid #facc15; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 3;
+  }
+  .mon-wrap.sk-xmas > .sk-pin { border-color: #ef4444; background: #1c090e; }
+  .mon-wrap.sk-lux > .sk-pin { border-color: #facc15; background: #1e1330; }
+  .mon-wrap > .sk-pin > img { width: 12px !important; height: 12px !important; margin: 0 !important; image-rendering: pixelated; object-fit: contain; }
+  .mp-lux { background: linear-gradient(90deg, #ca8a04, #7e22ce, #eab308); border-color: #fef08a; color: #fff; }
+  .luxbox-panel {
+    background: linear-gradient(135deg, #1b122b, #0c0917 55%, #2b1e07);
+    border: 2px solid #facc15; box-shadow: inset 0 0 0 1px #c084fc, 0 2px 10px rgba(250,204,21,0.2);
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .px-btn.lux { background: linear-gradient(135deg, #854d0e, #6b21a8, #b45309); border-color: #fef08a; color: #fef9c3; }
+  .acc-btn { background: #172554 !important; border-color: #38bdf8 !important; color: #bae6fd !important; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acc-btn.on { background: #3b0764 !important; border-color: #facc15 !important; color: #fef08a !important; }
+  .auth-in { width: 100%; background: #060913; color: #f8fafc; border: 2px solid #3b4f82; padding: 6px 8px; font-family: inherit; font-size: 11px; outline: none; }
+  .auth-in:focus { border-color: #facc15; }
+  .auth-card { background: #0d1428; border: 2px solid #38bdf8; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .acc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #090e1d; border: 1.5px solid #334155; padding: 5px 7px; font-size: 9.5px; }
+  .acc-row.cur { border-color: #facc15; background: #1b1636; }
+  .lux-chip { display: inline-block; padding: 0 4px; font-size: 7.5px; background: linear-gradient(90deg,#7e22ce,#ca8a04); color: #fef9c3; border: 1px solid #facc15; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -405,6 +433,7 @@
       </div>
       <div style="display:flex;gap:3px;">
         <button class="px-btn dev-btn-top hidden" id="btnDevTop" style="padding:2px 5px;font-size:9px;" onclick="openDevModal()">DEV</button>
+        <button class="px-btn acc-btn" id="btnAccTop" style="padding:2px 5px;font-size:9px;" onclick="openAuthModal()">로그인</button>
         <button class="px-btn slate" style="padding:2px 5px;font-size:9px;" onclick="openTutorialModal()">도움말</button>
         <button class="px-btn slate" style="padding:2px 5px;font-size:9px;" onclick="openBackupModal()">설정</button>
         <button class="px-btn slate" style="padding:2px 5px;font-size:9px;" id="btnBgm" onclick="SFX.toggleBgm()">BGM</button>
@@ -470,10 +499,154 @@
 </div>
 <script>
 // ============================================================
-// POKEMON TOWER DEFENSE DX v4.1 — UNIFIED CLEAN EDITION
+// POKEMON TOWER DEFENSE DX v4.2 — UNIFIED CLEAN EDITION
 // ============================================================
-const VERSION = 'v4.1';
+const VERSION = 'v4.2';
 const SAVE_KEY = 'POKEMON_TD_DX_V1';
+const ACC_INDEX_KEY = 'PTD_ACCOUNTS_V1';
+let curAccId = null;
+function getActiveSaveKey(){
+  if(!curAccId) return SAVE_KEY;
+  const idx=loadAccIndex(), acc=idx.accounts[curAccId];
+  return (acc && acc.saveKey) ? acc.saveKey : SAVE_KEY;
+}
+function getActiveBakKey(){ return getActiveSaveKey() + '_BAK'; }
+function loadAccIndex(){
+  const raw=Store.get(ACC_INDEX_KEY);
+  const o=parseSafe(raw);
+  if(o && o.accounts && typeof o.accounts==='object') return o;
+  return { accounts:{}, activeId:null };
+}
+function saveAccIndex(idx){ Store.set(ACC_INDEX_KEY, JSON.stringify(idx)); }
+function hashAccPw(pw, salt){
+  let h=0x811c9dc5, s='PTD_ACC_SALT_V42::'+salt+'::'+String(pw||'');
+  for(let r=0;r<4;r++){
+    for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+    h^=(r*0x9e3779b1)>>>0;
+  }
+  return h.toString(16).padStart(8,'0');
+}
+function getActiveAccObj(){
+  const idx=loadAccIndex();
+  return (curAccId && idx.accounts[curAccId]) ? idx.accounts[curAccId] : null;
+}
+function updateAccTopBtn(){
+  const b=document.getElementById('btnAccTop'); if(!b) return;
+  const ac=getActiveAccObj();
+  if(ac){ b.textContent=ac.nick.slice(0,5); b.classList.add('on'); b.title=`로그인됨: ${ac.nick} (${ac.id})`; }
+  else { b.textContent='로그인'; b.classList.remove('on'); b.title='로컬 계정 로그인/회원가입'; }
+}
+let authTab='login';
+window.openAuthModal=function(tab){
+  if(tab) authTab=tab;
+  SFX.click();
+  const idx=loadAccIndex(), accList=Object.values(idx.accounts||{}), cur=getActiveAccObj();
+  const tabs=`<div class="set-tabs" style="grid-template-columns:repeat(3,1fr);">
+    <button class="px-btn ${authTab==='login'?'gold':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openAuthModal('login')">로그인</button>
+    <button class="px-btn ${authTab==='reg'?'gold':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openAuthModal('reg')">회원가입</button>
+    <button class="px-btn ${authTab==='list'?'gold':'slate'}" style="padding:4px 2px;font-size:9.5px;" onclick="openAuthModal('list')">계정(${accList.length})</button>
+  </div>`;
+  let body='';
+  if(cur){
+    body+=`<div class="px-sub" style="padding:6px 8px;border-color:#4ade80;display:flex;justify-content:space-between;align-items:center;font-size:9.5px;">
+      <span>로그인 중: <strong style="color:#fef08a;">${cur.nick}</strong> <span style="color:#94a3b8;">(@${cur.id})</span></span>
+      <button class="px-btn red" style="padding:2px 6px;font-size:8.5px;" onclick="logoutAccount()">로그아웃</button>
+    </div>`;
+  } else {
+    body+=`<div class="px-sub" style="padding:5px 7px;border-color:#38bdf8;font-size:8.5px;color:#bae6fd;line-height:1.4;">
+      현재 <strong>게스트(기본 세이브)</strong>로 이용 중입니다. 기기 내 로컬 계정으로 분리 저장되며, 다른 기기 이동은 <strong>[설정 → 백업 코드]</strong>로 옮길 수 있습니다.
+    </div>`;
+  }
+  if(authTab==='login'){
+    body+=`<div class="auth-card">
+      <div style="font-size:10px;color:#facc15;"><strong>계정 로그인</strong></div>
+      <input id="auId" class="auth-in" type="text" maxlength="16" placeholder="아이디 (영문/숫자)">
+      <input id="auPw" class="auth-in" type="password" maxlength="20" placeholder="비밀번호 (4자 이상)" onkeydown="if(event.key==='Enter') submitLogin();">
+      <button class="px-btn gold" style="width:100%;padding:7px;" onclick="submitLogin()">로그인하기</button>
+    </div>`;
+  } else if(authTab==='reg'){
+    body+=`<div class="auth-card">
+      <div style="font-size:10px;color:#4ade80;"><strong>신규 계정 만들기</strong></div>
+      <input id="rgId" class="auth-in" type="text" maxlength="16" placeholder="아이디 (영문/숫자 3~16자)">
+      <input id="rgNick" class="auth-in" type="text" maxlength="10" placeholder="닉네임 (표시 이름 1~10자)">
+      <input id="rgPw" class="auth-in" type="password" maxlength="20" placeholder="비밀번호 (4자 이상)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+        <button class="px-btn green" style="padding:7px;font-size:9px;" onclick="submitRegister(true)">현재 데이터로 등록</button>
+        <button class="px-btn blue" style="padding:7px;font-size:9px;" onclick="submitRegister(false)">새 계정으로 시작</button>
+      </div>
+      <div style="font-size:8px;color:#94a3b8;line-height:1.4;">• 비밀번호는 단방향 해시로 저장됩니다.<br>• [현재 데이터로 등록]은 기존 포켓몬/재화를 그대로 계정에 묶습니다.</div>
+    </div>`;
+  } else {
+    body+=`<div style="display:flex;flex-direction:column;gap:4px;">
+      <div class="acc-row ${!cur?'cur':''}">
+        <div><strong style="color:#bae6fd;">게스트 (기본 세이브)</strong></div>
+        ${cur?`<button class="px-btn slate" style="padding:2px 6px;font-size:8.5px;" onclick="logoutAccount()">전환</button>`:'<span style="color:#4ade80;font-size:8.5px;">사용 중</span>'}
+      </div>
+      ${accList.map(a=>{
+        const isC=cur&&cur.id===a.id;
+        return `<div class="acc-row ${isC?'cur':''}">
+          <div style="min-width:0;flex:1;"><strong style="color:#fef08a;">${a.nick}</strong> <span style="color:#94a3b8;">(@${a.id})</span></div>
+          ${isC?'<span style="color:#4ade80;font-size:8.5px;">사용 중</span>':`<button class="px-btn gold" style="padding:2px 6px;font-size:8.5px;" onclick="quickSelectLogin('${a.id}')">로그인</button>`}
+        </div>`;
+      }).join('')}
+      ${accList.length===0?'<div style="text-align:center;color:#64748b;padding:8px;font-size:9px;">등록된 계정이 없습니다.</div>':''}
+    </div>`;
+  }
+  openModal('계정 / 로그인 (로컬 다중 계정)', tabs + body);
+};
+window.quickSelectLogin=function(id){
+  openAuthModal('login');
+  setTimeout(()=>{ const el=document.getElementById('auId'); if(el) el.value=id; const pw=document.getElementById('auPw'); if(pw) pw.focus(); }, 30);
+};
+window.submitRegister=function(inheritCur){
+  const id=(document.getElementById('rgId')?.value||'').trim().toLowerCase();
+  const nick=(document.getElementById('rgNick')?.value||'').trim();
+  const pw=(document.getElementById('rgPw')?.value||'');
+  if(!/^[a-z0-9_]{3,16}$/.test(id)) return showToast('아이디는 영문/숫자/_ 3~16자로 입력하세요.','warn');
+  if(!nick || nick.length>10) return showToast('닉네임은 1~10자로 입력하세요.','warn');
+  if(pw.length<4) return showToast('비밀번호는 4자 이상이어야 합니다.','warn');
+  const idx=loadAccIndex();
+  if(idx.accounts[id]) return showToast('이미 사용 중인 아이디입니다!','warn');
+  persist();
+  const salt=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+  const saveKey='PTD_ACC_'+id;
+  if(inheritCur){
+    Store.set(saveKey, JSON.stringify(save));
+    Store.set(saveKey+'_BAK', JSON.stringify(save));
+  } else {
+    const fresh=defaultSave(); fresh.seenPatch=VERSION;
+    Store.set(saveKey, JSON.stringify(fresh));
+    Store.set(saveKey+'_BAK', JSON.stringify(fresh));
+  }
+  idx.accounts[id]={ id, nick, salt, pwHash:hashAccPw(pw,salt), saveKey, createdAt:todayStr(), lastLogin:todayStr() };
+  idx.activeId=id; saveAccIndex(idx);
+  if(G&&G.active){ G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); }
+  curAccId=id; loadSave(); inspectKey=save.deck[0]; lastPlateSig='';
+  SFX.mega(); closeModal(); renderLobby(); updateAccTopBtn();
+  showToast(`계정 [${nick}] 생성 & 로그인 완료!${inheritCur?' (진행도 승계)':' (신규 시작)'}`);
+};
+window.submitLogin=function(){
+  const id=(document.getElementById('auId')?.value||'').trim().toLowerCase();
+  const pw=(document.getElementById('auPw')?.value||'');
+  const idx=loadAccIndex(), acc=idx.accounts[id];
+  if(!acc) return showToast('존재하지 않는 아이디입니다!','warn');
+  if(hashAccPw(pw, acc.salt)!==acc.pwHash){ SFX.stun(); return showToast('비밀번호가 일치하지 않습니다!','warn'); }
+  persist();
+  if(G&&G.active){ G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); }
+  curAccId=id; acc.lastLogin=todayStr(); idx.activeId=id; saveAccIndex(idx);
+  loadSave(); inspectKey=save.deck[0]; swapPendingKey=null; lastPlateSig='';
+  SFX.win(); closeModal(); renderLobby(); updateAccTopBtn();
+  showToast(`[${acc.nick}] 계정으로 로그인했습니다!`);
+};
+window.logoutAccount=function(){
+  persist();
+  if(G&&G.active){ G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); }
+  const idx=loadAccIndex(); idx.activeId=null; saveAccIndex(idx);
+  curAccId=null; loadSave(); inspectKey=save.deck[0]; swapPendingKey=null; lastPlateSig='';
+  SFX.click(); closeModal(); renderLobby(); updateAccTopBtn();
+  showToast('게스트(기본 세이브) 모드로 전환했습니다.');
+};
+
 const BAK_KEY = SAVE_KEY + '_BAK';
 const TAG_KEY = 'PTD_HTML_ETAG';
 const IDB_NAME = 'PTD_DX_BACKUP_DB';
@@ -612,8 +785,14 @@ function getTrimApi(id, shiny=false, back=false){
       const d=g.getImageData(0,0,iw,ih).data;
       let x0=iw,y0=ih,x1=0,y1=0;
       for(let y=0;y<ih;y++) for(let x=0;x<iw;x++) if(d[(y*iw+x)*4+3]>20){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
-      if(x1>=x0&&y1>=y0){ e.sx=x0; e.sy=y0; e.sw=x1-x0+1; e.sh=y1-y0+1; }
-    }catch(err){}
+      if(x1>=x0&&y1>=y0){
+        e.sx=x0; e.sy=y0; e.sw=x1-x0+1; e.sh=y1-y0+1;
+        // Detect real top-22% head horizontal center for crisp accessory placement
+        let sumX=0, cntX=0; const hLim=Math.min(y1, y0+Math.max(4, Math.floor(e.sh*0.22)));
+        for(let y=y0;y<=hLim;y++) for(let x=x0;x<=x1;x++) if(d[(y*iw+x)*4+3]>40){ sumX+=(x-x0); cntX++; }
+        e.headX = cntX>0 ? (sumX/cntX)/Math.max(1,e.sw) : 0.5;
+      } else { e.headX = 0.5; }
+    }catch(err){ e.headX = 0.5; }
     e.ready = true;
   };
   e.img.src = apiUrl(id, shiny, back);
@@ -688,51 +867,74 @@ function drawMon(ctx, pmdPath, apiId, ang, phase, x, y, targetH=26, shiny=false,
       ctx.fillRect(sx-r, sy-0.8, r*2, 1.6); ctx.fillRect(sx-0.8, sy-r, 1.6, r*2);
     }
   }
-  if(skin==='xmas' || (skin && XMAS_SKINS[skin])){
-    const cfg = (skin && XMAS_SKINS[skin]) ? XMAS_SKINS[skin] : { theme:'santa', ox:0, oy:0.58, sc:0.95 };
-    const sp = SKIN_CV[cfg.theme] || SKIN_CV.santa;
-    const now = performance.now(), s = Math.max(0.75, (targetH / 26) * (cfg.sc || 1));
-    const facingRight = (!facingUp && Math.cos(ang) > 0.15) || (facingUp && Math.cos(ang) < -0.15);
-    const hx = Math.round(x + (facingRight ? -cfg.ox : cfg.ox) * s);
-    const bob = Math.round(Math.sin(now * 0.005 + x * 0.15) * (cfg.theme==='halo' ? 1.5 : 0.6));
-    const hy = Math.round(y - targetH * (cfg.oy || 0.58) + bob);
-    if(sp){
-      const dw = Math.round(sp.width * s * 0.92), dh = Math.round(sp.height * s * 0.92);
-      ctx.save();
-      ctx.translate(hx, hy);
-      if(facingRight) ctx.scale(-1, 1);
-      ctx.drawImage(sp, Math.round(-dw / 2), Math.round(-dh * 0.72), dw, dh);
-      ctx.restore();
-    }
-    // Theme-specific live pixel aura / details
-    if(cfg.theme==='reindeer' && cfg.nose){
-      const nx = Math.round(x + (facingRight ? 1 : -1) * targetH * cfg.nose);
-      const ny = Math.round(y - targetH * 0.24);
-      ctx.fillStyle='#060913'; ctx.fillRect(nx-2,ny-2,4,4);
-      ctx.fillStyle=(Math.floor(now/240)%2===0)?'#ef4444':'#fca5a5'; ctx.fillRect(nx-1,ny-1,2,2);
-    } else if(cfg.theme==='tree'){
-      const cols=['#ef4444','#facc15','#38bdf8'];
-      for(let i=0;i<3;i++){
-        const a=now*0.0025+i*(Math.PI*2/3);
-        const bx=Math.round(x+Math.cos(a)*targetH*0.38), by=Math.round(y-targetH*0.18+Math.sin(a)*targetH*0.18);
-        ctx.fillStyle=cols[(i+Math.floor(now/320))%3]; ctx.fillRect(bx-1,by-1,3,3);
+  if(skin){
+    const isLux = (typeof skin === 'string' && skin.startsWith('lux:'));
+    const skKey = isLux ? skin.slice(4) : skin;
+    const cfg = isLux ? LUX_SKINS[skKey] : ((skKey && XMAS_SKINS[skKey]) ? XMAS_SKINS[skKey] : null);
+    if(cfg){
+      const sp = SKIN_CV[cfg.theme] || SKIN_CV.santa;
+      const now = performance.now();
+      const s = Math.max(0.68, (targetH / 26) * (cfg.sc || 0.90));
+      const facingRight = (!facingUp && Math.cos(ang) > 0.15) || (facingUp && Math.cos(ang) < -0.15);
+      // Use real trimmed headX when PokeAPI sprite is ready (PMD is already centered)
+      const apiRef = API_FRONT.get(apiId + (shiny?'_s':''));
+      const baseHOff = (pmd && pmd.ready && !pmd.failed) ? 0.58 : (apiRef && apiRef.ready ? 0.62 : 0.56);
+      const rawHeadShift = (pmd && pmd.ready && !pmd.failed) ? 0 : ((apiRef && apiRef.ready && typeof apiRef.headX==='number') ? (apiRef.headX-0.5)*targetH*0.55 : 0);
+      const hx = Math.round(x + (facingRight ? -rawHeadShift : rawHeadShift) + (facingRight ? -(cfg.ox||0) : (cfg.ox||0)) * s);
+      const bob = Math.round(Math.sin(now * 0.005 + x * 0.15) * ((cfg.theme==='halo'||cfg.theme==='lux_shuriken'||cfg.theme==='lux_crown') ? 1.4 : 0.6));
+      const hy = Math.round(y - targetH * (cfg.oy !== undefined ? cfg.oy : baseHOff) + bob);
+      if(sp && cfg.mode!=='aura_only'){
+        const dw = Math.max(6, Math.round(sp.width * s * 0.80));
+        const dh = Math.max(5, Math.round(sp.height * s * 0.80));
+        ctx.save();
+        ctx.translate(hx, hy);
+        if(facingRight && cfg.theme!=='halo' && cfg.theme!=='reindeer') ctx.scale(-1, 1);
+        ctx.drawImage(sp, Math.round(-dw / 2), Math.round(-dh * (cfg.anchor!==undefined?cfg.anchor:0.86)), dw, dh);
+        ctx.restore();
       }
-    } else if(cfg.theme==='frost'){
-      for(let i=0;i<2;i++){
-        const p=((now*0.0012+i*0.5+(x%13)*0.08)%1);
-        const fx=Math.round(x+Math.sin(now*0.003+i*3+x)*targetH*0.42), fy=Math.round(y-targetH*0.62+p*targetH*0.92);
-        ctx.fillStyle='#e0f2fe'; ctx.fillRect(fx,fy-1,1,3); ctx.fillRect(fx-1,fy,3,1);
+      if(cfg.theme==='reindeer' && cfg.nose){
+        const nx = Math.round(x + (facingRight ? 1 : -1) * targetH * cfg.nose);
+        const ny = Math.round(y - targetH * 0.22);
+        ctx.fillStyle='#060913'; ctx.fillRect(nx-2,ny-2,4,4);
+        ctx.fillStyle=(Math.floor(now/240)%2===0)?'#ef4444':'#fca5a5'; ctx.fillRect(nx-1,ny-1,2,2);
+      } else if(cfg.theme==='tree'){
+        const cols=['#ef4444','#facc15','#38bdf8'];
+        for(let i=0;i<3;i++){
+          const a=now*0.0024+i*(Math.PI*2/3);
+          const bx=Math.round(x+Math.cos(a)*targetH*0.38), by=Math.round(y-targetH*0.14+Math.sin(a)*targetH*0.14);
+          ctx.fillStyle=cols[(i+Math.floor(now/320))%3]; ctx.fillRect(bx-1,by-1,3,3);
+        }
+      } else if(cfg.theme==='frost' || cfg.theme==='lux_ice'){
+        for(let i=0;i<2;i++){
+          const p=((now*0.0012+i*0.5+(x%13)*0.08)%1);
+          const fx=Math.round(x+Math.sin(now*0.003+i*3+x)*targetH*0.44), fy=Math.round(y-targetH*0.64+p*targetH*0.92);
+          ctx.fillStyle=isLux?'#67e8f9':'#e0f2fe'; ctx.fillRect(fx,fy-1,1,3); ctx.fillRect(fx-1,fy,3,1);
+        }
+      } else if(cfg.theme==='halo'){
+        const cols=['#fef08a','#ef4444','#4ade80'];
+        for(let i=0;i<3;i++){
+          const a=now*0.002+i*(Math.PI*2/3);
+          ctx.fillStyle=cols[i]; ctx.fillRect(Math.round(x+Math.cos(a)*targetH*0.46),Math.round(y-targetH*0.24+Math.sin(a)*targetH*0.20),2,2);
+        }
+      } else if(isLux){
+        const ac=cfg.auraCol||'#facc15';
+        const ac2=cfg.auraCol2||'#c084fc';
+        const cnt=cfg.theme==='lux_shuriken'?3:2;
+        for(let i=0;i<cnt;i++){
+          const a=now*(cfg.theme==='lux_shuriken'?0.005:0.003)+i*(Math.PI*2/cnt);
+          const ox=Math.round(x+Math.cos(a)*targetH*0.46), oy=Math.round(y-targetH*0.22+Math.sin(a)*targetH*0.18);
+          ctx.fillStyle=(i%2===0)?ac:ac2;
+          ctx.fillRect(ox-1,oy-1,3,3);
+        }
+      } else if(cfg.theme==='bell'){
+        const p=((now*0.0012+(x%11)*0.09)%1);
+        const fx=Math.round(x+Math.cos(now*0.003+x)*targetH*0.42), fy=Math.round(y-targetH*0.58+p*targetH*0.86);
+        ctx.fillStyle='#facc15'; ctx.fillRect(fx,fy,2,2);
+      } else {
+        const p=((now*0.0011+(x%17)*0.07)%1);
+        const fx=Math.round(x+Math.sin(now*0.003+x)*targetH*0.40), fy=Math.round(y-targetH*0.62+p*targetH*0.92);
+        ctx.fillStyle=cfg.theme==='wreath'?'#ef4444':'#e0f2fe'; ctx.fillRect(fx,fy,2,2);
       }
-    } else if(cfg.theme==='halo'){
-      const cols=['#fef08a','#f472b6','#4ade80'];
-      for(let i=0;i<3;i++){
-        const a=now*0.002+i*(Math.PI*2/3);
-        ctx.fillStyle=cols[i]; ctx.fillRect(Math.round(x+Math.cos(a)*targetH*0.45),Math.round(y-targetH*0.26+Math.sin(a)*targetH*0.22),2,2);
-      }
-    } else {
-      const p=((now*0.0011+(x%17)*0.07)%1);
-      const fx=Math.round(x+Math.sin(now*0.003+x)*targetH*0.38), fy=Math.round(y-targetH*0.62+p*targetH*0.92);
-      ctx.fillStyle=cfg.theme==='wreath'?'#ef4444':'#e0f2fe'; ctx.fillRect(fx,fy,2,2);
     }
   }
 }
@@ -1282,102 +1484,248 @@ regT('delibird', 225, '딜리버드', 'UR', '농장', '경제', 1, 140, ['얼음
   desc:'크리스마스 1% 한정! 설치비용 140G 그대로 나옹의 2배 능력치(매 웨이브 190G · 위력 24 · 쿨 0.675s · 사거리 152)와 자루 던지기를 사용합니다'
 });
 
-// [v4.1 크리스마스 스킨 16종 — 7개 개별 도트 테마 + 포켓몬별 정밀 좌표 + 전용 투사체]
+// [v4.2 크리스마스 스킨 16종 — 포켓몬 실루엣 맞춤 파츠 재배정 (겹침 방지)]
 const XMAS_SKINS = {
-  pikachu:     { name:'산타 피카츄',       theme:'santa',    ox:0,  oy:0.56, sc:0.95, proj:'xmas_orn',   desc:'전용 도트 산타 모자 + 오너먼트 투사체' },
-  meowth:      { name:'루돌프 나옹',       theme:'reindeer', ox:0,  oy:0.58, sc:0.96, nose:0.14, proj:'xmas_star', desc:'루돌프 뿔 + 빨간 코 + 금빛 별 코인 투사체' },
-  charizard:   { name:'산타 리자몽',       theme:'santa',    ox:0,  oy:0.62, sc:1.00, proj:'xmas_orn',   desc:'크기 맞춤 산타 모자 + 화염 오너먼트 탄' },
-  greninja:    { name:'눈꽃 개굴닌자',     theme:'frost',    ox:0,  oy:0.58, sc:0.95, proj:'xmas_snow',  desc:'눈꽃 얼음 왕관 + 설화 수리검 투사체' },
-  gengar:      { name:'홀리데이 팬텀',     theme:'jester',   ox:0,  oy:0.56, sc:1.05, proj:'xmas_orn',   desc:'보라·빨강 줄무늬 꼬깔모자 + 금방울' },
-  lucario:     { name:'겨울 루카리오',     theme:'frost',    ox:0,  oy:0.62, sc:0.95, proj:'xmas_snow',  desc:'얼음 기사 왕관 + 눈결정 파동탄' },
-  gardevoir:   { name:'성탄 가디안',       theme:'wreath',   ox:0,  oy:0.62, sc:0.98, proj:'xmas_holly', desc:'호랑가시나무 리스 화관 + 성탄 열매탄' },
-  abomasnow:   { name:'트리 눈설왕',       theme:'tree',     ox:0,  oy:0.64, sc:1.02, proj:'xmas_snow',  desc:'황금 트리 별 + 점멸 오너먼트 전구' },
-  lapras:      { name:'썰매 라프라스',     theme:'reindeer', ox:-1, oy:0.56, sc:1.00, nose:0.10, proj:'xmas_snow', desc:'루돌프 뿔 + 빨간 코 + 눈꽃 빔' },
-  garchomp:    { name:'산타 한카리아스',   theme:'santa',    ox:0,  oy:0.60, sc:1.02, proj:'xmas_orn',   desc:'산타 모자 + 크리스마스 폭죽탄' },
-  jirachi:     { name:'성탄별 지라치',     theme:'tree',     ox:0,  oy:0.58, sc:0.95, proj:'xmas_star',  desc:'트리 황금 별 + 반짝이는 성탄 전구' },
-  articuno:    { name:'성탄 프리져',       theme:'frost',    ox:0,  oy:0.60, sc:1.00, proj:'xmas_snow',  desc:'아이스 다이아 왕관 + 대형 눈결정' },
-  mewtwo:      { name:'성탄 뮤츠',         theme:'santa',    ox:0,  oy:0.62, sc:0.96, proj:'xmas_star',  desc:'미니 산타 모자 + 황금 별 광탄' },
-  rayquaza:    { name:'산타 레쿠쟈',       theme:'santa',    ox:0,  oy:0.60, sc:1.05, proj:'xmas_star',  desc:'성탄 군주 산타 모자 + 금빛 성광탄' },
-  calyrex_ice: { name:'성탄 백마 버드렉스',theme:'frost',    ox:0,  oy:0.66, sc:1.06, proj:'xmas_snow',  desc:'만년설 얼음 왕관 + 크리스탈 눈보라' },
-  arceus:      { name:'성탄 아르세우스',   theme:'halo',     ox:0,  oy:0.62, sc:1.10, proj:'xmas_star',  desc:'성탄 황금 후광 + 3색 성탄 별빛 오라' }
+  pikachu:     { name:'산타 피카츄',       theme:'santa',    ox:0,  oy:0.56, sc:0.86, proj:'xmas_orn',   desc:'슬림한 도트 산타 모자 + 오너먼트 투사체' },
+  meowth:      { name:'루돌프 나옹',       theme:'reindeer', ox:0,  oy:0.58, sc:0.88, nose:0.14, proj:'xmas_star', desc:'루돌프 뿔 + 깜빡이는 빨간 코 + 금빛 별탄' },
+  charizard:   { name:'성탄 벨 리자몽',    theme:'bell',     ox:0,  oy:0.60, sc:0.84, proj:'xmas_orn',   desc:'황금 성탄 종 리본 + 화염 오너먼트 탄' },
+  greninja:    { name:'눈꽃 개굴닌자',     theme:'frost',    ox:0,  oy:0.60, sc:0.82, proj:'xmas_snow',  desc:'슬림 눈꽃 서클렛 + 설화 수리검' },
+  gengar:      { name:'홀리데이 팬텀',     theme:'jester',   ox:0,  oy:0.56, sc:0.92, proj:'xmas_orn',   desc:'꼬깔 엘프 모자 + 금방울 장식' },
+  lucario:     { name:'성탄 리본 루카리오',theme:'bell',     ox:0,  oy:0.64, sc:0.82, proj:'xmas_snow',  desc:'황금 리본 방울 + 눈결정 파동탄' },
+  gardevoir:   { name:'성탄 가디안',       theme:'wreath',   ox:0,  oy:0.60, sc:0.84, proj:'xmas_holly', desc:'호랑가시나무 리스 화관 + 성탄 열매탄' },
+  abomasnow:   { name:'트리 눈설왕',       theme:'tree',     ox:0,  oy:0.62, sc:0.94, proj:'xmas_snow',  desc:'황금 트리 별 + 점멸 3색 전구' },
+  lapras:      { name:'썰매 라프라스',     theme:'reindeer', ox:-1, oy:0.56, sc:0.84, nose:0.10, proj:'xmas_snow', desc:'루돌프 뿔 + 빨간 코 + 눈꽃 빔' },
+  garchomp:    { name:'성탄 벨 한카리아스',theme:'bell',     ox:0,  oy:0.62, sc:0.84, proj:'xmas_orn',   desc:'성탄 방울 리본 + 폭죽탄' },
+  jirachi:     { name:'성탄별 지라치',     theme:'wreath',   ox:0,  oy:0.62, sc:0.80, proj:'xmas_star',  desc:'미니 리스 장식 + 반짝이는 성탄 별탄' },
+  articuno:    { name:'설화 프리져',       theme:'halo',     ox:0,  oy:0.68, sc:0.90, proj:'xmas_snow',  desc:'부유 성탄 후광 + 눈결정 투사체' },
+  mewtwo:      { name:'성탄 뮤츠',         theme:'santa',    ox:0,  oy:0.62, sc:0.82, proj:'xmas_star',  desc:'미니 산타 모자 + 황금 별 광탄' },
+  rayquaza:    { name:'성광 레쿠쟈',       theme:'halo',     ox:0,  oy:0.66, sc:0.96, proj:'xmas_star',  desc:'성탄 황금 후광 + 금빛 성광탄' },
+  calyrex_ice: { name:'설원 백마 버드렉스',theme:'halo',     ox:0,  oy:0.70, sc:0.98, proj:'xmas_snow',  desc:'기존 왕관과 안 겹치는 성탄 후광 + 눈보라' },
+  arceus:      { name:'성탄 아르세우스',   theme:'halo',     ox:0,  oy:0.66, sc:1.00, proj:'xmas_star',  desc:'성탄 황금 후광 + 3색 성탄 별빛 오라' }
 };
 
-// Crisp 16-bit Pixel Accessory Sprites (baked once into Canvas + DataURL)
+// [v4.2 전용 고급 스킨 10종 — R등급 8종 · 핫삼(SR) · 개굴닌자(SR), 장착 시 공격/컨셉/스펙 변경!]
+const LUX_SKINS = {
+  pikachu: {
+    name:'서핑 피카츄', badge:'서핑', rar:'EX', theme:'lux_surf', auraCol:'#38bdf8', auraCol2:'#facc15',
+    ox:0, oy:0.60, sc:0.88, proj:'lux_wave',
+    dmgB:0.28, spdB:0.12, rngB:0.12,
+    atks:[A('서핑 10만볼트','전기','chain',30,0.78,108,HGAW,0,{chains:4,stun:0.35}), A('파도타기 서프','물','splash',34,1.35,112,HGW,0,{splashR:38,slow:0.28,slowT:2.2})],
+    desc:'[컨셉변경: 물/전기 서퍼] 공+28% · 속+12% · 사거리+12%! 4연쇄 감전 번개와 파도타기 서프 스플래쉬를 함께 씁니다'
+  },
+  meowth: {
+    name:'로켓단 보스 나옹', badge:'보스', rar:'EX', theme:'lux_crown', auraCol:'#facc15', auraCol2:'#ef4444',
+    ox:0, oy:0.60, sc:0.88, proj:'lux_coin',
+    dmgB:0.35, spdB:0.10, rngB:0.10, farmMult:1.60,
+    atks:[A('황금 난타','노말','multihit',10,1.15,96,HGA,0,{hits:4}), A('보스 돈받기','악','single',26,0.95,104,HGAW,0)],
+    desc:'[컨셉변경: 경제+연타 보스] 웨이브 수익 +60% · 공+35%! 4연타 황금 난타(명중 +2G)와 보스 돈받기(+3G)를 씁니다'
+  },
+  eevee: {
+    name:'왕실 기사 이브이', badge:'기사', rar:'EX', theme:'lux_knight', auraCol:'#cbd5e1', auraCol2:'#facc15',
+    ox:0, oy:0.62, sc:0.90, proj:'lux_star',
+    dmgB:0.32, spdB:0.15, rngB:0.08,
+    atks:[A('방패돌격','강철','cone',26,0.92,74,HG,1,{deg:62,knock:18}), A('로열 스피드스타','노말','chain',24,1.05,116,HGAWG,0,{chains:3})],
+    desc:'[컨셉변경: 선봉 방패기사] 공+32% · 속+15%! 18px 넉백 방패돌격과 고스트 관통 3연쇄 로열 스피드스타를 씁니다'
+  },
+  flareon: {
+    name:'화염 사무라이 부스터', badge:'검객', rar:'EX', theme:'lux_ronin', auraCol:'#ef4444', auraCol2:'#facc15',
+    ox:0, oy:0.62, sc:0.90, proj:'lux_flame',
+    dmgB:0.35, spdB:0.12, rngB:0.15,
+    atks:[A('화염 일섬','불꽃','line',48,1.12,128,HGAW,0,{burn:1}), A('진홍 칼춤','불꽃','cone',40,0.95,96,HGA,0,{deg:66,burn:1})],
+    desc:'[컨셉변경: 원거리 발도 검객] 근접에서 사거리 128 직선 관통 화염 일섬·진홍 칼춤으로 변경! 공+35% · 사거리+15%'
+  },
+  sableye: {
+    name:'보석 군주 깜까미', badge:'군주', rar:'EX', theme:'lux_ruby', auraCol:'#ec4899', auraCol2:'#a855f7',
+    ox:0, oy:0.60, sc:0.90, proj:'lux_ruby',
+    dmgB:0.32, spdB:0.10, rngB:0.10,
+    atks:[A('다이아 쇄도','바위','splash',34,1.55,112,HGAWG,0,{splashR:38,stun:0.95}), A('루비 광선','고스트','chain',30,0.92,114,HGAW,0,{chains:4})],
+    desc:'[컨셉변경: 광역 보석 스턴] 공+32%! 반경 38 전특성 광역 기절 다이아 쇄도와 4연쇄 루비 광선을 사용합니다'
+  },
+  wobbuffet: {
+    name:'황금 요새 마자용', badge:'요새', rar:'EX', theme:'lux_crown', auraCol:'#facc15', auraCol2:'#38bdf8',
+    ox:0, oy:0.62, sc:0.90, proj:'lux_star',
+    dmgB:0.30, spdB:0.10, rngB:0.08, wallHpMult:1.45, counterMulOvr:2.8, wallDeathStun:true,
+    atks:[A('미러코트 폭발','에스퍼','full',36,1.75,86,HGAW,0,{slow:0.20,slowT:1.8})],
+    desc:'[컨셉변경: 공격형 황금요새] 방벽 HP +45% · 카운터 반사 2.8배 · 파괴 시 기절 충격파 + 자체 광역 미러코트 폭발 획득!'
+  },
+  galvantula: {
+    name:'사이버 네온 전툴라', badge:'사이버', rar:'EX', theme:'lux_cyber', auraCol:'#22d3ee', auraCol2:'#f472b6',
+    ox:0, oy:0.60, sc:0.88, proj:'lux_cyber',
+    dmgB:0.32, spdB:0.15, rngB:0.10, empWeb:true,
+    atks:[A('EMP 네트','전기','web',28,2.35,120,HGAW,0), A('사이버 빔','전기','line',34,1.08,128,HGAW,0,{stun:0.35})],
+    desc:'[컨셉변경: 하이테크 EMP 트랩] 거미줄이 5.6초 48% 감속+초당 피해 EMP 네트로 강화되고, 0.35초 기절 사이버 빔을 쏩니다!'
+  },
+  abomasnow: {
+    name:'빙결 거신 눈설왕', badge:'거신', rar:'EX', theme:'lux_ice', auraCol:'#38bdf8', auraCol2:'#e0f2fe',
+    ox:0, oy:0.64, sc:0.96, proj:'lux_ice',
+    dmgB:0.35, spdB:0.12, rngB:0.14,
+    atks:[A('절대 한파','얼음','full',42,1.38,116,HGAW,0,{slow:0.38,slowT:2.8,stun:0.55}), A('고드름 크러시','얼음','splash',46,1.42,118,HGAW,0,{splashR:42})],
+    desc:'[컨셉변경: 대형 빙결 포대] 공+35% · 사거리+14%! 0.55초 빙결 절대 한파와 원거리 고드름 크러시를 난사합니다'
+  },
+  scizor: {
+    name:'메카 레드 핫삼', badge:'메카', rar:'EX', theme:'lux_cyber', auraCol:'#ef4444', auraCol2:'#22d3ee',
+    ox:0, oy:0.62, sc:0.88, proj:'lux_cyber',
+    dmgB:0.26, spdB:0.14, rngB:0.15,
+    atks:[A('플라스마 연격','강철','multihit',18,0.92,98,HGA,0,{hits:3}), A('메카 X슬래시','벌레','line',68,1.32,124,HGAW,0)],
+    desc:'[컨셉변경: 중장거리 메카 암살] 근접에서 사거리 98 플라스마 3연타와 직선 관통 메카 X슬래시로 변경! 공+26% · 속+14%'
+  },
+  greninja: {
+    name:'수라 개굴닌자', badge:'수라', rar:'EX', theme:'lux_shuriken', auraCol:'#facc15', auraCol2:'#38bdf8',
+    ox:0, oy:0.62, sc:0.92, proj:'lux_shuriken',
+    dmgB:0.28, spdB:0.16, rngB:0.12,
+    atks:[A('황금 대수리검','물','chain',42,0.62,132,HGAW,0,{chains:4,slow:0.22,slowT:1.8}), A('영혼 참격','악','line',66,1.35,134,HGAW,0)],
+    desc:'[개굴닌자 전용!] 공+28% · 속+16% · 사거리+12%! 4연쇄 감속 황금 대수리검과 받는 피해 +12% 관통 영혼 참격을 씁니다'
+  }
+};
+
+// Crisp 16-bit Pixel Accessory Sprites (refined silhouettes & outlines)
 const SKIN_CV = {};
 const SKIN_URL = {};
 function bakeSkinSprites(){
   SKIN_CV.santa = mkPxCanvas([
-    '..........oo....',
-    '.........oWWo...',
-    '......ooo.oo....',
-    '....ooRRRoo.....',
-    '...oRRRRrro.....',
-    '..oRRRRRrrro....',
-    '.oRRRRRRRrrro...',
-    '.oWWWWWWWWWwo...',
-    'oWWwwwwwwwwwWo..',
-    '.oooooooooooo...'
+    '........oo....',
+    '.......oWWo...',
+    '....ooo.oo....',
+    '...oRRRro.....',
+    '..oRRRRrro....',
+    '.oRRRRRRrro...',
+    '.oWWWWWWWwo...',
+    'oWWwwwwwwWo...',
+    '.oooooooooo...'
   ], {o:'#060913', R:'#ef4444', r:'#b91c1c', W:'#ffffff', w:'#cbd5e1'});
 
   SKIN_CV.reindeer = mkPxCanvas([
-    '.o..o......o..o.',
-    'oB..Bo....oB..Bo',
-    '.oBBBo....oBBBo.',
-    '..oBbo....obBo..',
-    '...oBooooooBo...',
-    '...oGGGGGGGGo...',
-    '....oYooooYo....'
-  ], {o:'#060913', B:'#b45309', b:'#78350f', G:'#dc2626', Y:'#facc15'});
+    '.o.o....o.o.',
+    'oB.Bo..oB.Bo',
+    '.oBBo..oBBo.',
+    '..oBooooBo..',
+    '...oYYYYo...'
+  ], {o:'#060913', B:'#b45309', Y:'#facc15'});
+
+  SKIN_CV.bell = mkPxCanvas([
+    '..oo....oo..',
+    '.oRRo..oRRo.',
+    '..oRYYYYRo..',
+    '...oYWWYo...',
+    '...oYYYYo...',
+    '....oooo....'
+  ], {o:'#060913', R:'#ef4444', Y:'#facc15', W:'#fef9c3'});
 
   SKIN_CV.tree = mkPxCanvas([
-    '......oo......',
-    '.....oYYo.....',
-    '....oYWWYo....',
-    '.oooYYWWYYooo.',
-    '..oYGGGGGGYo..',
-    '...oRYYYYBo...',
-    '....oYWWYo....',
-    '.....oYYo.....',
-    '......oo......'
+    '.....oo.....',
+    '....oYYo....',
+    '.oooYWWYooo.',
+    '..oYGGGGYo..',
+    '...oRYYBo...',
+    '....oYYo....',
+    '.....oo.....'
   ], {o:'#060913', Y:'#facc15', W:'#fef9c3', G:'#16a34a', R:'#ef4444', B:'#38bdf8'});
 
   SKIN_CV.frost = mkPxCanvas([
-    '..o...oo...o..',
-    '.oCo.oWWo.oCo.',
-    '.oCCoCCCCoCCo.',
-    '.oCLCWCCWCLCo.',
-    '.oCCCCCCCCCCo.',
-    '..oooooooooo..'
+    '.o..oo..o.',
+    'oCo.WW.oCo',
+    '.oCCCCCCo.',
+    '.oCLCWCLo.',
+    '..oooooo..'
   ], {o:'#060913', C:'#38bdf8', L:'#bae6fd', W:'#ffffff'});
 
   SKIN_CV.jester = mkPxCanvas([
-    'oY...oooo...Yo',
-    '.o..oPRRPo..o.',
-    '..ooPRrrRPoo..',
-    '...oRRppRRo...',
-    '..oPRRrrRRPo..',
-    '.oYYYYYYYYYYo.',
-    '..oooooooooo..'
+    'oY..ooo..Yo',
+    '.o.oPRPo.o.',
+    '..oPRrRPo..',
+    '.oRRpppRRo.',
+    '.oYYYYYYYo.',
+    '..ooooooo..'
   ], {o:'#060913', P:'#7e22ce', R:'#ef4444', r:'#991b1b', p:'#f472b6', Y:'#facc15'});
 
   SKIN_CV.wreath = mkPxCanvas([
-    '....oooooo....',
-    '..ooGGgGGgoo..',
-    '.oGgGRRRgGggo.',
-    '.oGGgRYRgGGgo.',
-    '..oGggGGggGo..',
-    '...oooooooo...'
+    '...ooooo...',
+    '.ooGGgGGoo.',
+    'oGgGRRRgGgo',
+    '.oGGgYggGo.',
+    '..ooooooo..'
   ], {o:'#060913', G:'#22c55e', g:'#15803d', R:'#ef4444', Y:'#facc15'});
 
   SKIN_CV.halo = mkPxCanvas([
-    '..oooYYYYooo..',
-    '.oYWWYooYWWYo.',
-    'oYWoo....ooWYo',
-    '.oYWWYooYWWYo.',
-    '..oooYYYYooo..'
-  ], {o:'#422006', Y:'#facc15', W:'#fef9c3'});
+    '..ooYYYYoo..',
+    '.oYWWooWWYo.',
+    'oYW..oo..WYo',
+    '.oYRRGGYYYo.',
+    '..ooYYYYoo..'
+  ], {o:'#422006', Y:'#facc15', W:'#fef9c3', R:'#ef4444', G:'#22c55e'});
 
-  // Shaded 16-bit Gift Box (separate Body & Lid for lid-pop opening animation!)
+  // Luxury Exclusive Skin Pixel Accessories
+  SKIN_CV.lux_surf = mkPxCanvas([
+    'oooooooooooo',
+    'oBBBWooWBBBo',
+    'oBBbBoobBBBo',
+    '.ooo.oo.ooo.'
+  ], {o:'#060913', B:'#0284c7', b:'#38bdf8', W:'#e0f2fe'});
+
+  SKIN_CV.lux_crown = mkPxCanvas([
+    'o..oo..oo..o',
+    'oYoYYooYYoYo',
+    'oYYYRYYGYYYo',
+    'oYYYYWWYYYYo',
+    'oYddddddddYo',
+    '.oooooooooo.'
+  ], {o:'#060913', Y:'#facc15', d:'#b45309', W:'#fef9c3', R:'#ef4444', G:'#38bdf8'});
+
+  SKIN_CV.lux_knight = mkPxCanvas([
+    '....ooRRoo..',
+    '...oRRRRRro.',
+    '..oWWSSSSWo.',
+    '.oSSWWYYWSSo',
+    '.oSSSSSSSSSo',
+    '..ooooooooo.'
+  ], {o:'#060913', R:'#ef4444', r:'#991b1b', S:'#94a3b8', W:'#f8fafc', Y:'#facc15'});
+
+  SKIN_CV.lux_ronin = mkPxCanvas([
+    'oY........Yo',
+    '.oYo.oo.oYo.',
+    '..ooRRRRoo..',
+    '.oRRrYYrRRo.',
+    '.oRRRRRRRRo.',
+    '..oooooooo..'
+  ], {o:'#060913', Y:'#facc15', R:'#dc2626', r:'#7f1d1d'});
+
+  SKIN_CV.lux_ruby = mkPxCanvas([
+    '..o..oo..o..',
+    '.oPoPRRPoPo.',
+    'oPPRRWWWRPPo',
+    'oPPPRRRRPPPo',
+    '.oYYYYYYYYo.',
+    '..oooooooo..'
+  ], {o:'#060913', P:'#7e22ce', R:'#ec4899', W:'#fce7f3', Y:'#facc15'});
+
+  SKIN_CV.lux_cyber = mkPxCanvas([
+    '.oooooooooo.',
+    'oCCCLWWLCCCo',
+    'oCCCPPPCCCCo',
+    '.oooooooooo.'
+  ], {o:'#060913', C:'#06b6d4', L:'#a5f3fc', W:'#ffffff', P:'#ec4899'});
+
+  SKIN_CV.lux_ice = mkPxCanvas([
+    '..o..oo..o..',
+    '.oCoCLCoCCo.',
+    'oCCWWCCWWCCo',
+    'oCCCCCCCCCCo',
+    '.oooooooooo.'
+  ], {o:'#060913', C:'#0284c7', L:'#67e8f9', W:'#ffffff'});
+
+  SKIN_CV.lux_shuriken = mkPxCanvas([
+    '.....oo.....',
+    '....oYYo....',
+    '..o.oYWo.o..',
+    '.oYYYWYYYYo.',
+    'oYWWWRRWWWY.',
+    '.oYYYWYYYYo.',
+    '..o.oYWo.o..',
+    '....oYYo....',
+    '.....oo.....'
+  ], {o:'#060913', Y:'#facc15', W:'#fef9c3', R:'#ef4444'});
+
+  // Shaded 16-bit Gift Box (separate Body & Lid)
   SKIN_CV.giftBody = mkPxCanvas([
     '.oooooooooooooo.',
     'oLLLLLYYYRRRRRRo',
@@ -1404,18 +1752,67 @@ function bakeSkinSprites(){
     'oooooooooooooooo'
   ], {o:'#060913', L:'#fca5a5', R:'#ef4444', r:'#b91c1c', d:'#7f1d1d', Y:'#facc15', W:'#fef9c3'});
 
+  // Area Zero Tera Paradox Crystal Chest (Body & Lid)
+  SKIN_CV.pdxBody = mkPxCanvas([
+    '..oooooooooooo..',
+    '.oPPCCWWWWCCPPo.',
+    'oPPCCoPPPPoCCPPo',
+    'oPPRoCWWWWCoRPPo',
+    'oPPoCCWPPWCCoPPo',
+    'oPPoCCWPPWCCoPPo',
+    'oPPRoCWWWWCoRPPo',
+    'oPPCCoPPPPoCCPPo',
+    '.oDCCCCPPCCCCDo.',
+    '..oooooooooooo..'
+  ], {o:'#060913', P:'#4c1d95', D:'#2e1065', C:'#22d3ee', W:'#f0f9ff', R:'#fb923c'});
+
+  SKIN_CV.pdxLid = mkPxCanvas([
+    '.....oooooo.....',
+    '...ooCCWWCCoo...',
+    '.ooPPWWWWWWPPoo.',
+    'oRRPPCCWWCCPPCCo',
+    'oooooooooooooooo',
+    'oDPRRCCCCCCPPDDo',
+    '.oooooooooooooo.'
+  ], {o:'#060913', P:'#6d28d9', D:'#3b0764', C:'#22d3ee', W:'#ffffff', R:'#f97316'});
+
+  // Royal Obsidian-Gold Luxury Skin Chest (Body & Lid)
+  SKIN_CV.luxBody = mkPxCanvas([
+    '.oooooooooooooo.',
+    'oYYYKKKKKKKKYYYo',
+    'oYKKKYYYYYYKKKYo',
+    'oYKKYPWWWWPYKKYo',
+    'oYKKYPPWWPPYKKYo',
+    'oYYYYYYYYYYYYYYo',
+    'oYKKKYYYYYYKKKYo',
+    'oYKKKKKKKKKKKKYo',
+    'oDddddYYYYddddDo',
+    '.oooooooooooooo.'
+  ], {o:'#060913', K:'#1e1b2e', D:'#0f0c18', Y:'#facc15', d:'#b45309', P:'#a855f7', W:'#fef9c3'});
+
+  SKIN_CV.luxLid = mkPxCanvas([
+    '...o..oooo..o...',
+    '..oYoYWWWWYoYo..',
+    '.oYYYYPPPPYYYYo.',
+    'oooooooooooooooo',
+    'oYYYYYYYYYYYYYYo',
+    'oDKdKYYYYYYKdKDo',
+    'oooooooooooooooo'
+  ], {o:'#060913', K:'#2e2445', D:'#161024', Y:'#facc15', d:'#b45309', P:'#c084fc', W:'#fef9c3'});
+
   Object.keys(SKIN_CV).forEach(k=>{ SKIN_URL[k]=SKIN_CV[k].toDataURL(); });
 }
 
-function monImgHtml(key, apiId, sh, pxSz, forceXmas=false, extraCls=''){
-  const sk = XMAS_SKINS[key];
-  const showSk = !!(sk && (forceXmas || isXmasSkinOn(key)));
+// Unobstructed Portrait HTML: NEVER covers the Pokémon's face! Uses corner pixel crest + themed aura frame
+function monImgHtml(key, apiId, sh, pxSz, forceMode=false, extraCls=''){
+  const mode = forceMode==='lux' ? 'lux' : (forceMode===true || forceMode==='xmas' ? 'xmas' : getActiveSkinType(key));
   const baseUrl = apiUrl(apiId, sh);
-  if(!showSk) return `<img class="${extraCls}" width="${pxSz}" height="${pxSz}" src="${baseUrl}" alt="">`;
+  if(!mode) return `<img class="${extraCls}" width="${pxSz}" height="${pxSz}" src="${baseUrl}" alt="">`;
+  const sk = mode==='lux' ? LUX_SKINS[key] : XMAS_SKINS[key];
+  if(!sk) return `<img class="${extraCls}" width="${pxSz}" height="${pxSz}" src="${baseUrl}" alt="">`;
   const url = SKIN_URL[sk.theme] || SKIN_URL.santa;
-  const ovW = Math.round(pxSz * 0.72 * (sk.sc||1));
-  const topPx = Math.round(-pxSz * 0.08 + (0.62 - (sk.oy||0.60)) * pxSz * 0.5);
-  return `<span class="mon-wrap" style="width:${pxSz}px;height:${pxSz}px;"><img class="mon-base ${extraCls}" src="${baseUrl}" alt="">${url?`<img class="skin-ov" src="${url}" style="width:${ovW}px;top:${topPx}px;left:50%;transform:translateX(-50%);" alt="">`:''}</span>`;
+  const pinSz = pxSz <= 32 ? 12 : (pxSz <= 40 ? 14 : 16);
+  return `<span class="mon-wrap ${mode==='lux'?'sk-lux':'sk-xmas'}" style="width:${pxSz}px;height:${pxSz}px;"><img class="mon-base ${extraCls}" src="${baseUrl}" alt=""><span class="sk-pin" style="width:${pinSz}px;height:${pinSz}px;"><img src="${url}" style="width:${pinSz-3}px !important;height:${pinSz-3}px !important;" alt=""></span></span>`;
 }
 
 // 붐볼(히스이) 일반폼(0101) 덮어쓰기 영구 차단
@@ -2111,6 +2508,12 @@ function hasAug(id){ return !!(G&&G.augments&&G.augments.includes(id)); }
 function getMaxTotalTowers(){ return MAX_TOTAL_TOWERS; }
 
 const TD_PATCH_NOTES = [
+  { ver:'v4.2', title:'프로필 스킨 겹침 해결 · 스킨 파츠 재배정 · 패러독스 상자 리워크 · 로컬 로그인 · 고급 전용 스킨 10종', items:[
+    '<strong>프로필/카드 장신구 겹침 해결 &amp; 스킨 퀄리티 개편:</strong> 카드·파티·전투 덱 바에서 포켓몬 얼굴을 가리던 큰 모자 오버레이를 제거하고, <strong>우상단 깔끔한 도트 파츠 뱃지 + 테마 테두리</strong>로 바꿨습니다. 필드에서는 실제 스프라이트 머리 좌표(<code>headX</code>)를 자동 계산해 얹으며, <strong>레쿠쟈·프리져·백마 버드렉스·리자몽·루카리오·한카리아스·지라치</strong> 등 어색하던 파츠를 성탄 후광/방울 리본/미니 리스로 교체했습니다.',
+    '<strong>패러독스 상자 개봉 연출 리워크:</strong> 보라색 네모 상자를 폐기하고 <strong>에리어 제로 테라 크리스탈 상자</strong>(본체·뚜껑 분리 + 육각 만다라 + 고대/미래 스캔라인 + 번개 균열 + 수직 테라 빔)로 전면 리워크했습니다. 선물 상자 재화 아이콘 프리로딩도 보강했습니다.',
+    '<strong>로컬 다중 계정 로그인 시스템 추가:</strong> 상단 <strong>[로그인]</strong> 버튼에서 아이디·닉네임·비밀번호(해시 저장)로 계정을 만들고 전환할 수 있습니다. 기존 진행도는 <strong>[현재 데이터로 등록]</strong>으로 그대로 계정에 묶을 수 있습니다.',
+    '<strong>고급 스킨 상자 &amp; 전용 스킨 10종 (저등급 위주 + 개굴닌자):</strong> <strong>20,000G / 4,500젬</strong> 확정 상자에서 <strong>서핑 피카츄 · 로켓단 보스 나옹 · 왕실 기사 이브이 · 화염 사무라이 부스터 · 보석 군주 깜까미 · 황금 요새 마자용 · 사이버 네온 전툴라 · 빙결 거신 눈설왕 · 메카 레드 핫삼 · 수라 개굴닌자</strong>를 획득할 수 있으며, 장착 시 <strong>공격 방식·스펙·컨셉·투사체</strong>가 모두 바뀝니다!'
+  ]},
   { ver:'v4.1', title:'성탄 스킨 7종 파츠 · 선물상자 리워크 & 확률 개편 · 아르세우스 고증 · 전 타워 밸런스/컨셉 대개편', items:[
     '<strong>크리스마스 스킨 7개 개별 도트 테마 전면 개편:</strong> 매끈한 벡터 모자를 폐기하고 <strong>산타 모자 · 루돌프 뿔/빨간코 · 트리 별/점멸 전구 · 얼음 눈꽃 왕관 · 홀리데이 꼬깔 · 리스 화관 · 황금 후광</strong> 7종의 16비트 픽셀 파츠로 교체! 포켓몬별 머리 좌표·방향 반전·UI 카드 표시·<strong>전용 스킨 투사체(눈꽃/오너먼트/황금별/열매)</strong>까지 적용했습니다.',
     '<strong>선물상자 디자인 &amp; 개봉 연출 + 확률 개편:</strong> 음영·리본·뚜껑이 분리된 도트 선물상자로 교체하고, 개봉 시 <strong>뚜껑이 회전하며 날아가는 연출</strong>과 스킨/재화 별도 배너를 추가했습니다. 상자 확률은 <strong>스킨 20% + 재화 80%(골드 30% · 젬 25% · 행운보따리 15% · 패러독스 상자 7% · 확정특성권 3%)</strong>로 개편했습니다.',
@@ -2222,7 +2625,7 @@ function defaultSave(){
   return {
     gold:1000, gems:1000, bestInf:0, clears:{}, tutDone:false, autoSkip:false,
     deck:['meowth','pikachu','simisear','greninja','whimsicott','charizard'],
-    owned, shiny:{}, shinyOn:{}, skins:{}, skinOn:{}, xmasBoxes:0,
+    owned, shiny:{}, shinyOn:{}, skins:{}, skinOn:{}, luxSkins:{}, skinEquip:{}, xmasBoxes:0, luxBoxes:0,
     inv:{ wide_lens:1 }, equip:{ charizard:'charizardite_y' },
     opts:Object.assign({}, DEF_OPTS), pityUr:0,
     presets:[{ deck:['meowth','pikachu','simisear','greninja','whimsicott','charizard'], equip:{ charizard:'charizardite_y' } }, null, null],
@@ -2256,17 +2659,18 @@ function idbWrite(raw){ idbOpen().then(db=>{ const tx=db.transaction(IDB_STORE,'
 function idbRead(){ return idbOpen().then(db=>new Promise(res=>{ const tx=db.transaction(IDB_STORE,'readonly'); const req=tx.objectStore(IDB_STORE).get(SAVE_KEY); req.onsuccess=()=>res(req.result||null); req.onerror=()=>res(null); })).catch(()=>null); }
 
 function persist(){
+  const sk=getActiveSaveKey(), bk=getActiveBakKey();
   if (!allowResetOnce) {
-    const curMain=parseSafe(Store.get(SAVE_KEY)), curBak=parseSafe(Store.get(BAK_KEY));
+    const curMain=parseSafe(Store.get(sk)), curBak=parseSafe(Store.get(bk));
     const best=saveScore(curMain)>=saveScore(curBak)?curMain:curBak;
     if (saveScore(best)>=50 && saveScore(save)===0) { showToast('비정상 계정 초기화 시도를 차단했습니다!','warn'); return; }
   }
   let snapDeck = null;
   if (typeof G !== 'undefined' && G && G._origDeck) { snapDeck = save.deck; save.deck = G._origDeck; }
   const raw = JSON.stringify(save);
-  Store.set(SAVE_KEY, raw);
+  Store.set(sk, raw);
   if (snapDeck) save.deck = snapDeck;
-  if (!allowResetOnce && saveScore(save) >= 20) { Store.set(BAK_KEY, raw); idbWrite(raw); }
+  if (!allowResetOnce && saveScore(save) >= 20) { Store.set(bk, raw); if(sk===SAVE_KEY) idbWrite(raw); }
 }
 
 function cleanDeckArray(arr){
@@ -2283,9 +2687,10 @@ function cleanDeckArray(arr){
 }
 
 function loadSave(){
-  const mainObj=parseSafe(Store.get(SAVE_KEY)), bakRaw=Store.get(BAK_KEY), bakObj=parseSafe(bakRaw);
-  if (saveScore(bakObj)>saveScore(mainObj) && saveScore(mainObj)===0 && bakRaw) Store.set(SAVE_KEY, bakRaw);
-  const raw = Store.get(SAVE_KEY);
+  const sk=getActiveSaveKey(), bk=getActiveBakKey();
+  const mainObj=parseSafe(Store.get(sk)), bakRaw=Store.get(bk), bakObj=parseSafe(bakRaw);
+  if (saveScore(bakObj)>saveScore(mainObj) && saveScore(mainObj)===0 && bakRaw) Store.set(sk, bakRaw);
+  const raw = Store.get(sk);
   const def = defaultSave();
   if (raw) {
     try {
@@ -2296,7 +2701,16 @@ function loadSave(){
       save.shinyOn = Object.assign({}, p.shinyOn || {});
       save.skins = Object.assign({}, p.skins || {});
       save.skinOn = Object.assign({}, p.skinOn || {});
+      save.luxSkins = Object.assign({}, p.luxSkins || {});
+      save.skinEquip = Object.assign({}, p.skinEquip || {});
       if (typeof save.xmasBoxes !== 'number') save.xmasBoxes = 0;
+      if (typeof save.luxBoxes !== 'number') save.luxBoxes = 0;
+      // Seamlessly migrate legacy skinOn flags into unified skinEquip
+      Object.keys(save.skins).forEach(sk=>{
+        if(save.skins[sk] && save.skinEquip[sk]===undefined){
+          save.skinEquip[sk] = save.skinOn[sk]===false ? 'none' : 'xmas';
+        }
+      });
       save.clears = Object.assign({}, p.clears || {});
       save.inv = Object.assign({}, p.inv || {});
       save.equip = Object.assign({}, p.equip || {});
@@ -2370,7 +2784,30 @@ function loadSave(){
 
 function isShiny(k){ return !!(save.shiny[k] && save.shinyOn[k]!==false); }
 function hasXmasSkin(k){ return !!(save.skins && save.skins[k] && XMAS_SKINS[k]); }
-function isXmasSkinOn(k){ return !!(hasXmasSkin(k) && save.skinOn[k]!==false); }
+function hasLuxSkin(k){ return !!(save.luxSkins && save.luxSkins[k] && LUX_SKINS[k]); }
+function getActiveSkinType(k){
+  const eq=save.skinEquip&&save.skinEquip[k];
+  if(eq==='lux' && hasLuxSkin(k)) return 'lux';
+  if(eq==='xmas' && hasXmasSkin(k)) return 'xmas';
+  if(eq==='none') return null;
+  if(hasLuxSkin(k) && !eq) return 'lux';
+  if(hasXmasSkin(k) && save.skinOn?.[k]!==false && !eq) return 'xmas';
+  return null;
+}
+function isXmasSkinOn(k){ return getActiveSkinType(k)==='xmas'; }
+function isLuxSkinOn(k){ return getActiveSkinType(k)==='lux'; }
+function getActiveLuxSkin(k){ return getActiveSkinType(k)==='lux' ? LUX_SKINS[k] : null; }
+function getDrawSkinArg(k){ const t=getActiveSkinType(k); return t==='lux' ? ('lux:'+k) : (t==='xmas' ? k : null); }
+window.setSkinEquip=function(k, mode){
+  if(mode==='lux'&&!hasLuxSkin(k)) return;
+  if(mode==='xmas'&&!hasXmasSkin(k)) return;
+  save.skinEquip[k]=mode;
+  if(mode==='xmas') save.skinOn[k]=true;
+  else if(mode==='none') save.skinOn[k]=false;
+  lastPlateSig=''; SFX.click(); persist(); renderLobby();
+  const lbl=mode==='lux'?`전용 [${LUX_SKINS[k].name}]`:(mode==='xmas'?`성탄 [${XMAS_SKINS[k].name}]`:'기본 외형');
+  showToast(`${TOWERS[k]?.name||k} 스킨 → ${lbl} 적용!`);
+};
 function hasTrait(k){ return !!(save.traitUnlocked && save.traitUnlocked[k]); }
 function getEff(k){ return hasTrait(k) ? (V24_TRAITS[k]?.eff || null) : null; }
 function getEqItem(k){ const ik=save.equip&&save.equip[k]; return ik?TD_ITEMS[ik]:null; }
@@ -2711,7 +3148,7 @@ function drawStadium(now){
     g.fillStyle='#060913'; g.fillRect(0,0,320,15);
     g.fillStyle='#facc15'; g.fillRect(0,15,320,2);
     g.fillStyle='#38bdf8'; g.font='9px DungGeunMo,monospace'; g.textAlign='left';
-    g.fillText('POKEMON TOWER DEFENSE DX v4.1 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
+    g.fillText('POKEMON TOWER DEFENSE DX v4.2 * AREA ZERO · WEATHER/FIELD · ITEMS · 16-BIT DOT *', 320-((now*0.048)%700), 11);
     for(let y=44;y<114;y+=12){ g.fillStyle=((y/12)%2===0)?'#154734':'#1b5740'; g.fillRect(0,y,320,12); }
     const showIds=save.deck.slice(0,4), xs=[44,120,198,274];
     const sig=showIds.map(k=>k+':'+(isShiny(k)?1:0)+':'+(isXmasSkinOn(k)?1:0)).join('|');
@@ -2727,7 +3164,7 @@ function drawStadium(now){
       const t=TOWERS[k]; if(!t) return;
       const x=xs[i], y=82, ang=[Math.PI/2,0,-Math.PI/2,Math.PI][Math.floor((now+i*900)/2200)%4];
       g.fillStyle='rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(x,y+3,12,4,0,0,Math.PI*2); g.fill();
-      drawMon(g,t.pmd,t.apiId,ang,now*0.005,x,y,t.size===3?34:(t.size===1?22:28),isShiny(k),isXmasSkinOn(k)?k:null);
+      drawMon(g,t.pmd,t.apiId,ang,now*0.005,x,y,t.size===3?34:(t.size===1?22:28),isShiny(k),getDrawSkinArg(k));
     });
   }
   requestAnimationFrame(drawStadium);
@@ -2845,10 +3282,11 @@ function fmtAtkLine(a,idx){
     </div></div>`;
 }
 function buildMetaRowHtml(k){
-  const aw=AWAKEN_INFO[k], trOn=hasTrait(k), ik=save.equip?.[k], xm=hasXmasSkin(k);
-  if(!aw&&!trOn&&!ik&&!xm) return '';
+  const aw=AWAKEN_INFO[k], trOn=hasTrait(k), ik=save.equip?.[k], xm=hasXmasSkin(k), lx=hasLuxSkin(k);
+  if(!aw&&!trOn&&!ik&&!xm&&!lx) return '';
   let h='';
-  if(xm) h+=`<span class="mpill mp-xmas">${isXmasSkinOn(k)?'성탄':'스킨'}</span>`;
+  if(lx) h+=`<span class="mpill mp-lux">${isLuxSkinOn(k)?LUX_SKINS[k].badge:'전용'}</span>`;
+  else if(xm) h+=`<span class="mpill mp-xmas">${isXmasSkinOn(k)?'성탄':'스킨'}</span>`;
   if(aw) h+=`<span class="mpill mp-${aw.kind}">${aw.badge}</span>`;
   if(trOn) h+=`<span class="mpill mp-tr">특</span>`;
   if(ik&&TD_ITEMS[ik]) h+=tdItemIco(ik,'eq-mini');
@@ -2906,7 +3344,8 @@ function renderTowerInspector(t){
       </div>
     </div>
     ${fmtSupportBox(t)}
-    ${t.atks.map((a,i)=>fmtAtkLine(a,i)).join('')}
+    ${isLuxSkinOn(t.key)?`<div class="px-sub" style="padding:3px 6px;border-color:#facc15;background:#1a112b;font-size:8.5px;color:#fef08a;"><strong>[전용 스킨 활성: ${LUX_SKINS[t.key].name}]</strong> ${LUX_SKINS[t.key].desc}</div>`:''}
+    ${(isLuxSkinOn(t.key)?LUX_SKINS[t.key].atks:t.atks).map((a,i)=>fmtAtkLine(a,i)).join('')}
     ${buildTraitPanelHtml(t.key,false)}
     ${pRole}
     ${buildAwakenDetailHtml(t.key,true)}
@@ -2921,7 +3360,12 @@ function renderTowerInspector(t){
       <button class="px-btn blue" style="padding:3px 8px;font-size:9px;" onclick="swapPendingKey='${t.key}';SFX.click();renderLobby();document.getElementById('hubBody').scrollTo({top:0,behavior:'smooth'});">${inIdx>=0?'파티 자리 변경':'파티에 넣기'}</button>
       <button class="px-btn green" style="padding:3px 8px;font-size:9px;" ${canUp?'':'disabled'} onclick="upgradeBaseTower('${t.key}')">기본강화 (${ow.cnt}/${need} · ${upCost}G)</button>
       ${shOwned?`<button class="px-btn ${shOn?'gold':'slate'}" style="padding:3px 7px;font-size:9px;" onclick="save.shinyOn['${t.key}']=!isShiny('${t.key}');persist();SFX.click();renderLobby();">★이로치 ${shOn?'ON':'OFF'}</button>`:''}
-      ${hasXmasSkin(t.key)?`<button class="px-btn ${isXmasSkinOn(t.key)?'xmas':'slate'}" style="padding:3px 7px;font-size:9px;" onclick="save.skinOn['${t.key}']=!isXmasSkinOn('${t.key}');persist();SFX.click();renderLobby();">${ico('santa')} 성탄스킨 ${isXmasSkinOn(t.key)?'ON':'OFF'}</button>`:''}
+      ${(hasXmasSkin(t.key)||hasLuxSkin(t.key))?`<div style="display:flex;gap:3px;width:100%;margin-top:2px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:8.5px;color:#cbd5e1;">스킨:</span>
+        <button class="px-btn ${getActiveSkinType(t.key)===null?'gold':'slate'}" style="padding:2px 6px;font-size:8.5px;" onclick="setSkinEquip('${t.key}','none')">기본</button>
+        ${hasXmasSkin(t.key)?`<button class="px-btn ${isXmasSkinOn(t.key)?'xmas':'slate'}" style="padding:2px 6px;font-size:8.5px;" onclick="setSkinEquip('${t.key}','xmas')">${ico('santa')} 성탄</button>`:''}
+        ${hasLuxSkin(t.key)?`<button class="px-btn ${isLuxSkinOn(t.key)?'lux':'slate'}" style="padding:2px 6px;font-size:8.5px;" onclick="setSkinEquip('${t.key}','lux')">${ico('shiny')} ${LUX_SKINS[t.key].name}</button>`:''}
+      </div>`:''}
     </div>
   </div>`;
 }
@@ -3012,7 +3456,7 @@ function renderLobby(){
   document.getElementById('pGold').innerHTML=`${ico('gold')} ${save.gold.toLocaleString()}`;
   document.getElementById('pGem').innerHTML=`${ico('gem')} ${save.gems.toLocaleString()}`;
   document.getElementById('pBest').innerHTML=`${ico('trophy')} 무한 W${save.bestInf}`;
-  renderAudioBtn();
+  renderAudioBtn(); updateAccTopBtn();
   [['play','play','출전'],['deck','deck','파티(6)'],['shop','shop','뽑기/상자'],['dex','dex','도감']].forEach(([t,ic,lbl])=>{
     const el=document.getElementById('nav-'+t); el.classList.toggle('active',curTab===t); el.innerHTML=`${ico(ic,'ico-lg')}<span>${lbl}</span>`;
   });
@@ -3202,6 +3646,19 @@ function renderLobby(){
             <button class="px-btn slate" style="padding:6px 7px;font-size:9px;" onclick="openXmasSkinPoolModal()">스킨목록</button>
           </div>
         </div>`;
+      const lOwnCnt=Object.keys(LUX_SKINS).filter(k=>hasLuxSkin(k)).length;
+      const luxBoxCard=`
+        <div class="luxbox-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:11px;color:#fef08a;">${ico('shiny')} 고급 스킨 상자 (전용 ${lOwnCnt}/${Object.keys(LUX_SKINS).length}종)</strong>
+            <button class="px-btn slate" style="padding:2px 6px;font-size:8.5px;" onclick="openLuxSkinPoolModal()">목록</button>
+          </div>
+          <div style="font-size:8px;color:#e9d5ff;line-height:1.35;">전용 스킨 장착 시 <strong>공격 방식 변경 · 스펙 상승 · 전용 이펙트!</strong> (저등급 9종 + 개굴닌자)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+            <button class="px-btn lux" style="padding:6px 3px;font-size:9px;" ${save.gold<20000?'disabled':''} onclick="buyLuxSkinBox('gold')">${ico('gold')} 20,000G (확정)</button>
+            <button class="px-btn mega" style="padding:6px 3px;font-size:9px;" ${save.gems<4500?'disabled':''} onclick="buyLuxSkinBox('gem')">${ico('gem')} 4,500젬 (확정)</button>
+          </div>
+        </div>`;
       const pboxCard=`
         <div class="pbox-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -3246,7 +3703,7 @@ function renderLobby(){
             <button class="px-btn mega" style="justify-content:space-between;padding:7px 6px;" ${save.gold<4800?'disabled':''} onclick="buyGoldBox('master')"><span style="display:flex;align-items:center;gap:4px;">${ico('master')} 마스터볼(8/UR↑)</span><span style="color:#fef08a;">4800G</span></button>
           </div>
         </div>
-        ${xCnt<=0?xboxCard:''}${pCnt<=0?pboxCard:''}
+        ${luxBoxCard}${xCnt<=0?xboxCard:''}${pCnt<=0?pboxCard:''}
         <div class="tk-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:11px;color:#facc15;">${ico('ticket')} 확정특성권 (고유 특성 즉시 해금)</strong>
@@ -3447,32 +3904,42 @@ function playGachaCinematic(resList, ballType, onComplete){
   ov.classList.remove('hidden');
 
   const isXmasBox = (ballType === 'xmas');
+  const isPdxBox  = (ballType === 'paradox');
+  const isLuxBox  = (ballType === 'luxury');
   const rankMap={UR:4,SSR:3,SR:2,R:1};
   const hasNewSkin = resList.some(x=>x.isSkin);
   const sorted=[...resList].sort((a,b)=>{
-    if(isXmasBox){
+    if(isXmasBox||isLuxBox){
       const ak=a.isSkin?10:(a.prio||1), bk=b.isSkin?10:(b.prio||1);
       if(bk!==ak) return bk-ak;
     }
     return ((rankMap[b.c?.rar]||1)-(rankMap[a.c?.rar]||1))||((b.sh?1:0)-(a.sh?1:0));
   });
   const top=sorted[0];
-  const bestRar = isXmasBox ? (hasNewSkin?'UR':((top.prio||1)>=4?'SSR':'SR')) : (top.c?.rar||'R');
+  const bestRar = isLuxBox ? 'UR' : (isXmasBox ? (hasNewSkin?'UR':((top.prio||1)>=4?'SSR':'SR')) : (top.c?.rar||'R'));
   const hasShiny=resList.some(x=>x.sh);
   const featImg=top.c ? getTrimApi(top.c.apiId, top.sh, false) : null;
+  const giftIconImg=(!top.c && top.iconKey && PX[top.iconKey]) ? (()=>{ const im=new Image(); im.src=PX[top.iconKey]; return im; })() : null;
 
-  const pal = isXmasBox
-    ? (hasNewSkin
-        ? {main:'#ef4444',sub:'#fef08a',bg:'#260c14',lbl:'★ HOLIDAY SKIN ★'}
-        : {main:'#22c55e',sub:'#fde047',bg:'#0b2419',lbl:'★ HOLIDAY GIFT ★'})
-    : {
-        R:{main:'#38bdf8',sub:'#93c5fd',bg:'#071529',lbl:'RARE'},
-        SR:{main:'#c084fc',sub:'#e9d5ff',bg:'#1a0b2e',lbl:'SUPER RARE'},
-        SSR:{main:'#facc15',sub:'#fef08a',bg:'#261805',lbl:'★ SSR ★'},
-        UR:{main:'#f472b6',sub:'#fde047',bg:'#210726',lbl:'★★ ULTRA RARE ★★'}
-      }[bestRar];
+  const isPastPdx = isPdxBox && top.c && ['greattusk','screamtail','brutebonnet','fluttermane','sandyshocks','roaringmoon','walkingwake','koraidon'].includes(top.c.key);
+  const pal = isLuxBox
+    ? {main:'#facc15',sub:'#fef9c3',bg:'#1a1126',lbl:'★★ EXCLUSIVE SKIN ★★'}
+    : (isPdxBox
+        ? (isPastPdx
+            ? {main:'#f97316',sub:'#fed7aa',bg:'#1f0e1c',lbl:'◈ ANCIENT PARADOX ◈'}
+            : {main:'#22d3ee',sub:'#bae6fd',bg:'#081529',lbl:'◈ FUTURE PARADOX ◈'})
+        : (isXmasBox
+            ? (hasNewSkin
+                ? {main:'#ef4444',sub:'#fef08a',bg:'#260c14',lbl:'★ HOLIDAY SKIN ★'}
+                : {main:'#22c55e',sub:'#fde047',bg:'#0b2419',lbl:'★ HOLIDAY GIFT ★'})
+            : {
+                R:{main:'#38bdf8',sub:'#93c5fd',bg:'#071529',lbl:'RARE'},
+                SR:{main:'#c084fc',sub:'#e9d5ff',bg:'#1a0b2e',lbl:'SUPER RARE'},
+                SSR:{main:'#facc15',sub:'#fef08a',bg:'#261805',lbl:'★ SSR ★'},
+                UR:{main:'#f472b6',sub:'#fde047',bg:'#210726',lbl:'★★ ULTRA RARE ★★'}
+              }[bestRar]));
 
-  const stars=Array.from({length:58},()=>({x:Math.random()*320,y:Math.random()*480,s:Math.random()<0.3?2:1,sp:isXmasBox?24+Math.random()*32:18+Math.random()*55,ph:Math.random()*6}));
+  const stars=Array.from({length:60},()=>({x:Math.random()*320,y:Math.random()*480,s:Math.random()<0.35?2:1,sp:(isXmasBox?24:isPdxBox?36:20)+Math.random()*40,ph:Math.random()*6}));
   const parts=[];
   const spawnBurst=(x,y,cnt,cols,spd)=>{
     for(let i=0;i<cnt;i++){
@@ -3480,17 +3947,15 @@ function playGachaCinematic(resList, ballType, onComplete){
       parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:cols[i%cols.length],sz:Math.random()<0.4?4:2,l:0.85,m:0.85});
     }
   };
+  const drawHex=(g,cx,cy,rad,rot,col,lw)=>{
+    g.save(); g.translate(cx,cy); g.rotate(rot); g.strokeStyle=col; g.lineWidth=lw;
+    g.beginPath(); for(let i=0;i<6;i++){ const a=i*Math.PI/3; if(i===0) g.moveTo(Math.cos(a)*rad,Math.sin(a)*rad); else g.lineTo(Math.cos(a)*rad,Math.sin(a)*rad); }
+    g.closePath(); g.stroke(); g.restore();
+  };
   const drawBallSprite=(g,cx,cy,r,kind)=>{
-    const topCol={poke:'#ef4444',great:'#2563eb',ultra:'#1e293b',master:'#9333ea',gem:'#0284c7',paradox:'#7e22ce'}[kind]||'#ef4444';
-    const accCol={great:'#ef4444',ultra:'#facc15',master:'#f472b6',gem:'#38bdf8',paradox:'#22d3ee'}[kind]||null;
+    const topCol={poke:'#ef4444',great:'#2563eb',ultra:'#1e293b',master:'#9333ea',gem:'#0284c7'}[kind]||'#ef4444';
+    const accCol={great:'#ef4444',ultra:'#facc15',master:'#f472b6',gem:'#38bdf8'}[kind]||null;
     g.save(); g.translate(Math.round(cx),Math.round(cy));
-    if(kind==='paradox'){
-      g.fillStyle='#060913'; g.fillRect(-r-2,-r-2,r*2+4,r*2+4);
-      g.fillStyle='#6b21a8'; g.fillRect(-r,-r,r*2,r*2);
-      g.fillStyle='#22d3ee'; g.fillRect(-r,-r,r*2,5); g.fillRect(-r,r-5,r*2,5); g.fillRect(-3,-r,6,r*2);
-      g.fillStyle='#facc15'; g.fillRect(-6,-6,12,12); g.fillStyle='#f0f9ff'; g.fillRect(-3,-3,6,6);
-      g.restore(); return;
-    }
     g.fillStyle='#060913'; g.beginPath(); g.arc(0,0,r+2,0,Math.PI*2); g.fill();
     g.fillStyle=topCol; g.beginPath(); g.arc(0,0,r,Math.PI,0); g.fill();
     g.fillStyle='#f8fafc'; g.beginPath(); g.arc(0,0,r,0,Math.PI); g.fill();
@@ -3503,9 +3968,9 @@ function playGachaCinematic(resList, ballType, onComplete){
   };
 
   const t0=performance.now();
-  const totalDur=bestRar==='UR'?2.45:(bestRar==='SSR'?2.15:1.85);
+  const totalDur=(isLuxBox||isPdxBox)?2.55:(bestRar==='UR'?2.45:(bestRar==='SSR'?2.15:1.85));
   let lastTick=t0, sfxStage=0;
-  SFX.tone(240,0.18,'triangle',0.03,220);
+  SFX.tone(isPdxBox?190:isLuxBox?320:240,0.18,'triangle',0.03,isPdxBox?320:220);
 
   cv.onclick=()=>skipGachaAnimNow();
 
@@ -3520,34 +3985,61 @@ function playGachaCinematic(resList, ballType, onComplete){
 
     g.fillStyle='#040712'; g.fillRect(0,0,W,H);
     const bgAlpha=Math.min(1,el/0.85);
-    g.fillStyle=pal.bg; g.globalAlpha=bgAlpha*0.9; g.fillRect(0,0,W,H); g.globalAlpha=1;
+    g.fillStyle=pal.bg; g.globalAlpha=bgAlpha*0.92; g.fillRect(0,0,W,H); g.globalAlpha=1;
 
-    // Snowflakes for Christmas Box, Starfield for others
-    stars.forEach(st=>{
+    if(isPdxBox){
+      g.fillStyle='rgba(34,211,238,0.08)';
+      for(let y=0;y<H;y+=6){ if(((y+Math.floor(el*80))%24)<3) g.fillRect(0,y,W,2); }
+    }
+
+    stars.forEach((st,si)=>{
       st.y=(st.y+st.sp*dt)%H;
       if(isXmasBox) st.x=(st.x+Math.sin(el*1.8+st.ph)*10*dt+W)%W;
-      const tw=isXmasBox?0.72:(0.45+0.55*Math.sin(el*8+st.ph));
-      g.fillStyle=isXmasBox?`rgba(240,249,255,${tw.toFixed(2)})`:`rgba(255,255,255,${tw.toFixed(2)})`;
-      g.fillRect(Math.round(st.x),Math.round(st.y),st.s*2,st.s*2);
+      const tw=isXmasBox?0.72:(0.42+0.58*Math.sin(el*8+st.ph));
+      if(isPdxBox){
+        g.fillStyle=(si%2===0)?`rgba(34,211,238,${tw.toFixed(2)})`:`rgba(251,146,60,${tw.toFixed(2)})`;
+        g.fillRect(Math.round(st.x),Math.round(st.y),st.s*2,st.s*4);
+      } else if(isLuxBox){
+        g.fillStyle=(si%3===0)?`rgba(250,204,21,${tw.toFixed(2)})`:`rgba(192,132,252,${tw.toFixed(2)})`;
+        g.fillRect(Math.round(st.x),Math.round(st.y),st.s*2,st.s*2);
+      } else {
+        g.fillStyle=`rgba(240,249,255,${tw.toFixed(2)})`;
+        g.fillRect(Math.round(st.x),Math.round(st.y),st.s*2,st.s*2);
+      }
     });
 
-    const openT=bestRar==='UR'?1.35:(bestRar==='SSR'?1.15:0.95);
+    const openT=(isLuxBox||isPdxBox)?1.40:(bestRar==='UR'?1.35:(bestRar==='SSR'?1.15:0.95));
     const shakeAmt=(el>0.48 && el<openT) ? ((el-0.48)/(openT-0.48))*(bestRar==='UR'?8:(bestRar==='SSR'?5.5:3)) : ((el>=openT&&el<openT+0.22)?6*(1-(el-openT)/0.22):0);
     g.save();
     if(shakeAmt>0.2 && !save.opts?.noShake) g.translate(Math.round((Math.random()-0.5)*shakeAmt),Math.round((Math.random()-0.5)*shakeAmt));
 
-    // Rotating Summon Circle (Wreath theme for Christmas Box!)
-    g.save(); g.translate(CX,CY); g.rotate(el*(bestRar==='UR'?2.2:1.3));
-    const circR=Math.min(118, el*260);
-    g.strokeStyle=isXmasBox?'#16a34a':(el<0.55?'#38bdf8':(el<0.85&&(bestRar==='SSR'||bestRar==='UR')?'#c084fc':pal.main));
-    g.lineWidth=isXmasBox?4:2; g.beginPath(); g.arc(0,0,circR,0,Math.PI*2); g.stroke();
-    g.strokeStyle=isXmasBox?'#facc15':'rgba(255,255,255,0.28)'; g.lineWidth=2; g.beginPath(); g.arc(0,0,circR*0.76,0,Math.PI*2); g.stroke();
-    for(let k=0;k<8;k++){
-      const a=k*Math.PI/4;
-      g.fillStyle=isXmasBox?['#ef4444','#facc15','#4ade80','#fef08a'][k%4]:(bestRar==='UR'?['#f472b6','#facc15','#38bdf8','#4ade80'][k%4]:pal.sub);
-      g.fillRect(Math.round(Math.cos(a)*circR-3),Math.round(Math.sin(a)*circR-3),6,6);
+    const circR=Math.min(122, el*260);
+    if(isPdxBox){
+      drawHex(g,CX,CY,circR,el*1.5,'#22d3ee',3);
+      drawHex(g,CX,CY,circR*0.78,-el*2.1,'#c084fc',2);
+      drawHex(g,CX,CY,circR*0.56,el*2.8,'#fb923c',1.5);
+    } else if(isLuxBox){
+      drawHex(g,CX,CY,circR,el*1.4,'#facc15',3);
+      g.save(); g.translate(CX,CY); g.rotate(-el*1.8);
+      g.strokeStyle='#c084fc'; g.lineWidth=2; g.beginPath(); g.arc(0,0,circR*0.8,0,Math.PI*2); g.stroke();
+      for(let k=0;k<8;k++){ const a=k*Math.PI/4; g.fillStyle=k%2?'#fef08a':'#e879f9'; g.fillRect(Math.round(Math.cos(a)*circR*0.8-4),Math.round(Math.sin(a)*circR*0.8-4),8,8); }
+      g.restore();
+    } else {
+      g.save(); g.translate(CX,CY); g.rotate(el*(bestRar==='UR'?2.2:1.3));
+      g.strokeStyle=isXmasBox?'#16a34a':(el<0.55?'#38bdf8':(el<0.85&&(bestRar==='SSR'||bestRar==='UR')?'#c084fc':pal.main));
+      g.lineWidth=isXmasBox?4:2; g.beginPath(); g.arc(0,0,circR,0,Math.PI*2); g.stroke();
+      g.strokeStyle=isXmasBox?'#facc15':'rgba(255,255,255,0.28)'; g.lineWidth=2; g.beginPath(); g.arc(0,0,circR*0.76,0,Math.PI*2); g.stroke();
+      for(let k=0;k<8;k++){
+        const a=k*Math.PI/4;
+        g.fillStyle=isXmasBox?['#ef4444','#facc15','#4ade80','#fef08a'][k%4]:(bestRar==='UR'?['#f472b6','#facc15','#38bdf8','#4ade80'][k%4]:pal.sub);
+        g.fillRect(Math.round(Math.cos(a)*circR-3),Math.round(Math.sin(a)*circR-3),6,6);
+      }
+      g.restore();
     }
-    g.restore();
+
+    const useChest = (isXmasBox && SKIN_CV.giftBody && SKIN_CV.giftLid) || (isPdxBox && SKIN_CV.pdxBody && SKIN_CV.pdxLid) || (isLuxBox && SKIN_CV.luxBody && SKIN_CV.luxLid);
+    const chestB = isLuxBox ? SKIN_CV.luxBody : (isPdxBox ? SKIN_CV.pdxBody : SKIN_CV.giftBody);
+    const chestL = isLuxBox ? SKIN_CV.luxLid  : (isPdxBox ? SKIN_CV.pdxLid  : SKIN_CV.giftLid);
 
     if(el < openT){
       const dropP=Math.min(1, el/0.45);
@@ -3556,117 +4048,123 @@ function playGachaCinematic(resList, ballType, onComplete){
       const by = el<0.45 ? (-40 + (CY+40)*easeOut) : CY + Math.sin(el*32)*(chargeP*4);
 
       if(el>=0.45){
-        if(sfxStage<1){ sfxStage=1; SFX.tone(360,0.08,'square',0.03,90); spawnBurst(CX,CY,14,isXmasBox?['#facc15','#4ade80','#ef4444']:['#38bdf8','#ffffff'],90); }
-        let curCol=isXmasBox?'#facc15':'#38bdf8';
+        if(sfxStage<1){ sfxStage=1; SFX.tone(isPdxBox?280:360,0.08,'square',0.03,90); spawnBurst(CX,CY,16,isPdxBox?['#22d3ee','#fb923c','#c084fc']:isLuxBox?['#facc15','#c084fc','#ffffff']:isXmasBox?['#facc15','#4ade80','#ef4444']:['#38bdf8','#ffffff'],95); }
+        let curCol=isLuxBox?'#c084fc':isPdxBox?'#22d3ee':isXmasBox?'#facc15':'#38bdf8';
         if(chargeP>0.32 && rankMap[bestRar]>=2){
-          curCol=isXmasBox?'#22c55e':'#c084fc';
-          if(sfxStage<2){ sfxStage=2; SFX.tone(520,0.09,'square',0.035,120); spawnBurst(CX,CY,16,isXmasBox?['#22c55e','#fef08a']:['#c084fc','#e9d5ff'],110); }
+          curCol=isLuxBox?'#facc15':isPdxBox?'#c084fc':isXmasBox?'#22c55e':'#c084fc';
+          if(sfxStage<2){ sfxStage=2; SFX.tone(520,0.09,'square',0.035,120); spawnBurst(CX,CY,18,isPdxBox?['#c084fc','#22d3ee']:isLuxBox?['#facc15','#fef08a']:isXmasBox?['#22c55e','#fef08a']:['#c084fc','#e9d5ff'],115); }
         }
         if(chargeP>0.60 && rankMap[bestRar]>=3){
-          curCol=isXmasBox?'#ef4444':'#facc15';
-          if(sfxStage<3){ sfxStage=3; SFX.tone(720,0.12,'sawtooth',0.035,180); spawnBurst(CX,CY,22,isXmasBox?['#ef4444','#facc15','#ffffff']:['#facc15','#fef08a','#ffffff'],145); }
+          curCol=isPdxBox?(isPastPdx?'#f97316':'#22d3ee'):isLuxBox?'#fef08a':isXmasBox?'#ef4444':'#facc15';
+          if(sfxStage<3){ sfxStage=3; SFX.tone(720,0.12,'sawtooth',0.035,180); spawnBurst(CX,CY,24,isPdxBox?['#f97316','#22d3ee','#ffffff']:isLuxBox?['#facc15','#c084fc','#ffffff']:isXmasBox?['#ef4444','#facc15','#ffffff']:['#facc15','#fef08a','#ffffff'],150); }
         }
         if(chargeP>0.82 && bestRar==='UR'){
-          curCol=isXmasBox?'#fef08a':'#f472b6';
-          if(sfxStage<4){ sfxStage=4; [523,659,784,1046].forEach((f,i)=>SFX.tone(f,0.12,'sine',0.04,60,i*0.04)); spawnBurst(CX,CY,32,isXmasBox?['#ef4444','#22c55e','#facc15','#fef08a','#ffffff']:['#f472b6','#38bdf8','#facc15','#4ade80','#c084fc'],190); }
+          curCol=isLuxBox?'#fef9c3':isPdxBox?pal.main:isXmasBox?'#fef08a':'#f472b6';
+          if(sfxStage<4){ sfxStage=4; [523,659,784,1046].forEach((f,i)=>SFX.tone(f,0.12,'sine',0.04,60,i*0.04)); spawnBurst(CX,CY,34,isPdxBox?['#22d3ee','#f97316','#c084fc','#facc15','#ffffff']:isLuxBox?['#facc15','#fef08a','#c084fc','#f472b6','#ffffff']:isXmasBox?['#ef4444','#22c55e','#facc15','#fef08a','#ffffff']:['#f472b6','#38bdf8','#facc15','#4ade80','#c084fc'],195); }
         }
         for(let i=0;i<10;i++){
           const a=i*Math.PI/5+el*4.5, d=Math.max(12,(1-chargeP)*115);
-          g.fillStyle=bestRar==='UR'&&chargeP>0.82?['#f472b6','#facc15','#38bdf8','#4ade80'][i%4]:curCol;
+          g.fillStyle=isPdxBox?(i%2?'#22d3ee':'#fb923c'):(isLuxBox?(i%2?'#facc15':'#e879f9'):(bestRar==='UR'&&chargeP>0.82?['#f472b6','#facc15','#38bdf8','#4ade80'][i%4]:curCol));
           g.fillRect(Math.round(CX+Math.cos(a)*d-2),Math.round(CY+Math.sin(a)*d-2),4,4);
         }
-        if((bestRar==='SSR'&&chargeP>0.58)||(bestRar==='UR'&&chargeP>0.55)){
-          const bolts=bestRar==='UR'?8:5;
+        if((bestRar==='SSR'&&chargeP>0.58)||(bestRar==='UR'&&chargeP>0.52)||isPdxBox||isLuxBox){
+          const bolts=(isLuxBox||isPdxBox||bestRar==='UR')?8:5;
           for(let b=0;b<bolts;b++){
             const ba=b*(Math.PI*2/bolts)+Math.floor(el*14)*0.4;
-            g.strokeStyle=isXmasBox?(b%2?'#fef08a':'#ef4444'):(bestRar==='UR'&&chargeP>0.82?['#f472b6','#38bdf8','#facc15','#4ade80'][b%4]:'#fef08a');
+            g.strokeStyle=isPdxBox?(b%2?'#22d3ee':'#fb923c'):isLuxBox?(b%2?'#facc15':'#c084fc'):isXmasBox?(b%2?'#fef08a':'#ef4444'):(bestRar==='UR'&&chargeP>0.82?['#f472b6','#38bdf8','#facc15','#4ade80'][b%4]:'#fef08a');
             g.lineWidth=2; g.beginPath(); g.moveTo(CX,CY);
             for(let s=1;s<=4;s++){
-              const r=s*32, j=(Math.random()-0.5)*16;
+              const r=s*32, j=(Math.random()-0.5)*18;
               g.lineTo(Math.round(CX+Math.cos(ba)*r-Math.sin(ba)*j),Math.round(CY+Math.sin(ba)*r+Math.cos(ba)*j));
             }
             g.stroke();
           }
         }
-        g.fillStyle=curCol; g.globalAlpha=0.22+chargeP*0.35;
+        g.fillStyle=curCol; g.globalAlpha=0.22+chargeP*0.36;
         g.beginPath(); g.arc(CX,CY,34+chargeP*28,0,Math.PI*2); g.fill();
         g.globalAlpha=1;
       }
 
-      if(isXmasBox && SKIN_CV.giftBody && SKIN_CV.giftLid){
-        // Shaded 16-bit Gift Box with squash/stretch & lid seam glow!
-        const bCv=SKIN_CV.giftBody, lCv=SKIN_CV.giftLid;
-        const sc=4.5;
+      if(useChest){
+        const sc=isPdxBox?4.7:(isLuxBox?4.7:4.5);
         const sqX=1+Math.sin(el*26)*0.04*chargeP, sqY=1-Math.sin(el*26)*0.04*chargeP;
-        const bw=Math.round(bCv.width*sc*sqX), bh=Math.round(bCv.height*sc*sqY);
-        const lw=Math.round(lCv.width*sc*sqX), lh=Math.round(lCv.height*sc*sqY);
-        const lidLift=Math.round(chargeP*chargeP*10);
-        // Light beam leaking from under the lid as it vibrates open
-        if(chargeP>0.25){
-          g.fillStyle=`rgba(254,240,138,${(chargeP*0.85).toFixed(2)})`;
-          g.fillRect(Math.round(CX-bw*0.46),Math.round(by-bh*0.2-lidLift),Math.round(bw*0.92),Math.max(4,lidLift+6));
+        const bw=Math.round(chestB.width*sc*sqX), bh=Math.round(chestB.height*sc*sqY);
+        const lw=Math.round(chestL.width*sc*sqX), lh=Math.round(chestL.height*sc*sqY);
+        const lidLift=Math.round(chargeP*chargeP*11);
+        if(chargeP>0.22){
+          g.fillStyle=isPdxBox?`rgba(34,211,238,${(chargeP*0.9).toFixed(2)})`:isLuxBox?`rgba(254,240,138,${(chargeP*0.95).toFixed(2)})`:`rgba(254,240,138,${(chargeP*0.85).toFixed(2)})`;
+          g.fillRect(Math.round(CX-bw*0.46),Math.round(by-bh*0.20-lidLift),Math.round(bw*0.92),Math.max(4,lidLift+6));
         }
-        g.drawImage(bCv,Math.round(CX-bw/2),Math.round(by-bh*0.18),bw,bh);
-        g.drawImage(lCv,Math.round(CX-lw/2),Math.round(by-bh*0.18-lh*0.58-lidLift),lw,lh);
+        g.drawImage(chestB,Math.round(CX-bw/2),Math.round(by-bh*0.18),bw,bh);
+        g.drawImage(chestL,Math.round(CX-lw/2),Math.round(by-bh*0.18-lh*0.58-lidLift),lw,lh);
       } else {
         drawBallSprite(g, CX, by, 24, ballType);
       }
 
       if(el>=0.52){
-        g.fillStyle='#060913'; g.fillRect(CX-70,342,140,18);
-        g.strokeStyle=pal.main; g.lineWidth=2; g.strokeRect(CX-70,342,140,18);
+        g.fillStyle='#060913'; g.fillRect(CX-76,342,152,18);
+        g.strokeStyle=pal.main; g.lineWidth=2; g.strokeRect(CX-76,342,152,18);
         g.fillStyle='#fef9c3'; g.font='10px DungGeunMo,monospace'; g.textAlign='center';
-        g.fillText(isXmasBox?(hasNewSkin&&el>openT-0.28?'★ 성탄 스킨 확정! ★':'선물 상자 여는 중...'):(bestRar==='UR'&&el>openT-0.25?'차원 균열 감지!!':'소환 에너지 응축 중...'), CX, 355);
+        const waitTxt = isLuxBox ? '★ 전용 고급 스킨 각성 중...'
+          : isPdxBox ? (el>openT-0.28 ? '◈ 시공간 균열 개방!! ◈' : '테라 결정 공명 중...')
+          : isXmasBox ? (hasNewSkin&&el>openT-0.28 ? '★ 성탄 스킨 확정! ★' : '선물 상자 여는 중...')
+          : (bestRar==='UR'&&el>openT-0.25 ? '차원 균열 감지!!' : '소환 에너지 응축 중...');
+        g.fillText(waitTxt, CX, 355);
       }
     } else {
-      // Stage 3: Burst & Reveal (with Lid-Pop Flying Away for Christmas Box!)
       const revT=el-openT;
       if(sfxStage<5){
         sfxStage=5;
-        if(bestRar==='UR') SFX.mega(); else SFX.win();
-        const bCols=isXmasBox?['#ef4444','#22c55e','#facc15','#fef08a','#ffffff']:bestRar==='UR'?['#f472b6','#facc15','#38bdf8','#4ade80','#c084fc','#ffffff']:[pal.main,pal.sub,'#ffffff'];
-        spawnBurst(CX,CY,bestRar==='UR'?56:(bestRar==='SSR'?38:26),bCols,bestRar==='UR'?230:175);
+        if(bestRar==='UR'||isLuxBox||isPdxBox) SFX.mega(); else SFX.win();
+        const bCols=isPdxBox?['#22d3ee','#f97316','#c084fc','#facc15','#ffffff']
+          :isLuxBox?['#facc15','#fef08a','#c084fc','#f472b6','#ffffff']
+          :isXmasBox?['#ef4444','#22c55e','#facc15','#fef08a','#ffffff']
+          :bestRar==='UR'?['#f472b6','#facc15','#38bdf8','#4ade80','#c084fc','#ffffff']:[pal.main,pal.sub,'#ffffff'];
+        spawnBurst(CX,CY,bestRar==='UR'?58:(bestRar==='SSR'?40:26),bCols,bestRar==='UR'?235:180);
       }
-      // Rotating God-Rays
-      const rayCnt=bestRar==='UR'?12:8;
+      if(isPdxBox){
+        const bw=Math.max(12, Math.round(90*(1-revT*0.55)));
+        g.fillStyle=isPastPdx?'rgba(249,115,22,0.28)':'rgba(34,211,238,0.28)';
+        g.fillRect(Math.round(CX-bw/2),0,bw,H);
+      }
+      const rayCnt=(bestRar==='UR'||isLuxBox||isPdxBox)?12:8;
       g.save(); g.translate(CX,CY); g.rotate(revT*1.1);
       for(let i=0;i<rayCnt;i++){
         const a=i*(Math.PI*2/rayCnt);
-        g.fillStyle=isXmasBox?['rgba(239,68,68,0.22)','rgba(34,197,94,0.22)','rgba(250,204,21,0.25)'][i%3]:(bestRar==='UR'?['rgba(244,114,182,0.22)','rgba(56,189,248,0.22)','rgba(250,204,21,0.22)','rgba(74,222,128,0.22)'][i%4]:(bestRar==='SSR'?'rgba(250,204,21,0.22)':'rgba(192,132,252,0.18)'));
+        g.fillStyle=isPdxBox?['rgba(34,211,238,0.22)','rgba(192,132,252,0.22)','rgba(251,146,60,0.22)'][i%3]
+          :isLuxBox?['rgba(250,204,21,0.26)','rgba(192,132,252,0.24)','rgba(254,249,195,0.22)'][i%3]
+          :isXmasBox?['rgba(239,68,68,0.22)','rgba(34,197,94,0.22)','rgba(250,204,21,0.25)'][i%3]
+          :(bestRar==='UR'?['rgba(244,114,182,0.22)','rgba(56,189,248,0.22)','rgba(250,204,21,0.22)','rgba(74,222,128,0.22)'][i%4]:(bestRar==='SSR'?'rgba(250,204,21,0.22)':'rgba(192,132,252,0.18)'));
         g.beginPath(); g.moveTo(0,0); g.arc(0,0,260,a,a+0.18); g.closePath(); g.fill();
       }
       g.restore();
 
-      // Open Gift Box Base + Lid Flying Off!
-      if(isXmasBox && SKIN_CV.giftBody && SKIN_CV.giftLid){
-        const bCv=SKIN_CV.giftBody, lCv=SKIN_CV.giftLid, sc=3.8;
-        const bw=Math.round(bCv.width*sc), bh=Math.round(bCv.height*sc);
-        g.save(); g.globalAlpha=Math.max(0.25, 1-revT*0.55);
-        g.drawImage(bCv,Math.round(CX-bw/2),Math.round(CY+44),bw,bh);
+      if(useChest){
+        const sc=3.8;
+        const bw=Math.round(chestB.width*sc), bh=Math.round(chestB.height*sc);
+        g.save(); g.globalAlpha=Math.max(0.25, 1-revT*0.52);
+        g.drawImage(chestB,Math.round(CX-bw/2),Math.round(CY+44),bw,bh);
         g.restore();
-        // Flying spinning lid
-        const lx=CX+revT*210, ly=CY-40-revT*190+revT*revT*380;
+        const lx=CX+revT*215, ly=CY-42-revT*195+revT*revT*390;
         if(ly<H+60){
-          g.save(); g.translate(Math.round(lx),Math.round(ly)); g.rotate(revT*7.2);
-          const lw=Math.round(lCv.width*sc), lh=Math.round(lCv.height*sc);
-          g.drawImage(lCv,Math.round(-lw/2),Math.round(-lh/2),lw,lh);
+          g.save(); g.translate(Math.round(lx),Math.round(ly)); g.rotate(revT*7.6);
+          const lw=Math.round(chestL.width*sc), lh=Math.round(chestL.height*sc);
+          g.drawImage(chestL,Math.round(-lw/2),Math.round(-lh/2),lw,lh);
           g.restore();
         }
       }
 
-      // Shockwave Ring
-      const r1=Math.min(200, revT*360);
+      const r1=Math.min(205, revT*365);
       g.strokeStyle=pal.main; g.lineWidth=4; g.beginPath(); g.arc(CX,CY,r1,0,Math.PI*2); g.stroke();
-      if(hasShiny||hasNewSkin){
+      if(hasShiny||hasNewSkin||isPdxBox){
         g.strokeStyle='#fef08a'; g.lineWidth=2; g.beginPath(); g.arc(CX,CY,r1*0.72,0,Math.PI*2); g.stroke();
       }
 
-      // Featured Subject (Pokémon WITH Skin Overlay OR Currency Icon!)
       const popScale=Math.min(1, revT/0.18);
       if(top.c){
         const sz=Math.round(80+popScale*26);
         if(top.isSkin){
-          drawMon(g,'',top.c.apiId,Math.PI/2,revT*6,CX,CY+10,sz,false,top.c.key);
+          drawMon(g,'',top.c.apiId,Math.PI/2,revT*6,CX,CY+10,sz,false,isLuxBox?('lux:'+top.c.key):top.c.key);
         } else if(featImg && featImg.ready){
           const ratio=featImg.sw/Math.max(1,featImg.sh);
           let dh=sz, dw=Math.round(dh*ratio);
@@ -3676,15 +4174,13 @@ function playGachaCinematic(resList, ballType, onComplete){
           g.drawImage(featImg.img,featImg.sx,featImg.sy,featImg.sw,featImg.sh,Math.round(CX-dw/2),Math.round(CY-dh/2-6),dw,dh);
           g.restore();
         }
-      } else if(top.iconKey && PX[top.iconKey]){
-        const ic=new Image(); ic.src=PX[top.iconKey];
+      } else if(giftIconImg && giftIconImg.complete){
         const sz=Math.round(64+popScale*24);
-        g.drawImage(ic,Math.round(CX-sz/2),Math.round(CY-sz/2-6),sz,sz);
+        g.drawImage(giftIconImg,Math.round(CX-sz/2),Math.round(CY-sz/2-6),sz,sz);
       }
 
-      // Banner & Featured Label
-      g.fillStyle='rgba(6,9,19,0.92)'; g.fillRect(30,312,260,56);
-      g.strokeStyle=pal.main; g.lineWidth=2; g.strokeRect(30,312,260,56);
+      g.fillStyle='rgba(6,9,19,0.92)'; g.fillRect(26,312,268,56);
+      g.strokeStyle=pal.main; g.lineWidth=2; g.strokeRect(26,312,268,56);
       g.textAlign='center';
       g.fillStyle=pal.sub; g.font='12px DungGeunMo,monospace';
       g.fillText(`${pal.lbl}${hasShiny?' · ★SHINY!':''}`, CX, 332);
@@ -3798,6 +4294,66 @@ window.openParadoxBoxes=function(n=1){
   closeModal(); playGachaCinematic(res, 'paradox', showRes);
 };
 
+
+window.buyLuxSkinBox=function(payType){
+  if(payType==='gold'){
+    if(save.gold<20000) return showToast('골드가 부족합니다! (필요: 20,000G)','warn');
+    save.gold-=20000;
+  } else {
+    if(save.gems<4500) return showToast('젬이 부족합니다! (필요: 4,500젬)','warn');
+    save.gems-=4500;
+  }
+  const allKeys=Object.keys(LUX_SKINS).filter(k=>TOWERS[k]);
+  const ownedUn=allKeys.filter(k=>save.owned[k]&&!save.luxSkins[k]);
+  const anyUn=allKeys.filter(k=>!save.luxSkins[k]);
+  let res=[];
+  if(anyUn.length){
+    const pool=ownedUn.length?ownedUn:anyUn;
+    const pk=pool[Math.floor(Math.random()*pool.length)];
+    save.luxSkins[pk]=true;
+    save.skinEquip[pk]='lux';
+    res.push({isSkin:true, c:TOWERS[pk], sh:false, prio:10, skinName:LUX_SKINS[pk].name, note:save.owned[pk]?'NEW 전용스킨!':'NEW (보유 시 적용)'});
+  } else {
+    save.gold+=10000; save.gems+=2000; save.traitTickets=(save.traitTickets||0)+1;
+    res.push({isSkin:false, c:null, iconKey:'ticket', prio:5, label:'올컬렉 환급!', note:'+10,000G · +2,000젬 · 특성권+1'});
+  }
+  lastPlateSig=''; persist(); renderLobby();
+  const showRes=()=>{
+    if(save.opts?.skipGachaAnim) SFX.mega();
+    const x=res[0];
+    openModal(`${ico('shiny')} 고급 스킨 상자 개봉 결과`, `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;background:#090e1d;border:2px solid #facc15;">
+        ${x.isSkin
+          ? `${monImgHtml(x.c.key,x.c.apiId,false,64,'lux')}<strong style="color:#fef08a;font-size:14px;">${x.skinName}</strong><div style="font-size:9px;color:#4ade80;">${x.note}</div><div style="font-size:9px;color:#cbd5e1;text-align:center;line-height:1.45;">${LUX_SKINS[x.c.key].desc}</div>`
+          : `<img width="48" height="48" src="${PX.ticket}"><strong style="color:#fef08a;font-size:13px;">${x.label}</strong><div style="font-size:9px;color:#4ade80;">${x.note}</div>`}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+        <button class="px-btn lux" style="padding:7px;font-size:9px;" ${save.gold<20000?'disabled':''} onclick="closeModal();buyLuxSkinBox('gold')">한 번 더 (20,000G)</button>
+        <button class="px-btn mega" style="padding:7px;font-size:9px;" ${save.gems<4500?'disabled':''} onclick="closeModal();buyLuxSkinBox('gem')">한 번 더 (4,500젬)</button>
+      </div>`);
+  };
+  closeModal(); playGachaCinematic(res, 'luxury', showRes);
+};
+window.openLuxSkinPoolModal=function(){
+  SFX.click();
+  const list=Object.entries(LUX_SKINS).filter(([k])=>TOWERS[k]);
+  const ownN=list.filter(([k])=>hasLuxSkin(k)).length;
+  openModal(`${ico('shiny')} 고급 전용 스킨 도감 (${ownN}/${list.length})`, `
+    <div class="px-sub" style="padding:6px 7px;border-color:#facc15;font-size:8.5px;color:#fef08a;line-height:1.45;">
+      <strong>고급 스킨 상자 (20,000G / 4,500젬 · 확정 지급):</strong><br>
+      장착 시 공격 방식·컨셉·스펙·투사체가 모두 바뀝니다! 미보유 스킨 우선 지급 (보유 포켓몬 우선). 올컬렉 시 <strong>+10,000G · +2,000젬 · 특성권+1</strong> 환급!
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;">${list.map(([k,sk])=>{
+      const t=TOWERS[k], got=hasLuxSkin(k), hasMon=!!save.owned[k];
+      return `<div class="px-sub" style="padding:5px 6px;display:flex;align-items:center;gap:7px;font-size:9px;border-color:${got?'#facc15':'#334155'};">
+        ${monImgHtml(k,t.apiId,false,38,'lux')}
+        <div style="min-width:0;flex:1;line-height:1.4;">
+          <div><strong style="color:${got?'#fef08a':'#e2e8f0'};">${sk.name}</strong> <span class="rb rb-${t.rar}">${t.rar}</span> ${got?'<span style="color:#4ade80;">(보유)</span>':(!hasMon?'<span style="color:#94a3b8;">(본체 미보유)</span>':'')}</div>
+          <div style="font-size:8px;color:#cbd5e1;">${sk.desc}</div>
+        </div></div>`;
+    }).join('')}</div>`);
+};
+
 window.openXmasBoxes=function(n=1){
   const cnt=Math.min(n, save.xmasBoxes||0);
   if(cnt<=0) return showToast('보유 중인 크리스마스 상자가 없습니다! 크리스마스 모드를 클리어하세요.','warn');
@@ -3900,7 +4456,7 @@ window.openTowerDetail=function(k){
       <span style="background:#090e1d;border:2px solid ${XMAS_SKINS[k]?'#ef4444':'#facc15'};display:inline-flex;">${monImgHtml(k,t.apiId,isShiny(k),54)}</span>
       <div><div>${typeTags(t.types)} · <strong>${t.size}x${t.size}칸</strong> · ${t.cost}G · ${t.cat}/${t.stage}${getTowerExtraRoles(t).map(r=>`<span class="erole-pill">${r}</span>`).join('')}</div><div style="color:#cbd5e1;margin-top:3px;font-size:10px;">${t.desc}</div></div>
     </div>
-    <div class="px-sub" style="padding:4px 6px;border-color:#ca8a04;font-size:9.5px;color:#fef08a;">배치 제한: 최대 ${lim}기${t.unlockCond?` · 해금: ${t.unlockCond}`:''}</div>${XMAS_SKINS[k]?`<div class="px-sub" style="padding:4px 6px;border-color:#ef4444;font-size:9px;color:#fecaca;">${ico('santa')} <strong>크리스마스 스킨: ${XMAS_SKINS[k].name}</strong> (${hasXmasSkin(k)?'<span style="color:#4ade80;">보유 중</span>':'크리스마스 상자 획득'}) — ${XMAS_SKINS[k].desc}</div>`:''}
+    <div class="px-sub" style="padding:4px 6px;border-color:#ca8a04;font-size:9.5px;color:#fef08a;">배치 제한: 최대 ${lim}기${t.unlockCond?` · 해금: ${t.unlockCond}`:''}</div>${XMAS_SKINS[k]?`<div class="px-sub" style="padding:4px 6px;border-color:#ef4444;font-size:9px;color:#fecaca;">${ico('santa')} <strong>크리스마스 스킨: ${XMAS_SKINS[k].name}</strong> (${hasXmasSkin(k)?'<span style="color:#4ade80;">보유 중</span>':'크리스마스 상자 획득'}) — ${XMAS_SKINS[k].desc}</div>`:''}${LUX_SKINS[k]?`<div class="px-sub" style="padding:4px 6px;border-color:#facc15;background:#1b122b;font-size:9px;color:#fef08a;">${ico('shiny')} <strong>고급 전용 스킨: ${LUX_SKINS[k].name}</strong> (${hasLuxSkin(k)?'<span style="color:#4ade80;">보유 중</span>':'고급 스킨 상자 획득'}) — ${LUX_SKINS[k].desc}</div>`:''}
     ${buildTraitPanelHtml(k,true)}
     ${fmtSupportBox(t)}
     ${t.atks.map((a,i)=>fmtAtkLine(a,i)).join('')}
@@ -4032,6 +4588,7 @@ window.openDevModal=function(){
       <button class="px-btn gold" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('badges')">체육관 배지 6종</button>
       <button class="px-btn xmas" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('xbox')">크리스마스상자 +5</button>
       <button class="px-btn xmas" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_xskins')">전 성탄스킨 해금</button>
+      <button class="px-btn lux" style="padding:6px 4px;font-size:9.5px;" onclick="devAct('all_luxskins')">전 고급스킨 해금</button>
     </div>
     ${inBattle?`<div style="font-size:10px;color:#4ade80;margin-top:4px;">전투 실시간 테스트</div>
     <div class="opt-grid">
@@ -4056,6 +4613,7 @@ window.devAct=function(act){
   else if(act==='badges'){ GYM_CHALLENGES.forEach(g=>{ save.gymBadges[g.id]=true; }); showToast('DEV: 체육관 배지 6종 획득!'); }
   else if(act==='xbox'){ save.xmasBoxes=(save.xmasBoxes||0)+5; showToast('DEV: 크리스마스 스킨 상자 +5개'); }
   else if(act==='all_xskins'){ Object.keys(XMAS_SKINS).forEach(k=>{ save.skins[k]=true; save.skinOn[k]=true; }); showToast('DEV: 전 크리스마스 스킨 16종 해금!'); }
+  else if(act==='all_luxskins'){ Object.keys(LUX_SKINS).forEach(k=>{ save.luxSkins[k]=true; save.skinEquip[k]='lux'; }); showToast('DEV: 전 고급 전용 스킨 10종 해금!'); }
   else if(act==='b_cash'&&G){ G.cash+=50000; updateTDHUD(); showToast('DEV: 전투 자금 +50,000G'); }
   else if(act==='b_heal'&&G){ G.hp=G.maxHp; updateTDHUD(); showToast('DEV: 기지 HP 20/20 회복'); }
   else if(act==='b_nuke'&&G){ G.enemies.forEach(e=>{ if(!e.dead) killEnemy(e); }); G.enemies=[]; updateTDHUD(); showToast('DEV: 필드 적 전멸!'); }
@@ -4094,7 +4652,8 @@ window.openBackupModal=function(tab){
     ${save.devMode?'<button class="px-btn purple" style="width:100%;padding:7px;" onclick="openDevModal()">★ 개발자 콘솔 열기 (DEV)</button>':''}`;
   } else if(setTab==='data'){
     const code='PTD1:'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
-    body=`<button class="px-btn blue" style="width:100%;" onclick="forcePwaUpdate()">최신 버전 적용 (재설치 X · 계정 유지)</button>
+    body=`<button class="px-btn purple" style="width:100%;" onclick="openAuthModal()">계정 / 로그인 관리</button>
+      <button class="px-btn blue" style="width:100%;" onclick="forcePwaUpdate()">최신 버전 적용 (재설치 X · 계정 유지)</button>
       <div style="font-size:9.5px;color:#93c5fd;">내 세이브 백업 코드</div>
       <textarea id="bkOut" readonly style="width:100%;height:52px;background:#090e1d;color:#fef08a;border:1.5px solid #3b4f82;padding:5px;font-size:9px;">${code}</textarea>
       <button class="px-btn gold" onclick="navigator.clipboard?.writeText(document.getElementById('bkOut').value);showToast('백업 코드 복사 완료!')">코드 복사</button>
@@ -4113,7 +4672,7 @@ window.importBackup=function(){
   try{
     const raw=(document.getElementById('bkIn').value||'').trim(), b64=raw.startsWith('PTD1:')?raw.slice(5):raw;
     const obj=JSON.parse(decodeURIComponent(escape(atob(b64)))); if(!obj||!obj.deck||!obj.owned) throw 0;
-    Store.set(SAVE_KEY,JSON.stringify(obj)); loadSave(); closeModal(); renderLobby(); showToast('복구 완료!');
+    Store.set(getActiveSaveKey(),JSON.stringify(obj)); loadSave(); closeModal(); renderLobby(); showToast('복구 완료!');
   }catch(e){ showToast('올바르지 않은 백업 코드입니다!','warn'); }
 };
 window.confirmResetAccount=function(){
@@ -4123,7 +4682,7 @@ window.confirmResetAccount=function(){
 window.executeAccountReset=function(){
   if(G&&G.active){ G.ended=true; G.active=false; if(rafId) cancelAnimationFrame(rafId); }
   allowResetOnce=true;
-  try{ save=defaultSave(); save.seenPatch=VERSION; persist(); Store.set(BAK_KEY,''); idbWrite(''); }finally{ allowResetOnce=false; }
+  try{ save=defaultSave(); save.seenPatch=VERSION; persist(); Store.set(getActiveBakKey(),''); if(getActiveSaveKey()===SAVE_KEY) idbWrite(''); }finally{ allowResetOnce=false; }
   inspectKey=save.deck[0]; swapPendingKey=null; lastPlateSig=''; closeModal(); SFX.click(); renderLobby();
   showToast('계정이 초기화되었습니다! (1,000G · 1,000젬)');
 };
@@ -4296,6 +4855,8 @@ function getTowerAtks(t){
       return take.map(a=>Object.assign({},a,{dmg:Math.max(8,Math.round(a.dmg*mul)),_copiedFrom:peer.key}));
     }
   }
+  const lSk=getActiveLuxSkin(t.key);
+  if(lSk && lSk.atks && !t.awakened) return lSk.atks;
   return (t.awakened&&t.megaSpec?.atks)?t.megaSpec.atks:t.def.atks;
 }
 function getTowerRangeMult(t){
@@ -4305,6 +4866,7 @@ function getTowerRangeMult(t){
   if(t.key==='ironthorns'&&hasTrait('ironthorns')&&G?.env?.weather==='sand') m*=1.15;
   if(t.key==='decidueye'&&hasTrait('decidueye')) m*=1.12;
   if(t.key==='tatsugiri'&&hasTrait('tatsugiri')) m*=1.15;
+  const _lSkR=getActiveLuxSkin(t.key); if(_lSkR?.rngB) m*=(1+_lSkR.rngB);
   if(hasAug('range24')) m*=1.24;
   return m;
 }
@@ -4414,6 +4976,7 @@ function getTowerBuffs(t){
     if(!t.awakened) dmgB+=0.15;
     else if(t.stoneKey==='meteor_spd') spdB+=0.20;
   }
+  const _lSkB=getActiveLuxSkin(t.key); if(_lSkB){ if(_lSkB.dmgB) dmgB+=_lSkB.dmgB; if(_lSkB.spdB) spdB+=_lSkB.spdB; }
   if(hasAug('haste25')) spdB+=0.25;
   if(hasAug('atk28')) dmgB+=0.28;
   return {dmgB,spdB};
@@ -5075,6 +5638,7 @@ function payoutWave(w, isSkip=false){
       if(t.key==='sandyshocks'&&hasTrait('sandyshocks')&&G.env?.weather==='sand') amt=Math.round(amt*1.25);
       if(t.key==='leafeon'&&hasTrait('leafeon')&&(G.env?.weather==='sun'||G.env?.weather==='har_sun')) amt=Math.round(amt*1.25);
       if(t.key==='jirachi'&&hasTrait('jirachi')) amt=Math.round(amt*1.25);
+      const _lSkF=getActiveLuxSkin(t.key); if(_lSkF?.farmMult) amt=Math.round(amt*_lSkF.farmMult);
       farmTotal+=amt; t.totalFarm=(t.totalFarm||0)+amt; G.farmByKey[t.key]=(G.farmByKey[t.key]||0)+amt;
       addMastery(t.key,'f',amt);
       if(!save.opts.hideFloats) G.floats.push({x:t.x,y:t.y-16,txt:`+${amt}G`,col:'#facc15',life:0.9});
@@ -5267,6 +5831,8 @@ function hitEnemy(e, baseDmg, atk, srcTower=null){
   if(key==='umbreon'&&a.name==='속임수'){ e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,0.10); }
   if(key==='weavile'&&(e.slowT>0||e.eStunT>0)&&Math.random()<0.25) dmg*=1.45;
   if(key==='glaceon'&&a.name==='프리즈드라이'&&e.traits.includes('수중')) dmg*=1.35;
+  if(key==='meowth'&&isLuxSkinOn('meowth')&&G){ const mg=a.name==='보스 돈받기'?3:2; G.cash+=mg; addMastery('meowth','f',mg); }
+  if(key==='greninja'&&a.name==='영혼 참격'){ e.vulnT=Math.max(e.vulnT||0,2.5); e.vulnAmt=Math.max(e.vulnAmt||0,0.12); }
   if(key==='gholdengo'&&a.name==='골드러시'&&G){ const g=trOn?5:2; G.cash+=g; addMastery('gholdengo','f',g); }
   if(key==='sandyshocks'&&a.name==='전자포'&&trOn&&G){ G.cash+=3; addMastery('sandyshocks','f',3); }
   if(key==='greattusk'&&(e.shield>0||e.def?.role==='taunt')) dmg*=(trOn?1.85:1.50);
@@ -5683,10 +6249,10 @@ function fireTowerAttack(t, rawAtk, tgt, statM, rng){
       cur=nxt;
     }
   } else if(atk.style==='web'){
-    const r=trOn?48:36, dur=trOn?6.0:4.5, sl=trOn?0.48:0.38;
+    const _emp=isLuxSkinOn('galvantula'), r=trOn?48:(_emp?44:36), dur=trOn?6.0:(_emp?5.6:4.5), sl=(trOn||_emp)?0.48:0.38;
     const spot=findNearestRoadPoint(tgt.x,tgt.y,60)||{x:tgt.x,y:tgt.y};
     if(G.v33Webs.length>=12) G.v33Webs.shift();
-    G.v33Webs.push({src:t,atk,x:spot.x,y:spot.y,r,slow:sl,life:dur,max:dur});
+    G.v33Webs.push({src:t,atk,x:spot.x,y:spot.y,r,slow:sl,life:dur,max:dur,dps:_emp?Math.round(dmg*0.65):0});
     hitEnemy(tgt,dmg,atk,t);
     G.vfx.push({kind:'slash',type:'벌레',x:spot.x,y:spot.y,ang,r:24,life:0.24,max:0.24});
   } else if(atk.style==='mine'){
@@ -5943,7 +6509,7 @@ function updateTD(dt){
       const wDps=rawDps*Math.max(0.25,1-(blockedBy.dmgCut||0));
       blockedBy.hp-=wDps*dt; blockedBy.flashT=0.08;
       if(blockedBy.counterMul>0){
-        const cMul=blockedBy.src&&hasTrait('wobbuffet')?2.6:blockedBy.counterMul;
+        const cMul=blockedBy.src&&isLuxSkinOn('wobbuffet')?2.8:(blockedBy.src&&hasTrait('wobbuffet')?2.6:blockedBy.counterMul);
         const cd=wDps*cMul*dt; e.hp-=cd; creditDamage(blockedBy.src,cd); if(e.hp<=0){killEnemy(e);return;}
       }
       if(blockedBy.thorns>0){ const rd=blockedBy.thorns*dt; e.hp-=rd; creditDamage(blockedBy.src,rd); if(e.hp<=0){killEnemy(e);return;} }
@@ -5961,6 +6527,11 @@ function updateTD(dt){
           G.vfx.push({kind:'splash',type:'독',skill:'토치카',x:blockedBy.x,y:blockedBy.y,r:58,life:0.44,max:0.44,seed:Math.random()*6});
           const td=Math.round(140*getTowerStatMult(blockedBy.src));
           G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=58){ o.slowT=Math.max(o.slowT,2.5); o.slowAmt=Math.max(o.slowAmt,0.30); hitEnemy(o,td,{type:'독',burn:1,hit:HGAWG,melee:false},blockedBy.src); } });
+        }
+        if(blockedBy.src&&isLuxSkinOn('wobbuffet')){
+          G.vfx.push({kind:'splash',type:'에스퍼',skill:'황금충격파',x:blockedBy.x,y:blockedBy.y,r:56,life:0.42,max:0.42,seed:Math.random()*6});
+          const wd=Math.round(140*getTowerStatMult(blockedBy.src));
+          G.enemies.forEach(o=>{ if(!o.dead&&Math.hypot(o.x-blockedBy.x,o.y-blockedBy.y)<=56) hitEnemy(o,wd,{type:'에스퍼',stun:0.80,hit:HGAW,melee:false},blockedBy.src); });
         }
         if(blockedBy.src&&blockedBy.src.key==='aggron'&&hasTrait('aggron')){
           G.vfx.push({kind:'splash',type:'강철',skill:'강철충격',x:blockedBy.x,y:blockedBy.y,r:58,life:0.42,max:0.42,seed:Math.random()*6});
@@ -6059,7 +6630,8 @@ function updateTD(dt){
           const spot=findNearestRoadPoint(t.x,t.y,t.def.sup.rng*rngM);
           if(spot){
             t.wallT=wl.cd; const cmdHp=(t.key==='dondozo'&&G.placed.some(a=>a.key==='tatsugiri'&&a.stunT<=0&&Math.hypot(a.x-t.x,a.y-t.y)<=130*getTowerRangeMult(a)))?1.40:1;
-            const hp=Math.round(wl.hp*statM*(t.awakened?1.45:1)*(1+(it?.wallHp||0))*cmdHp);
+            const _lwHp=getActiveLuxSkin(t.key)?.wallHpMult||1;
+            const hp=Math.round(wl.hp*statM*(t.awakened?1.45:1)*(1+(it?.wallHp||0))*cmdHp*_lwHp);
             G.walls.push({src:t,name:wl.name,apiId:wl.apiId,pmd:wl.pmd,x:spot.x,y:spot.y,hp,maxHp:hp,block:wl.block,thorns:Math.round((wl.thorns||0)*statM*(1+(it?.thorns||0)+(t.key==='skarmory_t'&&hasTrait('skarmory_t')?0.35:0)+(t.key==='ferrothorn'&&hasTrait('ferrothorn')?0.50:0))),counterMul:wl.counterMul||0,dmgCut:(wl.dmgCut||0)+(t.key==='aggron'&&t.awakened?0.15:0)+(t.key==='aggron'&&hasTrait('aggron')?0.20:0),size:wl.size||24,col:wl.col||'#38bdf8',bombR:wl.bombR||0,bombDmg:wl.bombDmg||0,toxic:!!wl.toxic,flashT:0,dead:false});
             addMastery(t.key,'b',2); SFX.place();
           } else t.wallT=1.5;
@@ -6123,7 +6695,7 @@ function updateTD(dt){
   // v3.3 New Entities: Sticky Webs, Toxic Mines, Global Sniper Lock-ons, Armor Cannon Charges
   G.v33Webs=G.v33Webs.filter(w=>{
     w.life-=dt;
-    G.enemies.forEach(e=>{ if(!e.dead&&Math.hypot(e.x-w.x,e.y-w.y)<=w.r){ e.slowT=Math.max(e.slowT,0.35); e.slowAmt=Math.max(e.slowAmt,w.slow); } });
+    G.enemies.forEach(e=>{ if(!e.dead&&Math.hypot(e.x-w.x,e.y-w.y)<=w.r){ e.slowT=Math.max(e.slowT,0.35); e.slowAmt=Math.max(e.slowAmt,w.slow); if(w.dps>0){ const ed=w.dps*dt; e.hp-=ed; creditDamage(w.src,ed); if(e.hp<=0) killEnemy(e); } } });
     return w.life>0;
   });
   G.v33Mines=G.v33Mines.filter(m=>{
@@ -6189,6 +6761,14 @@ function updateTD(dt){
 // 14. 16-BIT DOT VFX + BATTLE RENDERER
 const SP_TERA_CROWN = mkPxCanvas(['....oo....','...oWWo...','..oCWWCo..','.oPCWWCPo.','oPPCCCCPPo','.oPPPPPPo.','..oooooo..'],{o:'#090d1c',C:'#22d3ee',P:'#e879f9',W:'#ffffff'});
 const SP_ATK = {
+  lux_wave:[mkPxCanvas(['..oooo..','.oLLLLo.','oLWLLWLo','oLMMMMMo','.oMMMMo.','..oooo..'],{o:'#082f49',L:'#38bdf8',M:'#0284c7',W:'#f0f9ff'})],
+  lux_coin:[mkPxCanvas(['..oooo..','.oYYYYo.','oYWYYWYo','oYYYYYYo','.oYddYo.','..oooo..'],{o:'#422006',Y:'#facc15',d:'#ca8a04',W:'#fef9c3'})],
+  lux_star:[mkPxCanvas(['...oo...','..oWWo..','ooYYYYoo','.oYWWYo.','.oY..Yo.','oY....Yo'],{o:'#713f12',Y:'#facc15',W:'#fef9c3'})],
+  lux_flame:[mkPxCanvas(['..oo....','.orYo...','orYWWYo.','orYYrro.','.orrro..','..ooo...'],{o:'#450a0a',r:'#ef4444',Y:'#facc15',W:'#fef9c3'})],
+  lux_ruby:[mkPxCanvas(['...oo...','..oRRRo.','.oRWWWRo','oRRRRRRo','.oRRRRo.','..oooo..'],{o:'#500724',R:'#ec4899',W:'#fce7f3'})],
+  lux_cyber:[mkPxCanvas(['.oooooo.','oCCWWCCo','oCPPPPCo','.oooooo.'],{o:'#083344',C:'#22d3ee',W:'#ffffff',P:'#ec4899'})],
+  lux_ice:[mkPxCanvas(['...o...','..oLo..','oCLWLCo','.oLWL..','..oLo..','...o...'],{o:'#0e7490',C:'#0284c7',L:'#67e8f9',W:'#ffffff'})],
+  lux_shuriken:[mkPxCanvas(['...o...','..oYo..','.oYWWo.','oYWWRYo','.oYWWo.','..oYo..','...o...'],{o:'#422006',Y:'#facc15',W:'#fef9c3',R:'#ef4444'}),mkPxCanvas(['.o...o.','.oY.Yo.','..YWW..','.oWRWo.','..WWY..','.oY.Yo.','.o...o.'],{o:'#422006',Y:'#facc15',W:'#fef9c3',R:'#ef4444'})],
   xmas_snow:[mkPxCanvas(['...o...','o..W..o','.oLWL..','oWWWWW.','.oLWL..','o..W..o','...o...'],{o:'#0e7490',L:'#67e8f9',W:'#ffffff'})],
   xmas_orn:[mkPxCanvas(['..ooo..','.oRWRo.','oRRWWRo','oRRRRRo','oRRrRro','.oRrro.','..ooo..'],{o:'#450a0a',R:'#ef4444',r:'#b91c1c',W:'#fef08a'})],
   xmas_star:[mkPxCanvas(['...o...','..oYo..','ooYWYoo','.oWWWo.','.oY.Yo.','oY...Yo','.......'],{o:'#713f12',Y:'#facc15',W:'#ffffff'})],
@@ -6297,7 +6877,7 @@ function drawTD(now){
     const cost=G._movingTower?getMoveCost(G._movingTower):def.cost, ok=canPlaceAt(sz,pv.c,pv.r)&&G.cash>=cost;
     g.fillStyle=ok?'rgba(74,222,128,0.38)':'rgba(239,68,68,0.42)'; g.fillRect(pv.c*TILE,pv.r*TILE,sz*TILE,sz*TILE);
     drawRangesForTower(g,cx,cy,def,G._movingTower?getTowerRangeMult(G._movingTower):1,G._movingTower,ok?null:'#ef4444');
-    g.save(); g.globalAlpha=0.72; drawMon(g,def.pmd,def.apiId,Math.PI/2,now*0.004,cx,cy,sz===1?22:(sz===2?32:46),isShiny(def.key),isXmasSkinOn(def.key)?def.key:null); g.restore();
+    g.save(); g.globalAlpha=0.72; drawMon(g,def.pmd,def.apiId,Math.PI/2,now*0.004,cx,cy,sz===1?22:(sz===2?32:46),isShiny(def.key),getDrawSkinArg(def.key)); g.restore();
   }
   if(G.selPlaced) drawRangesForTower(g,G.selPlaced.x,G.selPlaced.y,G.selPlaced.def,getTowerRangeMult(G.selPlaced),G.selPlaced);
 
@@ -6414,7 +6994,7 @@ function drawTD(now){
   [...G.placed.map(t=>({k:'t',y:t.y,o:t})),...G.enemies.map(e=>({k:'e',y:e.y,o:e}))].sort((a,b)=>a.y-b.y).forEach(it=>{
     if(it.k==='t'){
       const t=it.o, pmd=(t.awakened&&t.megaSpec)?t.megaSpec.pmd:t.def.pmd, api=(t.awakened&&t.megaSpec)?t.megaSpec.apiId:t.def.apiId;
-      drawMon(g,pmd,api,t.ang,t.phase,t.x+Math.cos(t.ang)*t.lunge*5,t.y+Math.sin(t.ang)*t.lunge*5,t.size===1?22:(t.size===2?32:46),t.shiny,isXmasSkinOn(t.key)?t.key:null);
+      drawMon(g,pmd,api,t.ang,t.phase,t.x+Math.cos(t.ang)*t.lunge*5,t.y+Math.sin(t.ang)*t.lunge*5,t.size===1?22:(t.size===2?32:46),t.shiny,getDrawSkinArg(t.key));
       g.fillStyle='#060913'; g.fillRect(t.x-10,t.y+t.size*TILE/2-9,20,9); g.fillStyle=t.lv===5?'#f472b6':'#facc15'; g.font='8px DungGeunMo,monospace'; g.textAlign='center';
       g.fillText('L'+t.lv,t.x,t.y+t.size*TILE/2-1);
       if(t.locked){
@@ -6751,7 +7331,7 @@ function drawTD(now){
         }
       }
     });
-    G.projs.forEach((pr,idx)=>{ const sk=pr.src&&isXmasSkinOn(pr.src.key)?XMAS_SKINS[pr.src.key]?.proj:null; const arr=(pr.atk?.name==='자루 던지기')?SP_ATK.sack:(sk&&SP_ATK[sk]?SP_ATK[sk]:typeToSp(pr.atk?.type||'노말')); spDraws.push({sp:arr[(fr+idx)%arr.length],x:pr.x,y:pr.y,sz:(pr.atk?.name==='자루 던지기'||sk)?16:14,a:1}); });
+    G.projs.forEach((pr,idx)=>{ const lSk=pr.src&&getActiveLuxSkin(pr.src.key), xSk=pr.src&&isXmasSkinOn(pr.src.key)?XMAS_SKINS[pr.src.key]:null, pj=(lSk?.proj||xSk?.proj||null); const arr=(pr.atk?.name==='자루 던지기')?SP_ATK.sack:(pj&&SP_ATK[pj]?SP_ATK[pj]:typeToSp(pr.atk?.type||'노말')); spDraws.push({sp:arr[(fr+idx)%arr.length],x:pr.x,y:pr.y,sz:(pr.atk?.name==='자루 던지기'||pj)?16:14,a:1}); });
     G.v24Homing.forEach(h=>spDraws.push({sp:SP_ATK.ghost[0],x:h.x,y:h.y,sz:14,a:1}));
     G.v24Bounce.forEach(b=>spDraws.push({sp:SP_ATK.fire[fr%2],x:b.x,y:b.y,sz:16,a:1}));
     G.v24Booms.forEach(b=>{ const arr=typeToSp(b.atk?.type||'물'); spDraws.push({sp:arr[fr%arr.length],x:b.x,y:b.y,sz:18,a:1}); });
@@ -6831,6 +7411,7 @@ function getPlacedEffectLines(t){
   if(t.key==='kartana') pills.push(`<span class="buff-chip link">킬 ${t._kills||0}/${hasTrait('kartana')?20:25}</span>`);
   if(t.key==='magearna') pills.push(`<span class="buff-chip link">소울 ${t._soulStacks||0}/${hasTrait('magearna')?7:10}</span>`);
   if(t.key==='ditto'){ const dp=getDittoCopyPeer(t); pills.push(`<span class="buff-chip link">${dp?'복사:'+dp.def.name:'대기중'}</span>`); }
+  if(isLuxSkinOn(t.key)) pills.push(`<span class="lux-chip">${LUX_SKINS[t.key].badge}</span>`);
   if(t.def.farm>0){
     const amt=Math.round(t.def.farm*statM*(1+(it?.farm||0))*(hasAug('farm50')?1.50:1));
     lines.push(`<span style="color:#facc15;">[농장]</span> 매 웨이브 +${amt.toLocaleString()}G (누적 +${Math.round(t.totalFarm||0).toLocaleString()}G)`);
@@ -7060,10 +7641,11 @@ window.addEventListener('keydown', e=>{
 
 // SINGLE CLEAN BOOT SEQUENCE
 bakeAllIcons(); bakeSkinSprites();
+{ const _idx=loadAccIndex(); if(_idx.activeId&&_idx.accounts[_idx.activeId]) curAccId=_idx.activeId; }
 loadSave();
 idbRead().then(idbRaw=>{
   const idbObj=parseSafe(idbRaw);
-  if(saveScore(idbObj)>=20&&saveScore(save)===0&&idbRaw){ Store.set(SAVE_KEY,idbRaw); Store.set(BAK_KEY,idbRaw); loadSave(); renderLobby(); showToast('이중 백업에서 기존 계정을 복구했습니다!'); }
+  if(!curAccId&&saveScore(idbObj)>=20&&saveScore(save)===0&&idbRaw){ Store.set(SAVE_KEY,idbRaw); Store.set(BAK_KEY,idbRaw); loadSave(); renderLobby(); showToast('이중 백업에서 기존 계정을 복구했습니다!'); }
 });
 renderLobby();
 requestAnimationFrame(drawStadium);
